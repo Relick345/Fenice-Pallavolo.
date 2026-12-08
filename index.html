@@ -856,7 +856,7 @@ a.via em small{display:none}
 .fipav-service{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
 .fipav-service summary{min-height:44px;padding:10px 0;color:var(--text);font-size:12px;font-weight:800;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));z-index:200;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;transform:translate(-50%,16px);border:1px solid rgba(255,255,255,.12);border-radius:12px;background:var(--ink);color:#fff;box-shadow:var(--shadow-md);font-size:11px;font-weight:700;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .top-score-button{display:none}
 .top-chat-button .nav-badge{position:absolute;right:1px;top:1px}
 .scoreboard-view{display:grid;gap:18px}
@@ -1238,6 +1238,7 @@ a.via em small{display:none}
 #toast{display:flex;align-items:center;gap:12px;text-align:left}
 #toast .toast-msg{flex:1;min-width:0}
 #toast .toast-act{flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font-size:11px;font-weight:800}
+@media (hover:hover) and (pointer:fine){#toast .toast-act{cursor:pointer}#toast .toast-act:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.5)}}
 #toast.error{background:var(--loss-bg);border-color:color-mix(in srgb,var(--loss-bg) 60%,#000);max-width:min(92vw,460px)}
 #toast.error .toast-act{background:rgba(255,255,255,.2)}
 #toast.ok{background:var(--win-bg)}
@@ -1324,23 +1325,33 @@ a.via em small{display:none}
 .news-x:active{transform:scale(.92)}
 .news-row .det.quando{font-size:11px;color:var(--text-soft);font-style:italic}
 
+/* andata/ritorno: l'etichetta compare solo da telefono, il desktop resta identico */
+.tag-turno{display:none}
+
 /* ===== pass telefono: vale solo sotto i 700px, il desktop non viene toccato ===== */
+/* grandezza scritte: la scegli nel menu e il sito se la ricorda da solo.
+   di default 1, cosi' il desktop (che non usa queste regole) non cambia di un pixel. */
+:root{--scala:1}
+:root[data-scala="piccola"]{--scala:.9}
+:root[data-scala="grande"]{--scala:1.15}
+:root[data-scala="enorme"]{--scala:1.32}
+
 @media (max-width:699px){
-  /* --- testata grande: logo + titolo, il resto scende o va nel menu --- */
+  /* --- testata grande: il titolo va su due righe, non deve mai essere tagliato --- */
   .app-shell{position:relative}
-  .brand-row{--brand-logo-width:54px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;min-height:0;padding:12px 78px 8px 12px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .brand-row{--brand-logo-width:54px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;min-height:0;padding:12px 76px 8px 12px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
   .brand-lockup{width:54px;flex:none}
   .brand-lockup img{width:54px;height:auto}
   .brand-copy{min-width:0}
-  .brand-copy h1{display:block;font-size:22px;line-height:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-copy h1{display:block;font-size:22px;line-height:1.02;letter-spacing:.02em;white-space:normal;overflow-wrap:break-word}
   .brand-copy p{display:block;margin:5px 0 0;min-width:0}
   .brand-copy .brand-name{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;line-height:1.15;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-copy .brand-meta{display:block;margin-top:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* --- stato sync: una riga sottile, senza bottone sparato --- */
-  .sync-line{min-height:0;padding:0 10px 4px;font-size:11px}
-  .sub-sync{font-size:11px;line-height:1.2}
-  .sync-retry{min-height:24px;padding:2px 9px;font-size:11px}
+  /* --- riga di servizio: sincronizzazione a sinistra, stato utente a destra --- */
+  .sync-line{min-height:0;align-items:center;gap:8px;padding:0 12px 4px;font-size:11px}
+  .sync-line .sub-sync{flex:1 1 auto;min-width:0;font-size:11px;line-height:1.2}
+  .sync-retry{flex:none;min-height:24px;padding:2px 9px;font-size:11px}
 
   /* --- scorciatoie della riga sotto: passano tutte nel menu --- */
   .links-row{display:none}
@@ -1351,7 +1362,7 @@ a.via em small{display:none}
   .top-bar{position:absolute;top:14px;right:12px;left:auto;z-index:3;display:block;margin:0;padding:0}
   .top-bar #user-status{display:none}
   #auth-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-  #btn-classifiche,#btn-scoreboard,#btn-chat,#btn-theme{display:none}
+  #btn-classifiche,#btn-scoreboard,#btn-chat,#btn-theme,#btn-menu{display:none}
   #btn-login,#btn-logout{min-height:30px;height:30px;padding:0 12px;border-radius:9px;font-size:11px;font-weight:800;white-space:nowrap}
   #user-status{max-width:48%;padding:0;border:0;background:transparent;box-shadow:none;color:var(--text-soft);font-size:10px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pin-section{gap:4px}
@@ -1371,12 +1382,12 @@ a.via em small{display:none}
   .search-row input{min-height:44px;padding:0 14px 0 40px;border-radius:12px;font-size:16px}
 
   /* --- riepilogo: una riga di testo, non tre scatole --- */
-  .stats{display:flex;align-items:baseline;justify-content:flex-start;gap:0;margin:8px 0 0;padding:0 2px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:0}
+  .stats{display:flex;align-items:baseline;justify-content:flex-start;gap:0;margin:6px 0 0;padding:0 2px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:0}
   .stat{display:inline-flex;align-items:baseline;gap:4px;min-width:0;padding:0;background:transparent}
   .stat+.stat{margin-left:10px}
-  .stat+.stat::before{content:"";position:static;top:auto;bottom:auto;width:1px;height:12px;margin-right:10px;background:var(--border)}
-  .stat b{display:inline;font-family:var(--font-display);font-size:16px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  .stat span{display:inline;margin:0;font-size:10px;font-weight:700;letter-spacing:.02em;text-transform:lowercase}
+  .stat+.stat::before{content:"";position:static;top:auto;bottom:auto;width:1px;height:14px;margin-right:10px;background:var(--border)}
+  .stat b{display:inline;font-family:var(--font-display);font-size:calc(25px*var(--scala));font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .stat span{display:inline;margin:0;font-size:calc(12px*var(--scala));font-weight:700;letter-spacing:.02em;text-transform:lowercase}
 
   /* --- avviso novita' FIPAV: una riga, un solo punto da toccare --- */
   .fipav-news{display:flex;align-items:center;gap:8px;min-height:44px;margin:8px 0 0;padding:6px 10px;border-radius:12px;font-size:12px;cursor:pointer}
@@ -1388,23 +1399,26 @@ a.via em small{display:none}
 
   /* --- intestazione giorno + carte: il primo schermo deve contenere 2 partite --- */
   .matches{gap:10px;padding-bottom:96px}
-  .day-head{gap:6px;margin:10px 2px 0;padding:0;font-size:14px;letter-spacing:.06em}
+  .day-head{gap:6px;margin:6px 2px 0;padding:0;font-size:calc(14px*var(--scala));letter-spacing:.06em}
   .day-head b{min-height:18px;padding:0 6px;font-size:9px}
   .section-head{margin:16px 2px 0;font-size:15px}
   .match-card{border-radius:14px}
   .match-card.next{box-shadow:var(--shadow-sm)}
-  .match-top{gap:6px;padding:9px 12px 0}
-  .camp-tag,.next-tag{min-height:20px;padding:0 7px;font-size:9px}
-  .when{font-size:10px}
+  .match-top{gap:6px;padding:8px 12px 0}
+  .camp-tag,.next-tag{min-height:20px;padding:0 7px;font-size:calc(9px*var(--scala))}
+  .when{font-size:calc(10px*var(--scala))}
   .ora svg{width:12px;height:12px}
-  .match-body{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:6px;min-height:62px;padding:8px 12px 10px}
-  .team{font-size:17px;line-height:1.06}
+  .match-body{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:6px;min-height:58px;padding:7px 12px 9px}
+  .team{font-size:calc(18px*var(--scala));line-height:1.06}
   .vs{width:32px;height:32px;font-size:13px}
-  .score .ris{font-size:26px}
+  .score .ris{font-size:calc(27px*var(--scala))}
   .ris.tap-set{min-height:40px}
-  .tag-passata{min-height:18px;margin-top:3px;padding:0 6px;font-size:9px}
-  .match-bottom{gap:5px 8px;min-height:0;padding:8px 12px 10px;font-size:10px}
-  .pill,.esito{min-height:20px;padding:0 7px;font-size:9px}
+  .tag-passata{min-height:18px;margin-top:3px;padding:0 6px;font-size:calc(9px*var(--scala))}
+  .match-bottom{gap:5px 8px;min-height:0;padding:7px 12px 9px;font-size:calc(11px*var(--scala))}
+  .pill,.esito{min-height:20px;padding:0 7px;font-size:calc(9px*var(--scala))}
+  .tag-turno{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--border);border-radius:6px;font-size:calc(9px*var(--scala));font-weight:800;letter-spacing:.05em}
+  .tag-turno.andata{border-color:color-mix(in srgb,var(--ember) 40%,var(--border));color:var(--ember)}
+  .tag-turno.ritorno{border-color:color-mix(in srgb,var(--green) 40%,var(--border));color:var(--green)}
   .mini-grp{gap:4px;margin:0 0 0 auto}
   .mini{flex:0 0 36px;width:36px;height:36px;border-radius:9px}
   .mini::before{top:-4px;left:-4px;width:44px;height:44px}
@@ -1434,11 +1448,30 @@ a.via em small{display:none}
   .cl-legend{display:none}
   .cl-sync{min-height:0;gap:4px;font-size:10px}
   .cl th,.cl td{padding:7px 6px}
-  .cl .pos{width:22px}
   .cl .nm span{max-width:none;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:1.2}
   .cl-row{min-height:48px}
+  /* Il rigo aperto ha un td colspan="5": sotto i 480px la colonna "G" era tolta con
+     display:none, quindi la griglia reale era da 3-4 colonne. Il colspan creava una
+     colonna fantasma, stringeva i nomi sui tre puntini e allargava il riquadro grigio.
+     La colonna resta, solo piu' stretta: la griglia torna da 5 e tutto si allinea. */
+  .cl{min-width:0;table-layout:fixed}
+  .cl th:nth-child(1),.cl td:nth-child(1){width:24px}
+  .cl th:nth-child(3),.cl td:nth-child(3){width:30px}
+  .cl th:nth-child(4),.cl td:nth-child(4){display:table-cell;width:28px;font-size:calc(11px*var(--scala))}
+  .cl th:nth-child(5),.cl td:nth-child(5){width:44px}
+  .cl th:nth-child(2),.cl td:nth-child(2){width:auto;min-width:0}
+  .cl td.nm{min-width:0}
+  .cl .gp{font-size:calc(10px*var(--scala))}
+  .cl-det .grid{padding:8px 8px 10px}
+  .cl-det .pad{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:2px}
+  .cl-det .pad span{min-width:0;overflow-wrap:anywhere}
+  .cl-det .pad .full{font-size:calc(12px*var(--scala));line-height:1.25}
 
   /* --- segnapunti: prima il pulsante premuto era un blocco nero, ora si vede --- */
+  /* Le griglie del foglio stiravano le righe per riempire l'altezza: ogni campo
+     veniva alto il doppio e la schermata finale partiva a meta' schermo. */
+  #scoreboard-sheet .sheet-body,#scoreboard-content{align-content:start}
+  .score-setup,.score-live,.score-finished{align-content:start}
   .score-setup{gap:12px}
   .score-setup label{gap:5px;font-size:11px}
   .score-setup input,.score-setup select{min-height:46px;padding:8px 12px;font-size:16px}
@@ -1466,11 +1499,110 @@ a.via em small{display:none}
   .score-history li{min-height:40px;font-size:11px}
   .score-view > .score-head-brand{padding-bottom:6px}
 
+  /* --- menu: la scelta della grandezza scritte --- */
+  .menu-scala{padding:2px 0 4px}
+  .menu-sep-inline{margin:8px 16px 2px}
+  .scala-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 16px 8px}
+  .scala-chips button{min-height:46px;border:1px solid var(--border);border-radius:11px;background:var(--card-2);color:var(--text-soft);font-size:14px;font-weight:800}
+  .scala-chips button[data-scala="piccola"]{font-size:11px}
+  .scala-chips button[data-scala="grande"]{font-size:17px}
+  .scala-chips button[data-scala="enorme"]{font-size:20px}
+  .scala-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
+
+  /* --- foglio delle partite giocate --- */
+  .archivio-nota{margin:0 0 8px;color:var(--text-soft);font-size:12px}
+  .archivio-vuoto{margin:16px 0;color:var(--text-soft);font-size:13px;text-align:center}
+  .archivio-gruppo{margin:0 0 10px}
+  .archivio-cat{margin:6px 2px 4px;color:var(--ember);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .archivio-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin:0 0 6px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--card-2)}
+  .archivio-nome{grid-column:1;min-width:0;border:0;background:transparent;color:var(--text);font-size:14px;font-weight:800;padding:0}
+  .archivio-nome:focus{outline:2px solid var(--ember);outline-offset:2px;border-radius:4px}
+  .archivio-meta{grid-column:1;grid-row:2;color:var(--text-soft);font-size:11px}
+  .archivio-altro{grid-column:2;grid-row:1;justify-self:end;width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--text-soft)}
+  .archivio-altro svg{width:20px;height:20px}
+  .archivio-altro[aria-expanded="true"]{background:var(--card);color:var(--text)}
+  .archivio-ris{grid-column:2;grid-row:2;min-height:30px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font-size:12px;font-weight:800}
+  .archivio-ris.vinta{border-color:color-mix(in srgb,var(--green) 45%,var(--border));color:var(--green)}
+  .archivio-ris.persa{border-color:color-mix(in srgb,var(--danger) 45%,var(--border));color:var(--danger)}
+  .archivio-pop{position:absolute;right:8px;top:36px;z-index:4;display:grid;gap:2px;min-width:158px;padding:5px;border:1px solid var(--border);border-radius:11px;background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.34)}
+  .archivio-pop.sopra{top:auto;bottom:38px}
+  .archivio-pop button{min-height:42px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:14px;font-weight:700;text-align:left}
+  .archivio-pop button:active{background:var(--card-2)}
+  .archivio-pop button.pericolo{color:var(--danger)}
+  .archivio-set{grid-column:1/-1;display:grid;gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--text-soft);font-size:11px}
+
+  /* --- salvataggio partita dal segnapunti --- */
+  .score-salva-partita{display:grid;gap:8px;margin-top:4px;padding:10px;border:1px dashed var(--border);border-radius:12px}
+  .score-salva-partita label{display:grid;gap:5px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .score-salva-partita input{min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--card-2);color:var(--text);font-size:16px}
+
+  /* --- scala testi: chip, avviso, ricerca, menu, classifiche, fogli --- */
+  .chip{font-size:calc(11px*var(--scala))}
+  .fipav-news{font-size:calc(12px*var(--scala))}
+  a.via{font-size:calc(11px*var(--scala))}
+  .menu-row{font-size:calc(14px*var(--scala))}
+  .search-row input{font-size:max(16px,calc(16px*var(--scala)))}
+  .cl th,.cl td{font-size:calc(13px*var(--scala))}
+  .cl .nm span{font-size:calc(13px*var(--scala))}
+  .sheet-body{font-size:calc(.92rem*var(--scala))}
+  .news-row{font-size:calc(13px*var(--scala))}
+
   @media (max-width:370px){
     .brand-row{padding-right:96px}
     .chip{min-height:38px;padding:0 11px}
     .team{font-size:16px}
   }
+}
+
+/* ============================================================
+   MENU ANCHE SU PC (voluto da Riccardo): il pulsante in alto a
+   destra apre lo stesso foglio del telefono. Le sue righe pero'
+   esistevano solo sotto i 700px, quindi qui ricevono lo stile
+   per lo schermo largo. Il telefono non legge niente di questo
+   blocco: min-width:700px e' la sua stessa frontiera.
+   ============================================================ */
+@media (min-width:700px){
+  .menu-list{display:grid;gap:6px;max-width:540px;margin:0 auto;padding-bottom:6px}
+  .menu-row{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 14px;border:1px solid var(--border);border-radius:13px;background:var(--card-2);color:var(--text);font-size:15px;font-weight:700;text-align:left}
+  .menu-row svg.ico{width:20px;height:20px;flex:none;color:var(--text-soft)}
+  .menu-row .lab{flex:1;min-width:0}
+  .menu-row .conto{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ember);color:#111820;font-size:11px;font-weight:800;line-height:22px;text-align:center}
+  .menu-row .conto.pericolo{background:var(--danger);color:#fff}
+  .menu-row .chev{width:17px;height:17px;flex:none;color:var(--text-soft)}
+  .menu-sep{margin:16px 4px 7px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .menu-scala{padding:0}
+  .menu-sep-inline{margin:14px 4px 7px}
+  .scala-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:540px;margin:0 auto;padding-bottom:8px}
+  .scala-chips button{min-height:46px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text-soft);font-size:14px;font-weight:800}
+  .scala-chips button[data-scala="piccola"]{font-size:12px}
+  .scala-chips button[data-scala="grande"]{font-size:17px}
+  .scala-chips button[data-scala="enorme"]{font-size:20px}
+  .scala-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
+
+  .archivio-nota{margin:0 0 16px;color:var(--text-soft);font-size:13px;text-align:center}
+  .archivio-vuoto{margin:26px 0;color:var(--text-soft);font-size:14px;text-align:center}
+  .archivio-gruppo{margin:0 0 16px}
+  .archivio-cat{margin:0 2px 8px;color:var(--ember);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .archivio-gruppo+.archivio-gruppo .archivio-cat{margin-top:18px}
+  .archivio-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 8px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card-2)}
+  .archivio-nome{grid-column:1;min-width:0;border:0;background:transparent;color:var(--text);font-size:15px;font-weight:800;padding:0}
+  .archivio-nome:focus{outline:2px solid var(--ember);outline-offset:3px;border-radius:4px}
+  .archivio-meta{grid-column:1;grid-row:2;color:var(--text-soft);font-size:12px}
+  .archivio-altro{grid-column:2;grid-row:1;justify-self:end;width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text-soft)}
+  .archivio-altro svg{width:20px;height:20px}
+  .archivio-altro[aria-expanded="true"]{background:var(--card);color:var(--text)}
+  .archivio-ris{grid-column:2;grid-row:2;min-height:32px;padding:0 12px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font-size:13px;font-weight:800}
+  .archivio-ris.vinta{border-color:color-mix(in srgb,var(--green) 45%,var(--border));color:var(--green)}
+  .archivio-ris.persa{border-color:color-mix(in srgb,var(--danger) 45%,var(--border));color:var(--danger)}
+  .archivio-pop{position:absolute;right:12px;top:44px;z-index:4;display:grid;gap:2px;min-width:170px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.24)}
+  .archivio-pop.sopra{top:auto;bottom:46px}
+  .archivio-pop button{min-height:38px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:14px;font-weight:700;text-align:left}
+  .archivio-pop button.pericolo{color:var(--danger)}
+  .archivio-set{grid-column:1/-1;display:grid;gap:3px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--text-soft);font-size:12px}
+
+  .score-salva-partita{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--border);border-radius:13px}
+  .score-salva-partita label{display:grid;gap:6px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .score-salva-partita input{min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-size:15px}
 }
 @media (max-width:699px) and (prefers-reduced-motion: reduce){
   .cl-team[aria-expanded="true"]::after{transition:none}
@@ -1502,6 +1634,7 @@ a.via em small{display:none}
     <button type="button" id="btn-scoreboard" class="btn-theme top-score-button" title="Segnapunti" aria-label="Apri il segnapunti" aria-controls="scoreboard-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M7 9h2M15 9h2M7 15h2M15 15h2"/></svg></button>
     <button type="button" id="btn-chat" class="btn-theme top-chat-button" title="Scrivimi" aria-label="Scrivimi" aria-controls="chat-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span id="chat-badge" class="nav-badge" aria-hidden="true" hidden>0</span></button>
     <button type="button" id="btn-theme" class="btn-theme" title="Cambia tema chiaro/scuro" aria-label="Cambia tema chiaro o scuro" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg></button>
+    <button type="button" id="btn-menu" class="btn-theme" title="Menu" aria-label="Apri il menu" aria-controls="sheet-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
     <button id="btn-login" class="btn-primary" title="Accedi con Google per modificare">Accedi</button>
     <div id="pin-section" style="display:none;align-items:center;gap:5px;">
       <input type="password" id="input-pin" placeholder="Inserisci PIN" style="padding:7px;width:100px;border-radius:4px;border:1px solid #ccc;">
@@ -1663,12 +1796,31 @@ a.via em small{display:none}
       <div class="menu-list">
         <button type="button" class="menu-row" id="menu-row-chat"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span class="lab">Scrivimi</span><span class="conto pericolo" id="menu-chat-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="menu-row" id="menu-row-novita"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="lab" id="menu-row-novita-lab">Partite spostate e novità</span><span class="conto" id="menu-novita-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        <div class="menu-sep">Preferenze</div>
+        <button type="button" class="menu-row" id="menu-row-archivio"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/></svg><span class="lab" id="menu-row-archivio-lab">Partite giocate</span><span class="conto" id="menu-archivio-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="menu-scala">
+          <div class="menu-sep menu-sep-inline">Grandezza scritte</div>
+          <div class="scala-chips" role="group" aria-label="Grandezza delle scritte">
+            <button type="button" data-scala="piccola" aria-pressed="false">A−</button>
+            <button type="button" data-scala="normale" aria-pressed="true">A</button>
+            <button type="button" data-scala="grande" aria-pressed="false">A+</button>
+            <button type="button" data-scala="enorme" aria-pressed="false">A++</button>
+          </div>
+        </div>
         <button type="button" class="menu-row" id="menu-row-tema"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg><span class="lab" id="menu-row-tema-lab">Tema scuro</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="menu-row" id="menu-row-installa" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lab">Installa l'app</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="menu-sep" id="menu-sep-admin" hidden>Amministrazione</div>
         <button type="button" class="menu-row" id="menu-row-utenti" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 4.2a3.2 3.2 0 0 1 0 6.2M20 20v-1.5a3.4 3.4 0 0 0-2.4-3.2"/></svg><span class="lab">Gestisci utenti e ruoli</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="sheet-archivio" class="sheet" role="dialog" aria-modal="true" aria-labelledby="archivio-title" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="archivio-title">Partite giocate</h2><button data-chiudi aria-label="Chiudi l'archivio delle partite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="archivio-nota" id="archivio-dove">Senza account le partite restano solo su questo telefono. Accedi per ritrovarle anche su un altro.</p>
+      <div id="archivio-lista" class="archivio-lista"></div>
     </div>
   </div>
 </div>
@@ -1731,6 +1883,7 @@ function aggiornaNavigazione(){
   document.getElementById('btn-classifiche').setAttribute('aria-expanded', String(aperto === 'sheet-classifiche'));
   document.getElementById('btn-scoreboard').setAttribute('aria-expanded', String(aperto === 'scoreboard-sheet'));
   document.getElementById('btn-chat').setAttribute('aria-expanded', String(aperto === 'chat-sheet'));
+  document.getElementById('btn-menu').setAttribute('aria-expanded', String(aperto === 'sheet-menu'));
 }
 function configuraNavigazionePannello(pannello){
   const conNavigazione = ['scoreboard-sheet','sheet-classifiche','sheet-menu','sheet-fipav-news'].includes(pannello.id) && matchMedia('(max-width:767px)').matches;
@@ -2028,6 +2181,10 @@ function disegnaScoreboard(){
       <h3>${escapeHtml(titolo)}</h3>
       <p>${escapeHtml(scoreState.categoria)} · ${scoreState.storico.length} ${scoreState.storico.length === 1 ? 'set giocato' : 'set giocati'}${parita ? `<br>${parita}` : ''}</p>
       ${finale ? `<ol class="score-history" aria-label="Riepilogo set">${finale}</ol>` : ''}
+      <div class="score-salva-partita">
+        <label>Nome della partita<input type="text" id="score-salva-nome" maxlength="70" value="${escapeHtml(((scoreState.categoria || '') + ' vs ' + (scoreState.avversario || '')).trim())}"></label>
+        <button type="button" id="score-salva" class="btn-ghost">Salva nella lista</button>
+      </div>
       <button type="button" id="score-new" class="btn-primary">Nuova partita</button>
     </div>`;
     contenitore.scrollTop = x;
@@ -2089,6 +2246,7 @@ document.getElementById('scoreboard-content').addEventListener('click', e => {
   else if (e.target.closest('#score-undo')) annullaScore();
   else if (e.target.closest('#score-reset')) apriScoreDialog('Nuova partita','Il punteggio e la cronologia di questa partita verranno azzerati.','Nuova partita',nuovaPartitaScore);
   else if (e.target.closest('#score-new')) nuovaPartitaScore();
+  else if (e.target.closest('#score-salva')) aggiungiArchivioDaScore();
 });
 document.getElementById('scoreboard-content').addEventListener('pointerdown', e => {
   const tap = e.target.closest('.score-tap');
@@ -2705,6 +2863,7 @@ function costruisciLista(cont){
         ${esito ? `<span class="esito ${esito}">${esito === 'win' ? 'VITTORIA' : 'SCONFITTA'}</span>` : ''}
         ${!((p.Risultato||'').trim()) && p._autoRis ? '<span class="auto-src">· da FIPAV</span>' : ''}
         ${p.Gara ? `<span>· Gara ${escapeHtml(p.Gara)}</span>` : ''}
+        ${p._turno ? `<span class="tag-turno ${p._turno}">${p._turno === 'andata' ? 'ANDATA' : 'RITORNO'}</span>` : ''}
         <span class="mini-grp" role="group" aria-label="Azioni partita">${fipavUrl ? `<a class="mini" href="${escapeHtml(fipavUrl)}" target="_blank" rel="noopener" aria-label="Apri i risultati FIPAV" title="Risultati FIPAV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg></a>` : ''}<a class="mini" href="${ANDROID && !IN_APP ? linkCalendarioAndroid(p) : '#'}" data-ics="${p.rigaExcel}" aria-label="Aggiungi al calendario" title="Aggiungi al calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></a><button type="button" class="mini" data-share="${p.rigaExcel}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>${p._sets ? `<button type="button" class="mini${expandedSets.has(String(p.rigaExcel)) ? ' set-on' : ''}" data-set="${p.rigaExcel}" aria-controls="set-${p.rigaExcel}" aria-expanded="${expandedSets.has(String(p.rigaExcel))}" aria-label="Dettaglio set" title="Vedi i singoli set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>` : ''}</span>
         ${p.Via ? `<a class="via" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.Via)}" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>${escapeHtml(p.Via)}</span><em aria-label="Apri la mappa"><small>Mappa</small><span aria-hidden="true">↗</span></em></a>` : ''}
       </div>
@@ -3254,7 +3413,10 @@ document.querySelectorAll('[data-nav]').forEach(button => {
     else if (button.dataset.nav === 'menu'){ aggiornaMenu(); apriPannello('sheet-menu'); }
     else {
       if (pannelloAttivo) chiudiPannello(pannelloAttivo, false);
-      document.getElementById('lista-partite').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+      // da telefono "Calendario" riporta in cima, cosi' la testata grande si vede sempre;
+      // sul desktop il comportamento resta quello di prima.
+      if (window.matchMedia('(max-width:699px)').matches) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      else document.getElementById('lista-partite').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
       aggiornaNavigazione();
     }
   };
@@ -3542,12 +3704,36 @@ function fipavMatchDi(p){
 // Aggancia ogni partita del foglio al match FIPAV col stesso numero di gara.
 // Le date/ora ufficiali FIPAV vincono su quelle del foglio: la partita si mostra
 // sempre nel giorno giusto FIPAV, per tutti, senza dover scrivere sul foglio.
+// FIPAV non scrive "andata/ritorno", pero' nel girone ogni coppia di squadre gioca
+// due volte in campi invertiti: la gara piu' antica e' l'andata, l'altra il ritorno.
+// Se una coppia risulta giocata una volta sola (girone fermo, playoff) non compare
+// nessuna etichetta: meglio niente che un'informazione sbagliata.
+function calcolaTurni(){
+  const turni = new Map();
+  for (const [gid, g] of Object.entries(fipavDB.gironi || {})){
+    const coppie = new Map();
+    for (const m of (g && g.matches || [])){
+      const k = [m.t1, m.t2].map(x => (x || '').trim().toUpperCase()).sort().join(' ## ');
+      if (!coppie.has(k)) coppie.set(k, []);
+      coppie.get(k).push(m);
+    }
+    for (const ms of coppie.values()){
+      if (ms.length !== 2) continue;
+      ms.sort((a, b) => (+a.ts || 0) - (+b.ts || 0));
+      turni.set(gid + '|' + String(ms[0].ng || '').trim(), 'andata');
+      turni.set(gid + '|' + String(ms[1].ng || '').trim(), 'ritorno');
+    }
+  }
+  return turni;
+}
 function applicaFipav(){
+  const turni = calcolaTurni();
   for (const p of partiteCache){
     const link = FIPAV_BY_CAT.get(p.Campionato);
     const m = fipavMatchDi(p);
     const orig = dateOriginali[p.rigaExcel] || { giorno:p.Giorno, ora:p.Ora, luogo:p.Luogo };
     p._fipavSpostata = null;
+    p._turno = (m && link) ? (turni.get(link.key + '|' + String(m.ng || '').trim()) || '') : '';
     if (m){
       const fo = dataOraDaTs(m.ts);
       const fenCasa = /FENICE/i.test(m.t1 || '');
@@ -3671,6 +3857,8 @@ function apriClassifiche(){
 }
 $('btn-classifiche').onclick = apriClassifiche;
 $('btn-scoreboard').onclick = apriScoreboard;
+// su PC il Menu non sta nella barra in basso (che esiste solo da telefono): stesso foglio, altro ingresso
+$('btn-menu').onclick = () => { aggiornaMenu(); apriPannello('sheet-menu'); };
 $('cl-refresh').onclick = () => {
   if (clRefreshing){ toast('Aggiornamento già in corso…'); return; }
   aggiornaFipav(true);
@@ -3937,6 +4125,7 @@ function aggiornaMenu(){
   const rU = $('menu-row-utenti'); if (rU) rU.hidden = $('btn-utenti').hidden;
   const sep = $('menu-sep-admin'); if (sep) sep.hidden = !rU || rU.hidden;
   const rN = $('menu-row-novita-lab'); if (rN) rN.textContent = 'Partite spostate e novità';
+  const cA = $('menu-archivio-conto'); if (cA){ const n = (archivioPartite || []).length; cA.hidden = !n; cA.textContent = n > 9 ? '9+' : String(n); }
 }
 $('menu-row-chat').onclick = () => apriChat();
 $('menu-row-novita').onclick = () => apriNovitaFipav();
@@ -3950,6 +4139,193 @@ if (window.matchMedia('(max-width:699px)').matches){
   const rigaSync = document.querySelector('.sync-line'), badgeStato = $('user-status');
   if (rigaSync && badgeStato) rigaSync.appendChild(badgeStato);
 }
+
+// --- grandezza scritte: la scegli una volta, il telefono se la ricorda ---
+const CHIAVE_SCALA = 'fenice-corpo';
+const SCALE = ['piccola','normale','grande','enorme'];
+function applicaScala(valore){
+  const v = SCALE.includes(valore) ? valore : 'normale';
+  if (v === 'normale') document.documentElement.removeAttribute('data-scala');
+  else document.documentElement.setAttribute('data-scala', v);
+  try{ localStorage.setItem(CHIAVE_SCALA, v); }catch(e){}
+  document.querySelectorAll('.scala-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scala === v)));
+}
+document.querySelectorAll('.scala-chips button').forEach(b => { b.onclick = () => applicaScala(b.dataset.scala); });
+applicaScala(localStorage.getItem(CHIAVE_SCALA));
+
+// --- archivio delle partite giocate al segnapunti ---
+// Senza account restano nella memoria del telefono. Con l'account finiscono anche
+// nel profilo (campo "archivio" di utenti/<uid>, lo stesso documento che il sito
+// gia' scrive al login), cosi' le ritrovi da qualsiasi telefono.
+const CHIAVE_ARCHIVIO = 'fenice-archivio';
+var archivioPartite = [];
+var archivioEliminati = [];
+var archivioMenuAperta = null;
+var archivioStatoNube = 'nessuno';   // nessuno | ok | errore
+
+function archivioLeggiLocale(){
+  try{
+    const d = JSON.parse(localStorage.getItem(CHIAVE_ARCHIVIO));
+    if (Array.isArray(d)) return { partite: d.filter(p => p && p.id), eliminati: [] };
+    if (d && Array.isArray(d.partite)) return { partite: d.partite.filter(p => p && p.id), eliminati: Array.isArray(d.eliminati) ? d.eliminati : [] };
+  }catch(e){}
+  return { partite: [], eliminati: [] };
+}
+function archivioScriviLocale(){
+  try{ localStorage.setItem(CHIAVE_ARCHIVIO, JSON.stringify({ partite: archivioPartite.slice(0,400), eliminati: archivioEliminati.slice(-400) })); }catch(e){}
+}
+// Unione per id: vince la copia modificata piu' recente. Gli id eliminati restano in
+// lista cosi' una partita cancellata non ritorna dall'altra copia sull'account.
+function archivioUnisci(a, b){
+  const perId = new Map();
+  for (const p of [...a, ...b]){
+    if (!p || !p.id || archivioEliminati.includes(p.id)) continue;
+    const vecchio = perId.get(p.id);
+    perId.set(p.id, (!vecchio || (+p.mod || 0) >= (+vecchio.mod || 0)) ? p : vecchio);
+  }
+  return [...perId.values()].sort((x, y) => new Date(y.quando || 0) - new Date(x.quando || 0));
+}
+function caricaArchivio(){
+  const l = archivioLeggiLocale();
+  archivioPartite = l.partite;
+  archivioEliminati = l.eliminati;
+}
+function archivioScriviNube(){
+  if (!utente) return;
+  setDoc(doc(db,'utenti', utente.uid), { archivio: archivioPartite.slice(0,400), archivioEliminati: archivioEliminati.slice(-400) }, { merge:true })
+    .then(() => { archivioStatoNube = 'ok'; archivioScriveDove(); })
+    .catch(err => { console.error('Archivio non salvato nell\'account:', err); archivioStatoNube = 'errore'; archivioScriveDove(); });
+}
+function salvaArchivio(){
+  archivioScriviLocale();
+  if (utente) archivioScriviNube();
+  aggiornaMenu();
+}
+async function archivioSincronizza(){
+  if (!utente){ archivioStatoNube = 'nessuno'; return; }
+  try{
+    const sn = await getDoc(doc(db,'utenti', utente.uid));
+    const d = sn.data() || {};
+    archivioEliminati = [...new Set([...archivioEliminati, ...(Array.isArray(d.archivioEliminati) ? d.archivioEliminati : [])])];
+    const prima = archivioPartite.length;
+    archivioPartite = archivioUnisci(archivioPartite, Array.isArray(d.archivio) ? d.archivio : []);
+    archivioScriviLocale();
+    if (archivioPartite.length !== prima) archivioScriviNube();
+    archivioStatoNube = 'ok';
+  }catch(err){ console.error('Archivio dell\'account non leggibile:', err); archivioStatoNube = 'errore'; }
+}
+function archivioScriveDove(){
+  const dove = $('archivio-dove'); if (!dove) return;
+  dove.textContent = archivioStatoNube === 'ok'
+    ? 'Salvate nel tuo account (' + ((utente && utente.email) || '') + ') e su questo telefono: le ritrovi da qualsiasi telefono.'
+    : archivioStatoNube === 'errore'
+      ? 'Account non raggiungibile: per ora restano solo su questo telefono e si sincronizzano da sole appena torni in rete.'
+      : 'Senza account le partite restano solo su questo telefono. Accedi per ritrovarle anche su un altro.';
+}
+function dataBreve(iso){
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+}
+function aggiungiArchivioDaScore(){
+  const campo = $('score-salva-nome');
+  const nome = ((campo && campo.value) || '').trim() || (scoreState.categoria + ' vs ' + (scoreState.avversario || 'avversario'));
+  archivioPartite.unshift({
+    id: 'p' + Date.now().toString(36),
+    nome: nome.slice(0,70),
+    categoria: scoreState.categoria,
+    avversario: scoreState.avversario,
+    set: [scoreState.set[0], scoreState.set[1]],
+    storico: scoreState.storico.map(s => ({ set:s.set, punti:[s.punti[0], s.punti[1]], vincitore:s.vincitore })),
+    quando: new Date().toISOString(),
+    mod: Date.now()
+  });
+  archivioPartite = archivioUnisci(archivioPartite, []);
+  salvaArchivio();
+  if (campo){ const b = $('score-salva'); if (b){ b.disabled = true; b.textContent = 'Salvata nella lista'; } }
+  toast(utente ? 'Partita salvata nel tuo account' : 'Partita salvata su questo telefono', { tipo:'ok', azione:'Vedi la lista', durata:5200, onClick(){ $('menu-row-archivio').click(); } });
+}
+function disegnaArchivio(){
+  const lista = $('archivio-lista'); if (!lista) return;
+  archivioScriveDove();
+  if (!archivioPartite.length){
+    lista.innerHTML = '<p class="archivio-vuoto">Ancora nessuna partita salvata.<br>Finisci una partita nel segnapunti e tocca <b>Salva nella lista</b>.</p>';
+    return;
+  }
+  const gruppi = new Map();
+  for (const p of archivioPartite){
+    const k = p.categoria || 'Senza categoria';
+    if (!gruppi.has(k)) gruppi.set(k, []);
+    gruppi.get(k).push(p);
+  }
+  lista.innerHTML = [...gruppi].map(([cat, partite]) => `<div class="archivio-gruppo">
+    <div class="archivio-cat">${escapeHtml(cat)}</div>
+    ${partite.map(p => {
+      const esito = p.set[0] > p.set[1] ? 'vinta' : p.set[0] < p.set[1] ? 'persa' : 'pari';
+      const storico = (p.storico || []).map(s => `<span>Set ${s.set}: ${s.punti[0]}–${s.punti[1]} · ${escapeHtml(squadraScore(s.vincitore))}</span>`).join('') || '<span>Nessun set registrato</span>';
+      return `<div class="archivio-row" data-id="${p.id}">
+        <input class="archivio-nome" type="text" maxlength="70" value="${escapeHtml(p.nome)}" data-archivio-nome="${p.id}" aria-label="Nome della partita, puoi cambiarlo">
+        <div class="archivio-meta">${escapeHtml(p.avversario || '')} · ${dataBreve(p.quando)}</div>
+        <button type="button" class="archivio-altro" data-archivio-menu="${p.id}" aria-haspopup="true" aria-expanded="${archivioMenuAperta === p.id}" aria-label="Azioni sulla partita ${escapeHtml(p.nome)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+        <button type="button" class="archivio-ris ${esito}" data-archivio-apri="${p.id}" aria-expanded="false">Set ${p.set[0]}–${p.set[1]}</button>
+        ${archivioMenuAperta === p.id ? `<div class="archivio-pop" role="menu"><button type="button" role="menuitem" data-archivio-rinomina="${p.id}">Rinomina</button><button type="button" role="menuitem" class="pericolo" data-archivio-canc="${p.id}">Elimina</button></div>` : ''}
+        <div class="archivio-set" hidden>${storico}</div>
+      </div>`;
+    }).join('')}
+  </div>`).join('');
+  // il foglio e' basso: se il menu dei tre pallini non sta sotto, lo apre sopra la riga
+  if (archivioMenuAperta){
+    const pop = lista.querySelector('.archivio-pop');
+    if (pop && pop.getBoundingClientRect().bottom > window.innerHeight - 10) pop.classList.add('sopra');
+  }
+}
+document.getElementById('archivio-lista').addEventListener('change', e => {
+  const id = e.target.dataset.archivioNome; if (!id) return;
+  const p = archivioPartite.find(x => x.id === id);
+  if (p){ p.nome = (e.target.value || '').trim().slice(0,70) || p.nome; p.mod = Date.now(); e.target.value = p.nome; salvaArchivio(); }
+});
+document.getElementById('archivio-lista').addEventListener('click', e => {
+  const apri = e.target.closest('[data-archivio-apri]');
+  if (apri){
+    const riga = apri.closest('.archivio-row'), set = riga.querySelector('.archivio-set');
+    const aperto = set.hidden;
+    set.hidden = !aperto; apri.setAttribute('aria-expanded', String(aperto));
+    return;
+  }
+  const menu = e.target.closest('[data-archivio-menu]');
+  if (menu){ archivioMenuAperta = archivioMenuAperta === menu.dataset.archivioMenu ? null : menu.dataset.archivioMenu; disegnaArchivio(); return; }
+  const rinomina = e.target.closest('[data-archivio-rinomina]');
+  if (rinomina){
+    const id = rinomina.dataset.archivioRinomina;
+    archivioMenuAperta = null; disegnaArchivio();
+    const campo = document.querySelector(`[data-archivio-nome="${id}"]`);
+    if (campo){ campo.focus(); campo.select(); }
+    return;
+  }
+  const canc = e.target.closest('[data-archivio-canc]');
+  if (canc){
+    const id = canc.dataset.archivioCanc, i = archivioPartite.findIndex(p => p.id === id);
+    if (i < 0) return;
+    const [rimossa] = archivioPartite.splice(i, 1);
+    archivioMenuAperta = null;
+    archivioEliminati.push(id);
+    salvaArchivio(); disegnaArchivio();
+    toast('Partita eliminata', { azione:'Annulla', durata:6000, onClick(){
+      archivioEliminati = archivioEliminati.filter(x => x !== id);
+      archivioPartite.splice(i, 0, rimossa);
+      salvaArchivio(); disegnaArchivio();
+    } });
+  }
+});
+// fuori dal menu dei tre pallini si chiude da solo
+document.addEventListener('pointerdown', e => {
+  if (archivioMenuAperta && !e.target.closest('[data-archivio-menu]') && !e.target.closest('.archivio-pop')){ archivioMenuAperta = null; disegnaArchivio(); }
+});
+$('menu-row-archivio').onclick = async () => {
+  archivioMenuAperta = null;
+  caricaArchivio(); disegnaArchivio(); apriPannello('sheet-archivio');
+  await archivioSincronizza(); disegnaArchivio();
+};
+caricaArchivio();
 
 // Da telefono l'avviso e' un unico bersaglio: si tocca la riga e si aprono le novita'.
 $('fipav-news-slot').addEventListener('click', e => {
