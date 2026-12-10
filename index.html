@@ -776,8 +776,12 @@ a.via em small{display:none}
 .nav-badge{position:absolute;top:2px;left:calc(50% + 9px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:9px;line-height:17px}
 .sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 0 0;background:rgba(7,12,16,.66);backdrop-filter:blur(5px);animation:fadeIn .16s ease}
 .sheet-card{display:flex;flex-direction:column;width:100%;max-width:680px;max-height:92dvh;overflow:hidden;border:1px solid var(--border);border-bottom:0;border-radius:24px 24px 0 0;background:var(--card);box-shadow:0 -20px 60px rgba(0,0,0,.28);animation:sheetIn .22s ease}
+/* passaggio da un pannello all'altro: il foglio nuovo appare e basta, senza il flash della home sotto */
+.sheet.senza-anim,.sheet.senza-anim .sheet-card{animation:none}
 @media(max-width:767px){
   .sheet.with-mobile-nav{inset:0 0 calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:60;padding:0;background:var(--bg);backdrop-filter:none}
+  /* tab a tutto schermo: nessun fade, la home non deve mai trasparire */
+  .sheet.with-mobile-nav,.sheet.with-mobile-nav .sheet-card{animation:none}
   .sheet.with-mobile-nav .sheet-card{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none}
   #chat-sheet.with-mobile-nav .sheet-card{height:100%}
   .sheet.with-mobile-nav .sheet-head{min-height:calc(64px + env(safe-area-inset-top,0px));padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -948,9 +952,11 @@ a.via em small{display:none}
 .score-mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .score-rules{margin:0;color:var(--text-soft);font-size:11px;font-weight:700;line-height:1.5;text-align:center}
 .score-live{display:grid;gap:12px}
+/* i colori del tabellone valgono per la console e per le file dei comandi sotto */
+.score-view{--score-accent:#ff914f;--score-text:#f8f5ef;--score-muted:rgba(248,245,239,.72);--score-line:rgba(248,245,239,.16);--score-surface:rgba(248,245,239,.055)}
+.score-view[data-aspetto="bianco"]{--score-accent:#f8f5ef}
+.score-view[data-aspetto="verde"]{--score-accent:#5fe0a0}
 .score-console{
-  --score-accent:#ff914f;--score-text:#f8f5ef;--score-muted:rgba(248,245,239,.72);
-  --score-line:rgba(248,245,239,.16);--score-surface:rgba(248,245,239,.055);
   display:grid;gap:9px;min-width:0;padding:12px;border-radius:16px;background:#111820;color:var(--score-text)
 }
 .score-matchbar{min-height:29px}
@@ -993,9 +999,10 @@ a.via em small{display:none}
 }
 .score-tap:active{background:rgba(248,245,239,.07)}
 .score-tap b{
+  color:var(--score-text);
   font-size:clamp(70px,20vw,94px);line-height:.82;letter-spacing:-.035em;font-variant-numeric:tabular-nums
 }
-.score-tap span{margin-top:8px;color:var(--score-muted);font-size:9px;letter-spacing:.04em}
+.score-tap span span{margin-top:8px;color:var(--score-muted);font-size:9px;letter-spacing:.04em}
 .score-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 6px 6px}
 .score-controls button{
   min-width:0;min-height:44px;padding:4px;border-color:var(--score-line);
@@ -1011,6 +1018,50 @@ a.via em small{display:none}
 .score-secondary button{
   flex:1 1 0;width:auto;min-width:44px;min-height:44px;padding:0 10px;
   border:1px solid var(--border);background:transparent;font-size:11px
+}
+.score-stage-row{display:grid}
+#score-stage{
+  min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:11px;
+  background:var(--card-2);color:var(--text);font-size:12px;font-weight:800
+}
+.score-aspetto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.score-aspetto button{
+  min-width:0;min-height:38px;padding:0 6px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card-2);color:var(--text-soft);font-size:11px;font-weight:800
+}
+.score-aspetto button[aria-pressed="true"]{border-color:var(--ember);background:var(--ember);color:#111820}
+/* in tabellone le stesse due file passano sui colori scuri del campo da gioco */
+#scoreboard-sheet.in-stage #score-stage,#scoreboard-sheet.in-stage .score-aspetto button{border-color:var(--score-line);background:rgba(248,245,239,.07);color:var(--score-text)}
+#scoreboard-sheet.in-stage .score-aspetto button[aria-pressed="true"]{border-color:var(--score-accent);background:var(--score-accent);color:#111820}
+/* schermo intero: la console diventa il tabellone, i controlli si schiacciano in una riga */
+#scoreboard-sheet.in-stage{inset:0;z-index:200;padding:0;background:#0b1016;backdrop-filter:none}
+#scoreboard-sheet.in-stage .sheet-card{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:#0b1016}
+#scoreboard-sheet.in-stage .sheet-head{min-height:42px;padding:3px 10px;border-bottom:1px solid var(--score-line);background:#111820;color:var(--score-text)}
+#scoreboard-sheet.in-stage .sheet-head h2{font-size:16px}
+#scoreboard-sheet.in-stage .score-head-brand img{width:56px}
+#scoreboard-sheet.in-stage .sheet-body{padding:6px;overflow:hidden;background:#0b1016;align-content:stretch}
+#scoreboard-sheet.in-stage .score-view{max-width:none;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#scoreboard-sheet.in-stage .score-console{height:100%;gap:6px;padding:6px;grid-template-rows:auto auto minmax(0,1fr)}
+#scoreboard-sheet.in-stage .score-board{min-height:0}
+#scoreboard-sheet.in-stage .score-side{display:flex;flex-direction:column;min-height:0;border-radius:12px}
+#scoreboard-sheet.in-stage .score-name{min-height:0;padding:4px 6px;font-size:clamp(12px,3.4vh,20px)}
+#scoreboard-sheet.in-stage .score-tap{flex:1 1 auto;min-height:0;padding:2px;align-content:center;grid-template-rows:auto auto;row-gap:2px}
+#scoreboard-sheet.in-stage .score-tap b{font-size:clamp(62px,min(34vh,33vw),260px)}
+#scoreboard-sheet.in-stage .score-controls{padding:0 4px 5px}
+#scoreboard-sheet.in-stage .score-controls button{min-height:34px;font-size:10px}
+/* la riga dei comandi sotto il tabellone: scura, compatta, su una sola linea quando c'e' spazio */
+#scoreboard-sheet.in-stage .score-side-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--score-text)}
+#scoreboard-sheet.in-stage .score-actions,#scoreboard-sheet.in-stage .score-secondary,#scoreboard-sheet.in-stage .score-stage-row,#scoreboard-sheet.in-stage .score-aspetto{display:flex;gap:6px}
+#scoreboard-sheet.in-stage .score-actions .btn-primary,#scoreboard-sheet.in-stage .score-actions .btn-warning,
+#scoreboard-sheet.in-stage .score-secondary button,#scoreboard-sheet.in-stage #score-stage,
+#scoreboard-sheet.in-stage .score-aspetto button{flex:0 1 auto;min-width:0;min-height:32px;padding:0 10px;font-size:11px;white-space:nowrap}
+#scoreboard-sheet.in-stage .score-actions .btn-warning,#scoreboard-sheet.in-stage .score-secondary button{border:1px solid var(--score-line);background:rgba(248,245,239,.07);color:var(--score-text)}
+#scoreboard-sheet.in-stage .score-log{display:none}
+#scoreboard-sheet.in-stage .score-message{flex:1 1 100%;margin:0;font-size:10px}
+body.score-stage{overflow:hidden}
+/* col mouse il segnapunti resta com'era: le due file nuove sono solo per chi tocca lo schermo */
+@media (min-width:700px) and (pointer:fine){
+  .score-stage-row,.score-aspetto{display:none}
 }
 .score-log{border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .score-log summary{
@@ -1418,7 +1469,8 @@ a.via em small{display:none}
   .tag-passata{min-height:18px;margin-top:3px;padding:0 6px;font-size:calc(9px*var(--scala))}
   .match-bottom{gap:6px 8px;min-height:0;margin:0 10px 10px;padding:9px 10px;border:0;border-radius:12px;font-size:calc(11px*var(--scala))}
   .mb-info{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;flex:0 1 auto;min-width:0}
-  .mb-info .mb-gara{display:none}
+  .mb-info .mb-gara{order:9;flex:none;font-size:calc(9.5px*var(--scala));font-weight:700;color:var(--text-soft);opacity:.85;letter-spacing:.01em}
+  .mb-info .mb-sep{display:none}
   .pill,.esito{min-height:20px;padding:0 7px;font-size:calc(9px*var(--scala))}
   .tag-turno{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--border);border-radius:6px;font-size:calc(9px*var(--scala));font-weight:800;letter-spacing:.05em}
   .tag-turno.andata{border-color:color-mix(in srgb,var(--ember) 40%,var(--border));color:var(--ember)}
@@ -1493,8 +1545,8 @@ a.via em small{display:none}
   .score-live{gap:10px}
   .score-name{min-height:52px;padding:7px 9px;font-size:18px}
   .score-tap{min-height:104px}
-  .score-tap b{font-size:64px;color:var(--hero-text);letter-spacing:-.02em}
-  .score-tap span{margin-top:5px;font-size:9px}
+  .score-tap b{font-size:clamp(56px,19vw,76px);letter-spacing:-.02em}
+  .score-tap span span{margin-top:5px;font-size:9px}
   .score-controls{gap:6px;padding:0 8px 8px}
   .score-controls button{min-height:44px;font-size:12px}
   .score-side .score-tap:active{background:color-mix(in srgb,var(--ember) 10%,transparent)}
@@ -1522,6 +1574,9 @@ a.via em small{display:none}
   .scala-chips button[data-scala="grande"]{font-size:17px}
   .scala-chips button[data-scala="enorme"]{font-size:20px}
   .scala-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
+  .tema-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 16px 8px}
+  .tema-chips button{min-height:46px;border:1px solid var(--border);border-radius:11px;background:var(--card-2);color:var(--text-soft);font-size:13px;font-weight:800}
+  .tema-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
 
   /* --- foglio delle partite giocate --- */
   .archivio-nota{margin:0 0 8px;color:var(--text-soft);font-size:12px}
@@ -1618,6 +1673,9 @@ a.via em small{display:none}
   .scala-chips button[data-scala="grande"]{font-size:17px}
   .scala-chips button[data-scala="enorme"]{font-size:20px}
   .scala-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
+  .tema-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:540px;margin:0 auto;padding-bottom:8px}
+  .tema-chips button{min-height:46px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text-soft);font-size:14px;font-weight:800}
+  .tema-chips button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#111820}
 
   .archivio-nota{margin:0 0 16px;color:var(--text-soft);font-size:13px;text-align:center}
   .archivio-vuoto{margin:26px 0;color:var(--text-soft);font-size:14px;text-align:center}
@@ -1871,7 +1929,14 @@ a.via em small{display:none}
             <button type="button" data-scala="enorme" aria-pressed="false">A++</button>
           </div>
         </div>
-        <button type="button" class="menu-row" id="menu-row-tema"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg><span class="lab" id="menu-row-tema-lab">Tema scuro</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="menu-scala">
+          <div class="menu-sep menu-sep-inline">Tema dei colori</div>
+          <div class="tema-chips" role="group" aria-label="Tema dei colori">
+            <button type="button" data-tema="auto" aria-pressed="true">Automatico</button>
+            <button type="button" data-tema="light" aria-pressed="false">Chiaro</button>
+            <button type="button" data-tema="dark" aria-pressed="false">Scuro</button>
+          </div>
+        </div>
         <button type="button" class="menu-row" id="menu-row-installa" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lab">Installa l'app</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="menu-sep" id="menu-sep-admin" hidden>Amministrazione</div>
         <button type="button" class="menu-row" id="menu-row-utenti" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 4.2a3.2 3.2 0 0 1 0 6.2M20 20v-1.5a3.4 3.4 0 0 0-2.4-3.2"/></svg><span class="lab">Gestisci utenti e ruoli</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -1985,16 +2050,19 @@ matchMedia('(max-width:767px)').addEventListener('change', () => {
 function nascondiPannello(id){
   const pannello = document.getElementById(id);
   if (!pannello) return;
+  if (id === 'scoreboard-sheet' && stageAttivo) esciStage();
   pannello.hidden = true;
   pannello.classList.remove('with-mobile-nav');
   pannello.setAttribute('aria-modal', 'true');
   if (id === 'chat-sheet') chiudiThread();
   if (pannelloAttivo === pannello) pannelloAttivo = null;
 }
-function mostraPannello(id, trigger){
+function mostraPannello(id, trigger, senzaAnim){
   const pannello = document.getElementById(id);
   if (!pannello) return;
   pannello.hidden = false;
+  // passando da un pannello all'altro niente animazione d'ingresso: si vede solo il foglio nuovo
+  pannello.classList.toggle('senza-anim', !!senzaAnim);
   pannello.tabIndex = -1;
   pannelloAttivo = pannello;
   if (trigger instanceof HTMLElement) triggerPannelli.set(id, trigger);
@@ -2017,13 +2085,13 @@ function apriPannello(id, trigger = document.activeElement){
     pilaPannelli.splice(indice, 1);
     pilaPannelli.push(id);
     for (const pid of pilaPannelli) if (pid !== id) nascondiPannello(pid);
-    mostraPannello(id, trigger);
+    mostraPannello(id, trigger, true);
     return;
   }
   const attuale = pilaPannelli[pilaPannelli.length - 1];
   if (attuale) nascondiPannello(attuale);
   pilaPannelli.push(id);
-  mostraPannello(id, trigger);
+  mostraPannello(id, trigger, !!attuale);
 }
 function chiudiPannello(pannello, ripristinaFocus = true){
   if (!pannello || pannello.hidden) return;
@@ -2037,7 +2105,7 @@ function chiudiPannello(pannello, ripristinaFocus = true){
   aggiornaTastoChiudi();
   const sotto = pilaPannelli[pilaPannelli.length - 1];
   if (sotto){
-    mostraPannello(sotto, triggerPannelli.get(sotto));
+    mostraPannello(sotto, triggerPannelli.get(sotto), true);
     return;
   }
   triggerPannelli.delete(id);
@@ -2078,7 +2146,9 @@ const SCORE_KEY = 'fenice-segnapunti-v1';
 const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
-let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null};
+let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null,aspetto:'standard'};
+const SCORE_ASPETTI = {standard:{lab:'Fenice',colore:'#ff914f'}, bianco:{lab:'Bianco',colore:'#f8f5ef'}, verde:{lab:'Verde',colore:'#5fe0a0'}};
+let stageAttivo = false;
 let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreHistoryOpen = false, scoreGesturePointer = null, scoreViewPhase = null, scoreVista = null;
 function clonaScore(value){ return JSON.parse(JSON.stringify(value)); }
 function caricaScore(){
@@ -2099,6 +2169,7 @@ function caricaScore(){
       scoreState.festeggiato = [!!salvato.festeggiato?.[0],!!salvato.festeggiato?.[1]];
       scoreState.messaggio = String(salvato.messaggio || '').slice(0,300);
       scoreState.vincitore = salvato.vincitore === 1 ? 1 : salvato.vincitore === 0 ? 0 : null;
+      scoreState.aspetto = SCORE_ASPETTI[salvato.aspetto] ? salvato.aspetto : 'standard';
     }
   }catch(e){}
 }
@@ -2342,7 +2413,7 @@ function disegnaScoreboard(){
   const nome = [squadraScore(0),squadraScore(1)];
   const stati = [statoPuntoScore(0),statoPuntoScore(1)].filter(Boolean);
   const storico = scoreState.storico.slice().reverse().map(s => `<li><span>Set ${s.set}</span><b>${s.punti[0]}–${s.punti[1]}</b><span>${escapeHtml(squadraScore(s.vincitore))}</span></li>`).join('');
-  contenitore.innerHTML = `<div class="score-view score-live">
+  contenitore.innerHTML = `<div class="score-view score-live" data-aspetto="${scoreState.aspetto || 'standard'}">
     <div class="score-console">
       <div class="score-matchbar"><h3>${escapeHtml(scoreState.categoria)}</h3><span>Set <b>${scoreState.setCorrente}</b></span></div>
       <div class="score-status${stati.length ? ' point' : ''}" role="status">${escapeHtml(stati[0] || '')}${stati.length > 1 ? ' · ' : ''}${escapeHtml(stati[1] || '')}${!stati.length ? 'Set a 25 punti, con 2 di vantaggio' : ''}</div>
@@ -2358,6 +2429,10 @@ function disegnaScoreboard(){
     <div class="score-side-controls">
       <details class="score-log"${scoreHistoryOpen ? ' open' : ''}><summary>Set terminati <span>${scoreState.storico.length}</span></summary>${storico ? `<ol class="score-history" aria-label="Set terminati">${storico}</ol>` : '<p class="score-empty">Nessun set terminato.</p>'}</details>
       <div class="score-actions"><button type="button" id="score-end-set" class="btn-primary" aria-label="Fine set e aggiungi il set successivo" title="Registra il set valido e passa al successivo">Aggiungi set</button><button type="button" id="score-end-match" class="btn-warning">Fine partita</button></div>
+      <div class="score-stage-row"><button type="button" id="score-stage">${stageAttivo ? 'Esci dallo schermo intero' : 'Schermo intero'}</button></div>
+      <div class="score-aspetto" role="group" aria-label="Colore dei numeri">
+        ${Object.keys(SCORE_ASPETTI).map(k => `<button type="button" data-score-aspetto="${k}" aria-pressed="${(scoreState.aspetto || 'standard') === k}">${SCORE_ASPETTI[k].lab}</button>`).join('')}
+      </div>
       <div class="score-secondary"><button type="button" id="score-undo" title="Annulla ultima azione"${scoreUndo.length ? '' : ' disabled'}>Annulla</button><button type="button" id="score-reset">Nuova partita</button></div>
       <p class="score-message" role="status">${escapeHtml(scoreState.messaggio)}</p>
     </div>
@@ -2368,6 +2443,28 @@ function disegnaScoreboard(){
 function apriScoreboard(){
   aggiornaAvversariScore(); disegnaScoreboard(); apriPannello('scoreboard-sheet');
 }
+// schermo intero del tabellone: chiede il fullscreen (se il browser lo concede) e prova
+// a mettere il telefono in orizzontale; se non puo', resta il foglio a tutto schermo con CSS
+function statoStage(){ document.getElementById('scoreboard-sheet').classList.toggle('in-stage', stageAttivo); document.body.classList.toggle('score-stage', stageAttivo); }
+function esciStage(){
+  if (!stageAttivo) return;
+  stageAttivo = false; statoStage(); disegnaScoreboard();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  try{ screen.orientation?.unlock?.(); }catch(e){}
+}
+function entraStage(){
+  stageAttivo = true; statoStage(); disegnaScoreboard();
+  const foglio = document.getElementById('scoreboard-sheet');
+  if (!document.fullscreenElement) foglio.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  toast('Tabellone a tutto schermo: ruota il telefono per i numeri grandi', { tipo:'ok' });
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) esciStage(); });
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('#score-stage');
+  if (!b) return;
+  e.preventDefault();
+  stageAttivo ? esciStage() : entraStage();
+});
 document.getElementById('score-indietro').onclick = () => { scoreVista = 'home'; disegnaScoreboard(); };
 document.getElementById('scoreboard-content').addEventListener('submit', e => {
   if (e.target.id === 'score-setup-form'){ e.preventDefault(); avviaPartitaScore(); }
@@ -2392,6 +2489,8 @@ document.getElementById('scoreboard-content').addEventListener('click', e => {
   if (minus){ cambiaPuntoScore(Number(minus.dataset.scoreMinus),-1); return; }
   const serve = e.target.closest('[data-score-serve]');
   if (serve){ ricordaScore(); scoreState.servizio = Number(serve.dataset.scoreServe); salvaScore(); disegnaScoreboard(); return; }
+  const aspetto = e.target.closest('[data-score-aspetto]');
+  if (aspetto && SCORE_ASPETTI[aspetto.dataset.scoreAspetto]){ scoreState.aspetto = aspetto.dataset.scoreAspetto; salvaScore(); disegnaScoreboard(); return; }
   if (e.target.closest('#score-end-set')) chiudiSetScore();
   else if (e.target.closest('#score-end-match')) finePartitaScore();
   else if (e.target.closest('#score-undo')) annullaScore();
@@ -2451,27 +2550,35 @@ document.getElementById('scoreboard-content').addEventListener('lostpointercaptu
 window.addEventListener('blur', annullaGestiScore);
 caricaScore();
 
-// Tema chiaro/scuro con memoria della preferenza (solo su questo dispositivo)
+// Tema: "auto" segue il telefono; la scelta manuale resta su questo dispositivo
 const btnTheme = document.getElementById('btn-theme');
-function applicaTema(t){
-  const scuro = t === 'dark';
+const MEDIA_TEMA = window.matchMedia('(prefers-color-scheme: dark)');
+const SCELTE_TEMA = ['auto','light','dark'];
+let temaScelto = 'auto';
+try{ const s = localStorage.getItem('fenice-tema'); if (SCELTE_TEMA.includes(s)) temaScelto = s; }catch(e){}
+function temaEffettivo(){ return temaScelto === 'auto' ? (MEDIA_TEMA.matches ? 'dark' : 'light') : temaScelto; }
+function applicaTema(){
+  const scuro = temaEffettivo() === 'dark';
   document.documentElement.setAttribute('data-theme', scuro ? 'dark' : 'light');
   btnTheme.innerHTML = scuro ? ICON_SUN : ICON_MOON;
   btnTheme.setAttribute('aria-pressed', String(scuro));
-  const etichetta = scuro ? 'Disattiva tema scuro' : 'Attiva tema scuro';
+  const etichetta = temaScelto === 'auto' ? 'Tema automatico · adesso ' + (scuro ? 'scuro' : 'chiaro') : (scuro ? 'Disattiva tema scuro' : 'Attiva tema scuro');
   btnTheme.setAttribute('aria-label', etichetta);
   btnTheme.title = etichetta;
+  document.querySelectorAll('.tema-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === temaScelto)));
+}
+function scegliTema(t, avvisa){
+  temaScelto = SCELTE_TEMA.includes(t) ? t : 'auto';
+  try{ localStorage.setItem('fenice-tema', temaScelto); }catch(e){}
+  applicaTema();
+  if (avvisa) toast(temaScelto === 'auto' ? 'Tema automatico: segue il telefono' : (temaEffettivo() === 'dark' ? 'Tema scuro fisso' : 'Tema chiaro fisso'), { tipo:'ok' });
 }
 try{
-  const salvato = localStorage.getItem('fenice-tema');
-  applicaTema(salvato || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-}catch(e){ applicaTema('light'); }
-btnTheme.onclick = () => {
-  const attuale = document.documentElement.getAttribute('data-theme');
-  const nuovo = attuale === 'dark' ? 'light' : 'dark';
-  applicaTema(nuovo);
-  try{ localStorage.setItem('fenice-tema', nuovo); }catch(e){}
-};
+  applicaTema();
+}catch(e){ document.documentElement.setAttribute('data-theme','light'); }
+MEDIA_TEMA.addEventListener('change', () => { if (temaScelto === 'auto') applicaTema(); });
+btnTheme.onclick = () => scegliTema(temaEffettivo() === 'dark' ? 'light' : 'dark');
+document.querySelectorAll('.tema-chips button').forEach(b => { b.onclick = () => scegliTema(b.dataset.tema, true); });
 
 document.getElementById('btn-login').onclick = () => signInWithPopup(auth, provider);
 document.getElementById('btn-logout').onclick = () => signOut(auth);
@@ -3015,7 +3122,7 @@ function costruisciLista(cont){
         <span class="pill ${inCasa ? 'casa' : 'fuori'}">${inCasa ? 'IN CASA' : 'FUORI CASA'}</span>
         ${esito ? `<span class="esito ${esito}">${esito === 'win' ? 'VITTORIA' : 'SCONFITTA'}</span>` : ''}
         ${!((p.Risultato||'').trim()) && p._autoRis ? '<span class="auto-src">· da FIPAV</span>' : ''}
-        ${p.Gara ? `<span class="mb-gara">· Gara ${escapeHtml(p.Gara)}</span>` : ''}
+        ${p.Gara ? `<span class="mb-gara"><span class="mb-sep">·</span> Gara ${escapeHtml(String(p.Gara).trim())}</span>` : ''}
         ${p._turno ? `<span class="tag-turno ${p._turno}">${p._turno === 'andata' ? 'ANDATA' : 'RITORNO'}</span>` : ''}
         </span>
         <span class="mini-grp" role="group" aria-label="Azioni partita">${fipavUrl ? `<a class="mini" href="${escapeHtml(fipavUrl)}" target="_blank" rel="noopener" aria-label="Apri i risultati FIPAV" title="Risultati FIPAV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg></a>` : ''}<a class="mini" href="${ANDROID && !IN_APP ? linkCalendarioAndroid(p) : '#'}" data-ics="${p.rigaExcel}" aria-label="Aggiungi al calendario" title="Aggiungi al calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></a><button type="button" class="mini" data-share="${p.rigaExcel}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>${p._sets ? `<button type="button" class="mini${expandedSets.has(String(p.rigaExcel)) ? ' set-on' : ''}" data-set="${p.rigaExcel}" aria-controls="set-${p.rigaExcel}" aria-expanded="${expandedSets.has(String(p.rigaExcel))}" aria-label="Dettaglio set" title="Vedi i singoli set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>` : ''}</span>
@@ -3567,9 +3674,9 @@ document.querySelectorAll('[data-nav]').forEach(button => {
   button.onclick = () => {
     const destinazione = button.dataset.nav === 'classifiche' ? 'sheet-classifiche' : button.dataset.nav === 'segnapunti' ? 'scoreboard-sheet' : button.dataset.nav === 'menu' ? 'sheet-menu' : '';
     if (destinazione && pannelloAttivo?.id === destinazione){
-      chiudiPannello(pannelloAttivo, false);
-      pilaPannelli.length = 0; triggerPannelli.clear();
-      button.focus({ preventScroll:true });
+      // ri-premere la tab gia' aperta non chiude niente: la schermata resta, la lista torna in cima
+      const corpo = pannelloAttivo.querySelector('.sheet-body');
+      if (corpo) corpo.scrollTo({ top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
     azzeraPila();
@@ -4152,6 +4259,8 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => aggiornaFipav(false));
 window.addEventListener('focus', () => { if (Date.now() / 1000 - fipavLastTry > 60) aggiornaFipav(false); });
+// l'app resta aperta in panchina: ogni 10 minuti chiedo a FIPAV se ci sono partite nuove o risultati
+setInterval(() => { if (!document.hidden && navigator.onLine && Date.now() / 1000 - fipavLastTry > 540) aggiornaFipav(false); }, 600000);
 
 /* ======= Set manuali, spostamenti FIPAV automatici e novità ======= */
 let setsManuali = {}, fipavNovita = [], fipavDismiss = [], bannerDismiss = [], mosseViste = {}, bannerSnooze = 0;
@@ -4289,8 +4398,6 @@ $('btn-spostate').onclick = apriNovitaFipav;
 
 // --- il tab "Menu" raccoglie i comandi che sulla home da telefono non stanno piu' ---
 function aggiornaMenu(){
-  const scuro = document.documentElement.getAttribute('data-theme') === 'dark';
-  const labTema = $('menu-row-tema-lab'); if (labTema) labTema.textContent = scuro ? 'Tema chiaro' : 'Tema scuro';
   const rI = $('menu-row-installa'); if (rI) rI.hidden = $('btn-installa').hidden;
   const rU = $('menu-row-utenti'); if (rU) rU.hidden = $('btn-utenti').hidden;
   const sep = $('menu-sep-admin'); if (sep) sep.hidden = !rU || rU.hidden;
@@ -4299,7 +4406,6 @@ function aggiornaMenu(){
 }
 $('menu-row-chat').onclick = () => apriChat();
 $('menu-row-novita').onclick = () => apriNovitaFipav();
-$('menu-row-tema').onclick = () => $('btn-theme').click();
 $('menu-row-installa').onclick = () => apriInstall();
 $('menu-row-utenti').onclick = () => $('btn-utenti').click();
 
@@ -4335,6 +4441,39 @@ var archivioSetInModifica = null;   // id della partita di cui sta modificando i
 var archivioRinominaId = null;      // id della partita il cui nome e' in modifica (solo da telefono)
 var archivioStatoNube = 'nessuno';   // nessuno | ok | errore
 var codaNube = Promise.resolve();    // le scritture sull'account passano una dietro l'altra
+var archivioUltimoErrore = '';       // 'regole' | 'rete' | codice crudo: serve a dire perche'
+var archivioRinvio = null, archivioTentativi = 0;
+
+// Capire il perche' conta: "permission-denied" sono le regole di Firestore, "unavailable" e' la rete
+function archivioErrore(err){
+  const messaggio = String((err && err.message) || '');
+  const codice = String((err && err.code) || (err && err.name) || '');
+  if (codice === 'permission-denied' || /permission|insufficient|Missing or insufficient/i.test(messaggio)) return 'regole';
+  if (codice === 'unavailable' || /network|offline|Failed to fetch|UNAVAILABLE|preflight/i.test(messaggio)) return 'rete';
+  return (codice || messaggio || 'errore').slice(0, 60);
+}
+function archivioRiprova(){
+  if (archivioRinvio || archivioTentativi >= 3) return;
+  archivioTentativi++;
+  archivioRinvio = setTimeout(() => { archivioRinvio = null; archivioSincronizza(); }, 5000 * archivioTentativi);
+}
+// Firestore non accetta undefined ne' object strani: il payload viene ripulito prima di salire
+function archivioPerNube(){
+  return archivioPartite.slice(0, 400).map(p => ({
+    id: String(p.id || ''),
+    nome: String(p.nome || ''),
+    categoria: String(p.categoria || ''),
+    avversario: String(p.avversario || ''),
+    set: [Number(p.set && p.set[0]) || 0, Number(p.set && p.set[1]) || 0],
+    storico: (Array.isArray(p.storico) ? p.storico : []).map(s => ({
+      set: Number(s && s.set) || 0,
+      punti: [Number(s && s.punti && s.punti[0]) || 0, Number(s && s.punti && s.punti[1]) || 0],
+      vincitore: Number(s && s.vincitore) || 0
+    })),
+    quando: String(p.quando || ''),
+    mod: Number(p.mod) || 0
+  })).filter(p => p.id);
+}
 
 function archivioTelefono(){ return matchMedia('(max-width:699px)').matches; }
 function archivioLeggiLocale(){
@@ -4368,7 +4507,7 @@ function archivioScriviNube(){
   if (!utente) return;
   const uid = utente.uid;
   codaNube = codaNube.then(() => archivioAllineaNube(uid))
-    .catch(err => { console.error('Archivio non salvato nell\'account:', err); archivioStatoNube = 'errore'; })
+    .catch(err => { archivioFallito('Archivio non salvato nell\'account:', err); })
     .finally(() => archivioScriveDove());
 }
 async function archivioAllineaNube(uid){
@@ -4380,9 +4519,15 @@ async function archivioAllineaNube(uid){
   archivioPartite = archivioUnisci(archivioPartite, inNube);
   archivioScriviLocale();
   const stesso = inNube.length === archivioPartite.length && inNube.every((p, i) => p && p.id === archivioPartite[i].id && (+p.mod || 0) === (+archivioPartite[i].mod || 0));
-  if (!stesso) await setDoc(doc(db,'utenti', uid), { archivio: archivioPartite.slice(0,400), archivioEliminati: archivioEliminati.slice(-400) }, { merge:true });
+  if (!stesso) await setDoc(doc(db,'utenti', uid), { uid, archivio: archivioPerNube(), archivioEliminati: archivioEliminati.slice(-400).map(String) }, { merge:true });
   if (archivioPartite.length !== prima) aggiornaMenu();
-  archivioStatoNube = 'ok';
+  archivioStatoNube = 'ok'; archivioUltimoErrore = ''; archivioTentativi = 0;
+}
+function archivioFallito(tag, err){
+  console.error(tag, err);
+  archivioStatoNube = 'errore';
+  archivioUltimoErrore = archivioErrore(err);
+  if (archivioUltimoErrore === 'rete') archivioRiprova();
 }
 function salvaArchivio(){
   archivioScriviLocale();
@@ -4393,7 +4538,7 @@ async function archivioSincronizza(){
   if (!utente){ archivioStatoNube = 'nessuno'; return; }
   const uid = utente.uid;
   const lavoro = codaNube.then(() => archivioAllineaNube(uid))
-    .catch(err => { console.error('Archivio dell\'account non leggibile:', err); archivioStatoNube = 'errore'; });
+    .catch(err => { archivioFallito('Archivio dell\'account non leggibile:', err); });
   codaNube = lavoro;
   await lavoro;
   archivioScriveDove();
@@ -4406,12 +4551,17 @@ function archivioScriveDove(){
     dove.textContent = 'Salvate nel tuo account (' + ((utente && utente.email) || '') + ') e su questo dispositivo: le ritrovi anche da un altro.';
     azione.hidden = false; azione.textContent = 'Sincronizza adesso'; azione.dataset.azione = 'sync';
   } else if (archivioStatoNube === 'errore'){
-    dove.textContent = 'Account non raggiungibile: per ora le partite restano solo su questo dispositivo.';
+    dove.textContent = archivioMotivo() + ' Le partite restano salvate su questo dispositivo.';
     azione.hidden = false; azione.textContent = 'Riprova'; azione.dataset.azione = 'sync';
   } else {
     dove.textContent = 'Sei in modalita visitatore: le partite restano solo su questo dispositivo. Accedi per ritrovarle anche altrove.';
     azione.hidden = false; azione.textContent = 'Accedi con Google'; azione.dataset.azione = 'login';
   }
+}
+function archivioMotivo(){
+  if (archivioUltimoErrore === 'regole') return 'L\'account ha rifiutato il salvataggio: le regole di Firestore non lasciano scrivere il campo "archivio".';
+  if (archivioUltimoErrore === 'rete') return 'Account non raggiungibile: riprovo da sola tra qualche secondo.';
+  return 'Account non raggiungibile (' + (archivioUltimoErrore || 'errore') + ').';
 }
 async function archivioNubeAzione(){
   if (($('archivio-nube-azione').dataset.azione) === 'login'){ $('btn-login').click(); return; }
@@ -4419,7 +4569,7 @@ async function archivioNubeAzione(){
   await archivioSincronizza();
   b.disabled = false;
   disegnaArchivio();
-  toast(archivioStatoNube === 'ok' ? 'Lista aggiornata dall\'account' : 'Account non raggiungibile: riprova tra un momento', { tipo: archivioStatoNube === 'ok' ? 'ok' : 'error' });
+  toast(archivioStatoNube === 'ok' ? 'Lista aggiornata dall\'account' : archivioMotivo(), { tipo: archivioStatoNube === 'ok' ? 'ok' : 'error' });
 }
 function dataBreve(iso){
   const d = new Date(iso);
