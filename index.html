@@ -685,6 +685,7 @@ svg{display:block;flex:none}
 .esito.win{background:var(--win-bg);color:var(--win-text)}
 .esito.loss{background:var(--loss-bg);color:var(--loss-text)}
 .auto-src{color:var(--text-soft);font-size:9px}
+.mb-info{display:contents}
 .mini-grp{display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:5px;margin:2px 0 0 auto;padding:2px;border-radius:12px}
 .mini{position:relative;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;margin:0;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
 .mini::before{content:"";position:absolute;top:-2px;left:-2px;width:44px;height:44px;border-radius:12px;pointer-events:auto}
@@ -1337,20 +1338,21 @@ a.via em small{display:none}
 :root[data-scala="enorme"]{--scala:1.32}
 
 @media (max-width:699px){
-  /* --- testata grande: il titolo va su due righe, non deve mai essere tagliato --- */
+  /* --- testata: il logo e' il titolo, il testo ripetuto resta solo agli screen reader --- */
   .app-shell{position:relative}
-  .brand-row{--brand-logo-width:54px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;min-height:0;padding:12px 76px 8px 12px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-  .brand-lockup{width:54px;flex:none}
-  .brand-lockup img{width:54px;height:auto}
-  .brand-copy{min-width:0}
-  .brand-copy h1{display:block;font-size:22px;line-height:1.02;letter-spacing:.02em;white-space:normal;overflow-wrap:break-word}
-  .brand-copy p{display:block;margin:5px 0 0;min-width:0}
-  .brand-copy .brand-name{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;line-height:1.15;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-copy .brand-meta{display:block;margin-top:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-row{--brand-logo-width:132px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-height:0;padding:10px 84px 6px 12px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .brand-lockup{width:132px;flex:none}
+  .brand-lockup img{width:132px;height:auto}
+  .brand-copy{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-  /* --- riga di servizio: sincronizzazione a sinistra, stato utente a destra --- */
-  .sync-line{min-height:0;align-items:center;gap:8px;padding:0 12px 4px;font-size:11px}
-  .sync-line .sub-sync{flex:1 1 auto;min-width:0;font-size:11px;line-height:1.2}
+  /* --- riga di servizio: stato del calendario e stato utente come etichette con puntino --- */
+  .sync-line{flex-wrap:wrap;row-gap:5px;min-height:0;align-items:center;gap:6px 8px;padding:2px 12px 6px;font-size:11px}
+  .sync-line .sub-sync{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;padding:3px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:10.5px;font-weight:800;line-height:1.25}
+  .sync-line .sub-sync::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--text-soft)}
+  .sync-line .sub-sync[data-state="success"]::before{background:var(--green)}
+  .sync-line .sub-sync[data-state="loading"]::before{background:var(--ember)}
+  .sync-line .sub-sync[data-state="warning"]::before{background:var(--gold)}
+  .sync-line .sub-sync[data-state="error"]::before,.sync-line .sub-sync[data-state="partial"]::before{background:var(--danger)}
   .sync-retry{flex:none;min-height:24px;padding:2px 9px;font-size:11px}
 
   /* --- scorciatoie della riga sotto: passano tutte nel menu --- */
@@ -1359,12 +1361,12 @@ a.via em small{display:none}
   #admin-panel{margin-bottom:10px}
 
   /* --- Accedi piccolo in alto a destra; lo stato utente scende sotto la testata --- */
-  .top-bar{position:absolute;top:14px;right:12px;left:auto;z-index:3;display:block;margin:0;padding:0}
+  .top-bar{position:absolute;top:25px;right:12px;left:auto;z-index:3;display:block;margin:0;padding:0}
   .top-bar #user-status{display:none}
   #auth-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
   #btn-classifiche,#btn-scoreboard,#btn-chat,#btn-theme,#btn-menu{display:none}
   #btn-login,#btn-logout{min-height:30px;height:30px;padding:0 12px;border-radius:9px;font-size:11px;font-weight:800;white-space:nowrap}
-  #user-status{max-width:48%;padding:0;border:0;background:transparent;box-shadow:none;color:var(--text-soft);font-size:10px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #user-status{max-width:56%;padding:2px 9px;border:1px solid var(--border);border-radius:999px;background:var(--card-2);color:var(--text-soft);font-size:10px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pin-section{gap:4px}
   #input-pin{width:88px;padding:6px;font-size:12px}
   #btn-conferma-pin{min-height:32px;padding:0 10px;font-size:12px}
@@ -1414,12 +1416,14 @@ a.via em small{display:none}
   .score .ris{font-size:calc(27px*var(--scala))}
   .ris.tap-set{min-height:40px}
   .tag-passata{min-height:18px;margin-top:3px;padding:0 6px;font-size:calc(9px*var(--scala))}
-  .match-bottom{gap:5px 8px;min-height:0;padding:7px 12px 9px;font-size:calc(11px*var(--scala))}
+  .match-bottom{gap:6px 8px;min-height:0;margin:0 10px 10px;padding:9px 10px;border:0;border-radius:12px;font-size:calc(11px*var(--scala))}
+  .mb-info{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;flex:0 1 auto;min-width:0}
+  .mb-info .mb-gara{display:none}
   .pill,.esito{min-height:20px;padding:0 7px;font-size:calc(9px*var(--scala))}
   .tag-turno{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--border);border-radius:6px;font-size:calc(9px*var(--scala));font-weight:800;letter-spacing:.05em}
   .tag-turno.andata{border-color:color-mix(in srgb,var(--ember) 40%,var(--border));color:var(--ember)}
   .tag-turno.ritorno{border-color:color-mix(in srgb,var(--green) 40%,var(--border));color:var(--green)}
-  .mini-grp{gap:4px;margin:0 0 0 auto}
+  .mini-grp{gap:4px;margin:0}
   .mini{flex:0 0 36px;width:36px;height:36px;border-radius:9px}
   .mini::before{top:-4px;left:-4px;width:44px;height:44px}
   .mini svg{width:16px;height:16px}
@@ -1498,6 +1502,16 @@ a.via em small{display:none}
   .score-tap{flex:1 1 auto}
   .score-history li{min-height:40px;font-size:11px}
   .score-view > .score-head-brand{padding-bottom:6px}
+  #score-indietro{flex:none}
+  .score-home{display:grid;gap:12px}
+  .score-ripresa{display:grid;gap:9px;padding:16px 14px;border:1px solid var(--border);border-radius:16px;background:var(--card-2);text-align:center}
+  .score-ripresa small{color:var(--ember);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .score-ripresa-punteggio{display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--font-display)}
+  .score-ripresa-punteggio b{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .score-ripresa-punteggio span{color:var(--text-soft);font-size:24px}
+  .score-ripresa-team{display:flex;justify-content:space-between;gap:8px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .score-ripresa p{margin:0;color:var(--text-soft);font-size:12px}
+  .score-ripresa .btn-primary,.score-ripresa .btn-ghost{width:100%;min-height:46px}
 
   /* --- menu: la scelta della grandezza scritte --- */
   .menu-scala{padding:2px 0 4px}
@@ -1679,7 +1693,7 @@ a.via em small{display:none}
 <div class="links-row"><button id="btn-spostate" class="link-btn" hidden>Partite spostate</button><button id="btn-utenti" class="link-btn" hidden>Gestisci utenti e ruoli</button><button id="btn-installa" class="link-btn" hidden>Installa l’app</button></div>
 
 <div class="top-bar">
-  <span id="user-status" class="status-badge">Modalità Visitatore (Sola lettura)</span>
+  <span id="user-status" class="status-badge">Modalità visitatore</span>
   <div id="auth-actions">
     <button type="button" id="btn-classifiche" class="btn-theme" title="Classifiche dei campionati" aria-label="Apri le classifiche" aria-controls="sheet-classifiche" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></button>
     <button type="button" id="btn-scoreboard" class="btn-theme top-score-button" title="Segnapunti" aria-label="Apri il segnapunti" aria-controls="scoreboard-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M7 9h2M15 9h2M7 15h2M15 15h2"/></svg></button>
@@ -1754,7 +1768,7 @@ a.via em small{display:none}
 
 <div id="scoreboard-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="scoreboard-title" hidden>
   <div class="sheet-card">
-    <div class="sheet-head score-head"><div class="score-head-brand"><img id="score-head-logo" alt="Fenice Roma Pallavolo"><h2 id="scoreboard-title">Segnapunti</h2></div><button data-chiudi aria-label="Chiudi il segnapunti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-head score-head"><button type="button" id="score-indietro" hidden aria-label="Torna al segnapunti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="score-head-brand"><img id="score-head-logo" alt="Fenice Roma Pallavolo"><h2 id="scoreboard-title">Segnapunti</h2></div><button data-chiudi aria-label="Chiudi il segnapunti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body scoreboard-view" id="scoreboard-content"></div>
   </div>
 </div>
@@ -1926,6 +1940,19 @@ let modificaOrdine = false, ordineBozza = [];
 function escapeHtml(t){return (t||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
 
 let pannelloAttivo = null, ultimoFocusPannello = null;
+const pilaPannelli = [];
+const triggerPannelli = new Map();
+const PANNELLI_CON_NAV = ['scoreboard-sheet','sheet-classifiche','sheet-menu','sheet-fipav-news','sheet-archivio'];
+const PANNELLI_TAB = ['scoreboard-sheet','sheet-classifiche','sheet-menu'];
+function navEAttiva(){ return matchMedia('(max-width:767px)').matches; }
+function aggiornaTastoChiudi(){
+  const mobile = navEAttiva();
+  document.querySelectorAll('.sheet').forEach(p => {
+    const x = p.querySelector('.sheet-head [data-chiudi]');
+    if (!x) return;
+    x.hidden = mobile && !p.hidden && pilaPannelli.length === 1 && PANNELLI_TAB.includes(p.id);
+  });
+}
 function aggiornaNavigazione(){
   const aperto = pannelloAttivo && !pannelloAttivo.hidden ? pannelloAttivo.id : '';
   document.querySelectorAll('[data-nav]').forEach(button => {
@@ -1940,7 +1967,7 @@ function aggiornaNavigazione(){
   document.getElementById('btn-menu').setAttribute('aria-expanded', String(aperto === 'sheet-menu'));
 }
 function configuraNavigazionePannello(pannello){
-  const conNavigazione = ['scoreboard-sheet','sheet-classifiche','sheet-menu','sheet-fipav-news'].includes(pannello.id) && matchMedia('(max-width:767px)').matches;
+  const conNavigazione = PANNELLI_CON_NAV.includes(pannello.id) && navEAttiva();
   const focusNascosto = document.activeElement?.closest?.('.mobile-nav');
   pannello.classList.toggle('with-mobile-nav', conNavigazione);
   pannello.setAttribute('aria-modal', String(!conNavigazione));
@@ -1949,35 +1976,72 @@ function configuraNavigazionePannello(pannello){
   if (conNavigazione) nav.removeAttribute('inert'); else nav.setAttribute('inert', '');
   document.body.classList.toggle('nav-panel-open', conNavigazione);
   if (focusNascosto && !conNavigazione) (pannello.querySelector('.sheet-head [data-chiudi]') || pannello).focus({ preventScroll:true });
+  aggiornaTastoChiudi();
 }
 matchMedia('(max-width:767px)').addEventListener('change', () => {
-  if (pannelloAttivo && !pannelloAttivo.hidden) configuraNavigazionePannello(pannelloAttivo);
+  pilaPannelli.forEach(id => { const p = document.getElementById(id); if (p && !p.hidden) configuraNavigazionePannello(p); });
+  aggiornaTastoChiudi();
 });
-function apriPannello(id, trigger = document.activeElement){
+function nascondiPannello(id){
   const pannello = document.getElementById(id);
-  if (!pannello || !pannello.hidden) return;
-  const altro = document.querySelector('.sheet:not([hidden])');
-  if (altro) chiudiPannello(altro, false);
-  ultimoFocusPannello = trigger instanceof HTMLElement ? trigger : document.activeElement;
+  if (!pannello) return;
+  pannello.hidden = true;
+  pannello.classList.remove('with-mobile-nav');
+  pannello.setAttribute('aria-modal', 'true');
+  if (id === 'chat-sheet') chiudiThread();
+  if (pannelloAttivo === pannello) pannelloAttivo = null;
+}
+function mostraPannello(id, trigger){
+  const pannello = document.getElementById(id);
+  if (!pannello) return;
   pannello.hidden = false;
-  pannelloAttivo = pannello;
   pannello.tabIndex = -1;
+  pannelloAttivo = pannello;
+  if (trigger instanceof HTMLElement) triggerPannelli.set(id, trigger);
   document.body.classList.add('sheet-open');
   document.querySelectorAll('.app-shell').forEach(el => el.setAttribute('inert', ''));
   configuraNavigazionePannello(pannello);
   aggiornaNavigazione();
-  requestAnimationFrame(() => (pannello.querySelector('.sheet-head [data-chiudi]') || pannello).focus({ preventScroll:true }));
+  requestAnimationFrame(() => {
+    const x = pannello.querySelector('.sheet-head [data-chiudi]');
+    const bersaglio = (x && !x.hidden ? x : pannello.querySelector('.sheet-head button:not([hidden])')) || pannello;
+    bersaglio.focus({ preventScroll:true });
+  });
+}
+function apriPannello(id, trigger = document.activeElement){
+  const pannello = document.getElementById(id);
+  if (!pannello) return;
+  const indice = pilaPannelli.indexOf(id);
+  if (indice !== -1){
+    if (indice === pilaPannelli.length - 1 && !pannello.hidden) return;
+    pilaPannelli.splice(indice, 1);
+    pilaPannelli.push(id);
+    for (const pid of pilaPannelli) if (pid !== id) nascondiPannello(pid);
+    mostraPannello(id, trigger);
+    return;
+  }
+  const attuale = pilaPannelli[pilaPannelli.length - 1];
+  if (attuale) nascondiPannello(attuale);
+  pilaPannelli.push(id);
+  mostraPannello(id, trigger);
 }
 function chiudiPannello(pannello, ripristinaFocus = true){
   if (!pannello || pannello.hidden) return;
-  pannello.hidden = true;
-  pannello.classList.remove('with-mobile-nav');
-  pannello.setAttribute('aria-modal', 'true');
-  if (pannello.id === 'chat-sheet') chiudiThread();
-  if (pannelloAttivo === pannello) pannelloAttivo = null;
+  const id = pannello.id;
+  const indice = pilaPannelli.lastIndexOf(id);
+  if (indice !== -1) pilaPannelli.splice(indice, 1);
+  nascondiPannello(id);
   document.querySelectorAll('.app-shell, .mobile-nav').forEach(el => el.removeAttribute('inert'));
   document.querySelector('.mobile-nav').classList.remove('nav-panel-open');
-  if (!document.querySelector('.sheet:not([hidden])')) document.body.classList.remove('sheet-open', 'nav-panel-open');
+  document.body.classList.remove('nav-panel-open');
+  aggiornaTastoChiudi();
+  const sotto = pilaPannelli[pilaPannelli.length - 1];
+  if (sotto){
+    mostraPannello(sotto, triggerPannelli.get(sotto));
+    return;
+  }
+  triggerPannelli.delete(id);
+  if (!document.querySelector('.sheet:not([hidden])')) document.body.classList.remove('sheet-open');
   aggiornaNavigazione();
   if (ripristinaFocus && ultimoFocusPannello?.isConnected) ultimoFocusPannello.focus({ preventScroll:true });
   ultimoFocusPannello = null;
@@ -2015,7 +2079,7 @@ const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
 let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null};
-let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreHistoryOpen = false, scoreGesturePointer = null, scoreViewPhase = null;
+let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreHistoryOpen = false, scoreGesturePointer = null, scoreViewPhase = null, scoreVista = null;
 function clonaScore(value){ return JSON.parse(JSON.stringify(value)); }
 function caricaScore(){
   try{
@@ -2183,7 +2247,7 @@ function finePartitaScore(){
 function nuovaPartitaScore(){
   scoreState.fase = 'setup'; scoreState.punti = [0,0]; scoreState.set = [0,0]; scoreState.storico = [];
   scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.messaggio = ''; scoreState.vincitore = null; scoreUndo = [];
+  scoreState.messaggio = ''; scoreState.vincitore = null; scoreUndo = []; scoreVista = 'home';
   salvaScore(); disegnaScoreboard();
 }
 function avviaPartitaScore(){
@@ -2191,16 +2255,46 @@ function avviaPartitaScore(){
   if (!scoreState.categoria || !avversario){ scoreState.messaggio = 'Scegli la categoria e il nome dell’avversario.'; disegnaScoreboard(); return; }
   scoreState.avversario = avversario; scoreState.fase = 'live'; scoreState.punti = [0,0]; scoreState.set = [0,0];
   scoreState.storico = []; scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.vincitore = null;
+  scoreState.vincitore = null; scoreVista = 'partita';
   scoreState.messaggio = 'Tocca il punteggio per aggiungere un punto. Trascinalo verso il basso per toglierlo.';
   scoreUndo = []; salvaScore(); disegnaScoreboard();
+}
+function vistaScore(){
+  if (scoreVista) return scoreVista;
+  if (scoreState.fase === 'setup') return 'home';
+  // da telefono l'apertura del segnapunti mostra la ripresa, non il punteggio dal vivo
+  return navEAttiva() ? 'home' : 'partita';
+}
+function aggiornaScoreTestata(){
+  const indietro = document.getElementById('score-indietro');
+  if (indietro) indietro.hidden = !(vistaScore() === 'partita' && navEAttiva());
 }
 function disegnaScoreboard(){
   const contenitore = document.getElementById('scoreboard-content');
   if (!contenitore) return;
   const focus = document.activeElement?.id;
-  const x = scoreViewPhase === scoreState.fase ? contenitore.scrollTop : 0;
-  scoreViewPhase = scoreState.fase;
+  const chiave = vistaScore() + scoreState.fase;
+  const x = scoreViewPhase === chiave ? contenitore.scrollTop : 0;
+  scoreViewPhase = chiave;
+  aggiornaScoreTestata();
+  if (vistaScore() === 'home' && scoreState.fase !== 'setup'){
+    const inCorso = scoreState.fase === 'live';
+    const progresso = inCorso ? `Set ${scoreState.setCorrente}` : `${scoreState.storico.length} ${scoreState.storico.length === 1 ? 'set giocato' : 'set giocati'}`;
+    contenitore.innerHTML = `<div class="score-view score-home">
+      <div class="score-ripresa">
+        <small>${inCorso ? 'Partita in corso' : 'Partita conclusa'}</small>
+        <div class="score-ripresa-punteggio"><b>${scoreState.punti[0]}</b><span>–</span><b>${scoreState.punti[1]}</b></div>
+        <div class="score-ripresa-team"><span>Fenice Roma</span><span>${escapeHtml(scoreState.avversario || '')}</span></div>
+        <p>${escapeHtml(scoreState.categoria || 'Partita')} · ${progresso}</p>
+        <button type="button" id="${inCorso ? 'score-riprendi' : 'score-apri-finale'}" class="btn-primary">${inCorso ? 'Riprendi la partita' : 'Vedi il risultato'}</button>
+        <button type="button" id="score-reset" class="btn-ghost">Nuova partita</button>
+      </div>
+      ${bloccoArchivioScore()}
+    </div>`;
+    contenitore.scrollTop = x;
+    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+    return;
+  }
   if (scoreState.fase === 'setup'){
     const categorie = categorieOrdinate();
     if (!categorie.includes(scoreState.categoria)) scoreState.categoria = categorie[0] || '';
@@ -2274,6 +2368,7 @@ function disegnaScoreboard(){
 function apriScoreboard(){
   aggiornaAvversariScore(); disegnaScoreboard(); apriPannello('scoreboard-sheet');
 }
+document.getElementById('score-indietro').onclick = () => { scoreVista = 'home'; disegnaScoreboard(); };
 document.getElementById('scoreboard-content').addEventListener('submit', e => {
   if (e.target.id === 'score-setup-form'){ e.preventDefault(); avviaPartitaScore(); }
 });
@@ -2289,6 +2384,8 @@ document.getElementById('scoreboard-content').addEventListener('click', e => {
   }
   const mode = e.target.closest('[data-score-mode]');
   if (mode){ scoreState.modo = mode.dataset.scoreMode; scoreState.messaggio = ''; salvaScore(); disegnaScoreboard(); return; }
+  const riprendi = e.target.closest('#score-riprendi, #score-apri-finale');
+  if (riprendi){ scoreVista = 'partita'; disegnaScoreboard(); return; }
   const side = e.target.closest('[data-score-side]');
   if (side && Date.now() > scoreSwipedUntil){ cambiaPuntoScore(Number(side.dataset.scoreSide),1); return; }
   const minus = e.target.closest('[data-score-minus]');
@@ -2412,7 +2509,7 @@ onAuthStateChanged(auth, (user) => {
     btnLogout.style.display = 'none';
     pinSection.style.display = 'none';
     adminPanel.style.display = 'none';
-    statusEl.textContent = "Modalità Visitatore (Sola lettura)";
+    statusEl.textContent = "Modalità visitatore";
     statusEl.className = "status-badge";
   }
   disegnaTuttoSilenzioso();
@@ -2469,7 +2566,7 @@ async function leggiFoglioGoogle(forza=false){
     if (!/^v[34]/.test(dati.versione || '')) {
       impostaSincronizzazione('Attenzione: versione del calendario non aggiornata. Riprova o contatta l’amministratore.', 'warning');
     } else {
-      impostaSincronizzazione('In diretta', 'success');
+      impostaSincronizzazione('Calendario in diretta', 'success');
     }
   }catch(err){
     console.error('Errore lettura Foglio Google:', err);
@@ -2914,11 +3011,13 @@ function costruisciLista(cont){
         <div class="team ${inCasa ? '' : 'noi'}">${escapeHtml(squadraTrasferta)}</div>
       </div>
       <div class="match-bottom">
+        <span class="mb-info">
         <span class="pill ${inCasa ? 'casa' : 'fuori'}">${inCasa ? 'IN CASA' : 'FUORI CASA'}</span>
         ${esito ? `<span class="esito ${esito}">${esito === 'win' ? 'VITTORIA' : 'SCONFITTA'}</span>` : ''}
         ${!((p.Risultato||'').trim()) && p._autoRis ? '<span class="auto-src">· da FIPAV</span>' : ''}
-        ${p.Gara ? `<span>· Gara ${escapeHtml(p.Gara)}</span>` : ''}
+        ${p.Gara ? `<span class="mb-gara">· Gara ${escapeHtml(p.Gara)}</span>` : ''}
         ${p._turno ? `<span class="tag-turno ${p._turno}">${p._turno === 'andata' ? 'ANDATA' : 'RITORNO'}</span>` : ''}
+        </span>
         <span class="mini-grp" role="group" aria-label="Azioni partita">${fipavUrl ? `<a class="mini" href="${escapeHtml(fipavUrl)}" target="_blank" rel="noopener" aria-label="Apri i risultati FIPAV" title="Risultati FIPAV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg></a>` : ''}<a class="mini" href="${ANDROID && !IN_APP ? linkCalendarioAndroid(p) : '#'}" data-ics="${p.rigaExcel}" aria-label="Aggiungi al calendario" title="Aggiungi al calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></a><button type="button" class="mini" data-share="${p.rigaExcel}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>${p._sets ? `<button type="button" class="mini${expandedSets.has(String(p.rigaExcel)) ? ' set-on' : ''}" data-set="${p.rigaExcel}" aria-controls="set-${p.rigaExcel}" aria-expanded="${expandedSets.has(String(p.rigaExcel))}" aria-label="Dettaglio set" title="Vedi i singoli set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>` : ''}</span>
         ${p.Via ? `<a class="via" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.Via)}" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>${escapeHtml(p.Via)}</span><em aria-label="Apri la mappa"><small>Mappa</small><span aria-hidden="true">↗</span></em></a>` : ''}
       </div>
@@ -3197,7 +3296,7 @@ class ErroreFoglio extends Error{ constructor(msg, codice){ super(msg); this.cod
 function impostaSalvataggio(on){
   const ind = document.getElementById('sync-indicator');
   if (on){ ind.textContent = 'Salvataggio in corso…'; ind.dataset.state = 'loading'; }
-  else if (partiteCache.length){ ind.textContent = 'In diretta'; ind.dataset.state = 'success'; }
+  else if (partiteCache.length){ ind.textContent = 'Calendario in diretta'; ind.dataset.state = 'success'; }
 }
 async function chiamaFoglio(payload, timeout = 25000){
   if (!navigator.onLine) throw new ErroreFoglio('Sei offline: il salvataggio riparte quando torna la connessione.', 'offline');
@@ -3455,14 +3554,25 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-chiudi]') ? e.target.closest('.sheet') : (e.target.classList.contains('sheet') ? e.target : null);
   if (s) chiudiPannello(s);
 });
+function azzeraPila(){
+  document.querySelectorAll('.sheet:not([hidden])').forEach(s => nascondiPannello(s.id));
+  document.querySelectorAll('.app-shell, .mobile-nav').forEach(el => el.removeAttribute('inert'));
+  document.querySelector('.mobile-nav').classList.remove('nav-panel-open');
+  document.body.classList.remove('nav-panel-open', 'sheet-open');
+  pilaPannelli.length = 0;
+  triggerPannelli.clear();
+  aggiornaTastoChiudi();
+}
 document.querySelectorAll('[data-nav]').forEach(button => {
   button.onclick = () => {
     const destinazione = button.dataset.nav === 'classifiche' ? 'sheet-classifiche' : button.dataset.nav === 'segnapunti' ? 'scoreboard-sheet' : button.dataset.nav === 'menu' ? 'sheet-menu' : '';
     if (destinazione && pannelloAttivo?.id === destinazione){
       chiudiPannello(pannelloAttivo, false);
+      pilaPannelli.length = 0; triggerPannelli.clear();
       button.focus({ preventScroll:true });
       return;
     }
+    azzeraPila();
     if (button.dataset.nav === 'classifiche') apriClassifiche();
     else if (button.dataset.nav === 'segnapunti') apriScoreboard();
     else if (button.dataset.nav === 'menu'){ aggiornaMenu(); apriPannello('sheet-menu'); }
@@ -3488,7 +3598,12 @@ onAuthStateChanged(auth, u => {
           if (!sheetChat.hidden && !aperta) schermata();
         }, () => {})
       : onSnapshot(doc(db,'chats',u.uid), sn => { mia = sn.exists() ? sn.data() : null; badge(mia && mia.nonLettoUtente ? 1 : 0); }, () => {});
-  }
+    // appena entri con un account le partite salvate degli altri telefoni arrivano qui
+    archivioSincronizza().then(() => {
+      aggiornaMenu();
+      if (!document.getElementById('sheet-archivio').hidden) disegnaArchivio();
+    });
+  } else archivioStatoNube = 'nessuno';
   if (!sheetChat.hidden) schermata();
 });
 
@@ -3549,7 +3664,7 @@ function applicaRuolo(ruolo){
   } else {
     const eraAdmin = isVerificato;
     isVerificato = false; isSbloccato = false;
-    st.textContent = 'Accesso effettuato · sola lettura'; st.className = 'status-badge';
+    st.textContent = 'Accesso effettuato · visitatore'; st.className = 'status-badge';
     if (eraAdmin){ modificaOrdine = false; rigaInModifica = null; panel.style.display = 'none'; disegnaTuttoSilenzioso(); }
   }
 }
@@ -4217,8 +4332,11 @@ var archivioPartite = [];
 var archivioEliminati = [];
 var archivioMenuAperta = null;
 var archivioSetInModifica = null;   // id della partita di cui sta modificando i set
+var archivioRinominaId = null;      // id della partita il cui nome e' in modifica (solo da telefono)
 var archivioStatoNube = 'nessuno';   // nessuno | ok | errore
+var codaNube = Promise.resolve();    // le scritture sull'account passano una dietro l'altra
 
+function archivioTelefono(){ return matchMedia('(max-width:699px)').matches; }
 function archivioLeggiLocale(){
   try{
     const d = JSON.parse(localStorage.getItem(CHIAVE_ARCHIVIO));
@@ -4248,9 +4366,23 @@ function caricaArchivio(){
 }
 function archivioScriviNube(){
   if (!utente) return;
-  setDoc(doc(db,'utenti', utente.uid), { archivio: archivioPartite.slice(0,400), archivioEliminati: archivioEliminati.slice(-400) }, { merge:true })
-    .then(() => { archivioStatoNube = 'ok'; archivioScriveDove(); })
-    .catch(err => { console.error('Archivio non salvato nell\'account:', err); archivioStatoNube = 'errore'; archivioScriveDove(); });
+  const uid = utente.uid;
+  codaNube = codaNube.then(() => archivioAllineaNube(uid))
+    .catch(err => { console.error('Archivio non salvato nell\'account:', err); archivioStatoNube = 'errore'; })
+    .finally(() => archivioScriveDove());
+}
+async function archivioAllineaNube(uid){
+  const sn = await getDoc(doc(db,'utenti', uid));
+  const d = sn.exists() ? (sn.data() || {}) : {};
+  const inNube = Array.isArray(d.archivio) ? d.archivio : [];
+  archivioEliminati = [...new Set([...archivioEliminati, ...(Array.isArray(d.archivioEliminati) ? d.archivioEliminati : [])])];
+  const prima = archivioPartite.length;
+  archivioPartite = archivioUnisci(archivioPartite, inNube);
+  archivioScriviLocale();
+  const stesso = inNube.length === archivioPartite.length && inNube.every((p, i) => p && p.id === archivioPartite[i].id && (+p.mod || 0) === (+archivioPartite[i].mod || 0));
+  if (!stesso) await setDoc(doc(db,'utenti', uid), { archivio: archivioPartite.slice(0,400), archivioEliminati: archivioEliminati.slice(-400) }, { merge:true });
+  if (archivioPartite.length !== prima) aggiornaMenu();
+  archivioStatoNube = 'ok';
 }
 function salvaArchivio(){
   archivioScriviLocale();
@@ -4259,16 +4391,12 @@ function salvaArchivio(){
 }
 async function archivioSincronizza(){
   if (!utente){ archivioStatoNube = 'nessuno'; return; }
-  try{
-    const sn = await getDoc(doc(db,'utenti', utente.uid));
-    const d = sn.data() || {};
-    archivioEliminati = [...new Set([...archivioEliminati, ...(Array.isArray(d.archivioEliminati) ? d.archivioEliminati : [])])];
-    const prima = archivioPartite.length;
-    archivioPartite = archivioUnisci(archivioPartite, Array.isArray(d.archivio) ? d.archivio : []);
-    archivioScriviLocale();
-    if (archivioPartite.length !== prima) archivioScriviNube();
-    archivioStatoNube = 'ok';
-  }catch(err){ console.error('Archivio dell\'account non leggibile:', err); archivioStatoNube = 'errore'; }
+  const uid = utente.uid;
+  const lavoro = codaNube.then(() => archivioAllineaNube(uid))
+    .catch(err => { console.error('Archivio dell\'account non leggibile:', err); archivioStatoNube = 'errore'; });
+  codaNube = lavoro;
+  await lavoro;
+  archivioScriveDove();
 }
 function archivioScriveDove(){
   const dove = $('archivio-dove'), azione = $('archivio-nube-azione');
@@ -4337,8 +4465,13 @@ function rigaArchivio(p){
   const esito = p.set[0] > p.set[1] ? 'vinta' : p.set[0] < p.set[1] ? 'persa' : 'pari';
   const storico = (p.storico || []).map(s => `<span>Set ${s.set}: ${s.punti[0]}–${s.punti[1]} · ${escapeHtml(squadraScore(s.vincitore))}</span>`).join('') || '<span>Nessun set registrato</span>';
   const inModifica = archivioSetInModifica === p.id;
+  const inRinomina = archivioRinominaId === p.id;
+  // da telefono il nome si tocca solo dal menu dei tre pallini: cosi' scorrendo non si riscrive per sbaglio
+  const nome = (!archivioTelefono() || inRinomina)
+    ? `<input class="archivio-nome" type="text" maxlength="70" value="${escapeHtml(p.nome)}" data-archivio-nome="${p.id}" aria-label="Nome della partita">`
+    : `<div class="archivio-nome" data-archivio-nome="${p.id}">${escapeHtml(p.nome)}</div>`;
   return `<div class="archivio-row" data-id="${p.id}">
-    <input class="archivio-nome" type="text" maxlength="70" value="${escapeHtml(p.nome)}" data-archivio-nome="${p.id}" aria-label="Nome della partita, puoi cambiarlo">
+    ${nome}
     <div class="archivio-meta">${escapeHtml(p.avversario || '')} · ${dataBreve(p.quando)}</div>
     <button type="button" class="archivio-altro" data-archivio-menu="${p.id}" aria-haspopup="true" aria-expanded="${archivioMenuAperta === p.id}" aria-label="Azioni sulla partita ${escapeHtml(p.nome)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
     <button type="button" class="archivio-ris ${esito}" data-archivio-apri="${p.id}" aria-expanded="false">Set ${p.set[0]}–${p.set[1]}</button>
@@ -4403,6 +4536,27 @@ document.getElementById('archivio-lista').addEventListener('change', e => {
     if (s){ s.punti[+e.target.dataset.setSide] = Math.max(0, Math.min(40, Math.round(+e.target.value || 0))); e.target.value = s.punti[+e.target.dataset.setSide]; }
   }
 });
+document.getElementById('archivio-lista').addEventListener('keydown', e => {
+  const id = e.target.dataset.archivioNome;
+  if (!id || archivioRinominaId !== id || e.target.tagName !== 'INPUT') return;
+  if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); }
+  else if (e.key === 'Escape'){
+    e.preventDefault();
+    const p = archivioPartite.find(x => x.id === id);
+    e.target.value = p ? p.nome : '';
+    archivioRinominaId = null;
+    disegnaArchivio();
+  }
+});
+document.getElementById('archivio-lista').addEventListener('focusout', e => {
+  const id = e.target.dataset.archivioNome;
+  if (!id || archivioRinominaId !== id) return;
+  const p = archivioPartite.find(x => x.id === id);
+  const valore = (e.target.value || '').trim().slice(0,70);
+  if (p && valore && valore !== p.nome){ p.nome = valore; p.mod = Date.now(); salvaArchivio(); }
+  archivioRinominaId = null;
+  disegnaArchivio();
+});
 document.getElementById('archivio-lista').addEventListener('click', e => {
   const apri = e.target.closest('[data-archivio-apri]');
   if (apri){
@@ -4417,9 +4571,11 @@ document.getElementById('archivio-lista').addEventListener('click', e => {
   const rinomina = e.target.closest('[data-archivio-rinomina]');
   if (rinomina){
     const id = rinomina.dataset.archivioRinomina;
-    archivioMenuAperta = null; disegnaArchivio();
+    archivioMenuAperta = null;
+    archivioRinominaId = archivioTelefono() ? id : null;
+    disegnaArchivio();
     const campo = document.querySelector(`[data-archivio-nome="${id}"]`);
-    if (campo){ campo.focus(); campo.select(); }
+    if (campo){ campo.focus(); campo.select?.(); }
     return;
   }
   const setApri = e.target.closest('[data-archivio-set]');
@@ -4482,7 +4638,7 @@ document.addEventListener('pointerdown', e => {
   if (archivioMenuAperta && !e.target.closest('[data-archivio-menu]') && !e.target.closest('.archivio-pop')){ archivioMenuAperta = null; disegnaArchivio(); }
 });
 $('menu-row-archivio').onclick = async () => {
-  archivioMenuAperta = null; archivioSetInModifica = null;
+  archivioMenuAperta = null; archivioSetInModifica = null; archivioRinominaId = null;
   caricaArchivio(); disegnaArchivio(); apriPannello('sheet-archivio');
   await archivioSincronizza(); disegnaArchivio();
 };
