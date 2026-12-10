@@ -1763,6 +1763,127 @@ body.score-stage{overflow:hidden}
 @media (max-width:699px) and (prefers-reduced-motion: reduce){
   .cl-team[aria-expanded="true"]::after{transition:none}
 }
+
+/* =================== SEGNAPUNTI — pensato per il telefono =================== */
+#scoreboard-sheet.sp-flow .sheet-body{display:block;padding:14px 16px calc(26px + env(safe-area-inset-bottom,0px))}
+#scoreboard-sheet.sp-live .sheet-card{height:min(780px,92dvh)}
+#scoreboard-sheet.sp-live .sheet-body,#scoreboard-sheet.sp-live #scoreboard-content{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;min-height:0;background:#0b1016;align-content:normal}
+@media (max-width:767px){
+  #scoreboard-sheet.sp-live .sheet-card{height:100%}
+  #scoreboard-sheet.sp-live .sheet-head{display:none}
+}
+
+/* ---- preparazione partita ---- */
+.sp-setup{display:grid;gap:14px}
+.sp-title{margin:0;font-family:var(--font-display);font-size:32px;line-height:1;text-transform:uppercase}
+.sp-sub{margin:6px 0 0;color:var(--text-soft);font-size:13px;line-height:1.45}
+.sp-card{display:grid;gap:12px;padding:14px;border:1px solid var(--border);border-left:7px solid var(--c);border-radius:16px;background:var(--card-2)}
+.sp-card label,.sp-save label{display:grid;gap:6px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sp-card input[type="text"],.sp-card select,.sp-save input[type="text"]{width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:17px;font-weight:700;letter-spacing:0;text-transform:none}
+.sp-card input:focus-visible,.sp-card select:focus-visible,.sp-save input:focus-visible{outline:3px solid color-mix(in srgb,var(--ember) 55%,transparent);outline-offset:1px}
+.sp-badge{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--green) 16%,var(--card));color:var(--green);font-size:10px;letter-spacing:.04em;vertical-align:middle}
+.sp-badge[hidden]{display:none}
+.sp-vs{justify-self:center;margin:-6px 0;color:var(--text-soft);font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:.2em}
+.sp-sw{display:flex;flex-wrap:wrap;gap:10px}
+.sp-sw button{width:40px;height:40px;border:3px solid transparent;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
+.sp-sw button[aria-pressed="true"]{border-color:var(--card-2);box-shadow:0 0 0 3px var(--text)}
+.sp-chips-wrap{display:grid;gap:6px}
+.sp-chips-wrap[hidden]{display:none}
+.sp-chips-wrap small,.sp-lab{color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sp-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sp-chips::-webkit-scrollbar{display:none}
+.sp-chips button{flex:none;min-height:42px;padding:0 15px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);font-size:13px;font-weight:700;white-space:nowrap}
+.sp-chips button[aria-pressed="true"]{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 14%,var(--card));color:var(--ember-ink)}
+:root[data-theme="dark"] .sp-chips button[aria-pressed="true"]{color:var(--ember)}
+.sp-field{display:grid;gap:8px}
+.sp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid var(--border);border-radius:14px;background:var(--card-2)}
+.sp-seg button{min-height:46px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--text-soft);font-size:12px;font-weight:800}
+.sp-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sp-start{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--ember);color:#151a1f;font:inherit;font-size:17px;font-weight:800;letter-spacing:.02em;box-shadow:0 6px 18px color-mix(in srgb,var(--ember) 35%,transparent)}
+.sp-start:active{transform:scale(.985)}
+.sp-ghost{width:100%;min-height:52px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:800}
+
+/* ---- partita in corso ---- */
+.sp-live-root{flex:1;min-height:0;display:flex;flex-direction:column;color:#fff;background:#0b1016;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:max(6px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px));font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.sp-cat{min-width:0;overflow:hidden;color:#aeb8bf;text-overflow:ellipsis;white-space:nowrap}
+.sp-cat b{color:#fff}
+.sp-status{flex:none;display:inline-flex;align-items:center;max-width:64%;min-height:30px;padding:0 13px;border:0;border-radius:99px;background:rgba(255,255,255,.09);color:#d5dbe0;font:inherit;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-status.point{background:#f2b544;color:#1b1405}
+.sp-status.ok{background:#2fae7a;color:#04170f}
+button.sp-status{cursor:pointer}
+.sp-board{flex:1;min-height:0;display:flex;flex-direction:column}
+.sp-side{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;container-type:size;background:var(--c);color:var(--t)}
+.sp-side::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(0,0,0,.17));pointer-events:none}
+.sp-side.serving::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px rgba(255,255,255,.5);pointer-events:none}
+.sp-tap{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;width:100%;padding:clamp(10px,3cqh,24px) 12px clamp(58px,17cqh,92px);border:0;background:transparent;color:inherit;font:inherit;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;will-change:transform}
+.sp-tap:active{background:rgba(255,255,255,.09)}
+.sp-name{display:-webkit-box;max-width:100%;overflow:hidden;font-family:var(--font-display);font-size:clamp(18px,7cqh,36px);font-weight:800;letter-spacing:.03em;line-height:1.05;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.sp-num{font-family:var(--font-display);font-size:34vh;font-size:clamp(72px,min(62cqh,84cqw),560px);font-weight:800;line-height:.82;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 4px 26px rgba(0,0,0,.24)}
+.sp-num.bump{animation:spBump .22s ease-out}
+@keyframes spBump{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+.sp-pips{display:flex;gap:7px;min-height:12px}
+.sp-pip{width:11px;height:11px;border:2px solid currentColor;border-radius:50%;opacity:.55}
+.sp-pip.w{background:currentColor;opacity:1}
+.sp-mini{position:absolute;bottom:14px;z-index:2;display:grid;place-items:center;width:54px;height:54px;border:0;border-radius:50%;background:rgba(0,0,0,.26);color:inherit;-webkit-tap-highlight-color:transparent}
+.sp-mini.minus{left:max(14px,env(safe-area-inset-left,0px))}
+.sp-mini.serve{right:max(14px,env(safe-area-inset-right,0px))}
+.sp-mini[aria-pressed="true"]{background:#fff;color:#10161c}
+.sp-mini:disabled{opacity:.32}
+.sp-mid{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;height:62px;padding:0 12px;background:#0b1016}
+.sp-round{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;-webkit-tap-highlight-color:transparent}
+.sp-round:disabled{opacity:.3}
+.sp-setpill{display:grid;justify-items:center;min-width:104px;line-height:1}
+.sp-setpill small{color:#aeb8bf;font-size:10px;font-weight:800;letter-spacing:.16em}
+.sp-setpill b{margin-top:3px;font-family:var(--font-display);font-size:32px;font-weight:800}
+.sp-setpill b span{margin:0 7px;opacity:.5}
+.sp-bar{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));border-top:1px solid rgba(255,255,255,.08);background:#111820}
+.sp-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:0 6px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:11px;font-weight:800;-webkit-tap-highlight-color:transparent}
+.sp-act.primary{border-color:var(--ember);background:var(--ember);color:#151a1f}
+.sp-act.pulse{animation:spPulse 1.3s ease-in-out infinite}
+@keyframes spPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,104,54,.55)}50%{box-shadow:0 0 0 9px rgba(242,104,54,0)}}
+
+/* telefono in orizzontale: i due lati affiancati, come un tabellone */
+@media (orientation:landscape){
+  .sp-board{flex-direction:row}
+  .sp-mid{flex-direction:column;width:96px;height:auto;padding:10px 0}
+  .sp-setpill{min-width:0}
+  .sp-setpill b{font-size:28px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .sp-top{min-height:34px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
+  .sp-bar{padding-top:6px;padding-bottom:6px}
+  .sp-act{flex-direction:row;gap:8px;min-height:42px}
+  .sp-act span{display:none}
+  .sp-mini{width:46px;height:46px;bottom:10px}
+  .sp-tap{padding-bottom:clamp(50px,17cqh,92px)}
+}
+
+/* schermo intero */
+#scoreboard-sheet.sp-full,#scoreboard-sheet.sp-full.with-mobile-nav{inset:0;padding:0;background:#000}
+#scoreboard-sheet.sp-full .sheet-card{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:#000;animation:none}
+#scoreboard-sheet.sp-full .sheet-head{display:none}
+.sp-full .sp-hide-full{display:none}
+.sp-full .sp-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.sp-full .sp-name{font-size:clamp(20px,9cqh,48px)}
+.sp-full .sp-num{font-size:clamp(80px,min(70cqh,90cqw),720px)}
+
+/* ---- fine partita ---- */
+.sp-final{display:grid;gap:14px}
+.sp-final-card{display:grid;gap:12px;padding:16px 14px;border:1px solid var(--border);border-radius:18px;background:var(--card-2);text-align:center}
+.sp-final-card small{color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sp-final-card h3{margin:0;font-family:var(--font-display);font-size:30px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-final-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sp-final-team{display:grid;gap:4px;justify-items:center;padding:14px 8px;border-radius:14px;background:var(--c);color:var(--t);opacity:.72}
+.sp-final-team.win{opacity:1;box-shadow:0 0 0 3px var(--text)}
+.sp-final-team span{max-width:100%;font-family:var(--font-display);font-size:19px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-final-team b{font-family:var(--font-display);font-size:64px;font-weight:800;line-height:.9}
+.sp-history{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sp-history li{display:grid;grid-template-columns:56px auto minmax(0,1fr);gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card-2);font-size:13px}
+.sp-history span{color:var(--text-soft);font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-history b{font-variant-numeric:tabular-nums}
+.sp-save{display:grid;gap:10px}
+.sp-saved{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--green);font-size:13px;font-weight:800;text-align:center}
 </style>
 </head>
 <body>
@@ -2092,6 +2213,7 @@ function nascondiPannello(id){
   const pannello = document.getElementById(id);
   if (!pannello) return;
   if (id === 'scoreboard-sheet' && stageAttivo) esciStage();
+  if (id === 'scoreboard-sheet') scoreWakeOff();
   pannello.hidden = true;
   pannello.classList.remove('with-mobile-nav');
   pannello.setAttribute('aria-modal', 'true');
@@ -2184,34 +2306,98 @@ document.addEventListener('keydown', event => {
 });
 
 const SCORE_KEY = 'fenice-segnapunti-v1';
+const SCORE_NOME_DEFAULT = 'Fenice Roma';
+const SCORE_COLORI = ['#f26836','#d93a3a','#2b7de9','#12a594','#6fb43a','#8b4fd0','#f2b544','#26323d'];
+const SCORE_TARGET = [15,21,25];
 const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
-let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null,aspetto:'standard',salvata:false};
-const SCORE_ASPETTI = {standard:{lab:'Fenice',colore:'#ff914f'}, bianco:{lab:'Bianco',colore:'#f8f5ef'}, verde:{lab:'Verde',colore:'#5fe0a0'}};
+let scoreState = {fase:'setup',squadra:SCORE_NOME_DEFAULT,categoria:'',avversario:'',target:25,colori:[SCORE_COLORI[0],SCORE_COLORI[2]],punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false};
 let stageAttivo = false;
-let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreHistoryOpen = false, scoreGesturePointer = null, scoreViewPhase = null, scoreVista = null;
+let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreGesturePointer = null;
+let scoreVista = 'home', scoreCatRilevata = null, scoreUltimo = -1, scoreWake = null, scoreOppList = [];
+
+/* ---------- icone ---------- */
+const spIco = (d, w = 22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SP_ICO = {
+  undo: spIco('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+  swap: spIco('<path d="M7 20V5m0 0L3.5 8.5M7 5l3.5 3.5M17 4v15m0 0-3.5-3.5M17 19l3.5-3.5"/>'),
+  full: spIco('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  exit: spIco('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
+  flag: spIco('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  check: spIco('<path d="M20 6 9 17l-5-5"/>'),
+  minus: spIco('<path d="M5 12h14"/>', 26),
+  ball: spIco('<circle cx="12" cy="12" r="9"/><path d="M12 3c3 3 4.5 6 4.5 9M12 3c-3 3-4.5 6-4.5 9M3.5 9c4 0 8 1 11 4M20.5 9c-4 0-8 1-11 4M6 18.5c1.5-4 4.5-7 9-8.5"/>', 26)
+};
+
+/* ---------- utilita' ---------- */
 function clonaScore(value){ return JSON.parse(JSON.stringify(value)); }
+function normScore(t){
+  return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/[^a-z0-9]+/g,' ')
+    .replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2')
+    .replace(/\bu (?=\d)/g,'under ')
+    .replace(/\s+/g,' ').trim();
+}
+function bellaScritta(n){
+  n = String(n || '').trim();
+  if (n && n === n.toUpperCase() && n !== n.toLowerCase()) return n.toLowerCase().replace(/(^|[\s'’.\-])(\p{L})/gu, (m,a,b) => a + b.toUpperCase());
+  return n;
+}
+function coloreTesto(hex){
+  const n = parseInt(String(hex).slice(1),16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) > 165 ? '#10161c' : '#ffffff';
+}
+// capisce da solo la categoria da come hai chiamato la squadra:
+// "Under 15", "u15", "UNDER15 🔥", "Under 15 Pippo Baudo" -> Under 15
+function rilevaCategoriaScore(testo){
+  const t = normScore(testo);
+  if (!t) return '';
+  const parole = t.split(' ');
+  const uguali = (a,b) => a === b || (a.length >= 3 && b.startsWith(a)) || (b.length >= 3 && a.startsWith(b));
+  let migliore = '', punteggio = 0;
+  categorieOrdinate().forEach(cat => {
+    const nomi = [cat];
+    const link = fipavCollegamenti.find(x => x.cat === cat);
+    if (link && link.label) nomi.push(link.label);
+    nomi.forEach(nome => {
+      const ct = normScore(nome).split(' ').filter(x => x && !['m','f','mf'].includes(x));
+      if (!ct.length) return;
+      if (ct.length === 1 && ct[0].length < 4 && !/\d/.test(ct[0])) return;
+      if (ct.every(c => parole.some(w => uguali(c,w)))){
+        const p = ct.join('').length + ct.length * 2;
+        if (p > punteggio){ punteggio = p; migliore = cat; }
+      }
+    });
+  });
+  return migliore;
+}
+
+/* ---------- stato salvato ---------- */
 function caricaScore(){
   try{
-    const salvato = JSON.parse(localStorage.getItem(SCORE_KEY) || 'null');
-    if (salvato && ['setup','live','finished'].includes(salvato.fase)){
-      scoreState = {...scoreState,...salvato};
-      const intero = (n,massimo) => Math.min(massimo,Math.max(0,Math.floor(Number(n) || 0)));
-      scoreState.punti = [intero(salvato.punti?.[0],9999),intero(salvato.punti?.[1],9999)];
-      scoreState.set = [intero(salvato.set?.[0],999),intero(salvato.set?.[1],999)];
-      scoreState.categoria = String(salvato.categoria || '').slice(0,100);
-      scoreState.avversario = String(salvato.avversario || '').slice(0,100);
-      scoreState.modo = salvato.modo === 'manuale' ? 'manuale' : 'lista';
-      delete scoreState.alMeglio;
-      scoreState.servizio = salvato.servizio === 1 ? 1 : 0;
-      scoreState.setCorrente = Math.max(1,intero(salvato.setCorrente,999));
-      scoreState.storico = Array.isArray(salvato.storico) ? salvato.storico.slice(-99).filter(s => s && Array.isArray(s.punti)).map(s => ({set:intero(s.set,999),punti:[intero(s.punti[0],9999),intero(s.punti[1],9999)],vincitore:s.vincitore === 1 ? 1 : 0})) : [];
-      scoreState.festeggiato = [!!salvato.festeggiato?.[0],!!salvato.festeggiato?.[1]];
-      scoreState.messaggio = String(salvato.messaggio || '').slice(0,300);
-      scoreState.vincitore = salvato.vincitore === 1 ? 1 : salvato.vincitore === 0 ? 0 : null;
-      scoreState.aspetto = SCORE_ASPETTI[salvato.aspetto] ? salvato.aspetto : 'standard';
-    }
+    const s = JSON.parse(localStorage.getItem(SCORE_KEY) || 'null');
+    if (!s || !['setup','live','finished'].includes(s.fase)) return;
+    const intero = (n,max) => Math.min(max,Math.max(0,Math.floor(Number(n) || 0)));
+    const colore = (c,d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d;
+    scoreState = {...scoreState,
+      fase:s.fase,
+      squadra:String(s.squadra || '').slice(0,40).trim() || SCORE_NOME_DEFAULT,
+      categoria:String(s.categoria || '').slice(0,100),
+      avversario:String(s.avversario || '').slice(0,40),
+      target:SCORE_TARGET.includes(+s.target) ? +s.target : 25,
+      colori:[colore(s.colori?.[0],scoreState.colori[0]),colore(s.colori?.[1],scoreState.colori[1])],
+      punti:[intero(s.punti?.[0],9999),intero(s.punti?.[1],9999)],
+      set:[intero(s.set?.[0],999),intero(s.set?.[1],999)],
+      storico:Array.isArray(s.storico) ? s.storico.slice(-99).filter(x => x && Array.isArray(x.punti)).map(x => ({set:intero(x.set,999),punti:[intero(x.punti[0],9999),intero(x.punti[1],9999)],vincitore:x.vincitore === 1 ? 1 : 0})) : [],
+      setCorrente:Math.max(1,intero(s.setCorrente,999)),
+      servizio:s.servizio === 1 ? 1 : 0,
+      scambiato:!!s.scambiato,
+      festeggiato:[!!s.festeggiato?.[0],!!s.festeggiato?.[1]],
+      messaggio:String(s.messaggio || '').slice(0,300),
+      vincitore:s.vincitore === 1 ? 1 : s.vincitore === 0 ? 0 : null,
+      salvata:!!s.salvata
+    };
   }catch(e){}
 }
 function salvaScore(){
@@ -2221,6 +2407,8 @@ function ricordaScore(){
   scoreUndo.push(clonaScore(scoreState));
   if (scoreUndo.length > 50) scoreUndo.shift();
 }
+
+/* ---------- finestra di conferma ---------- */
 function apriScoreDialog(titolo,testo,conferma,callback){
   document.getElementById('score-dialog-title').textContent = titolo;
   document.getElementById('score-dialog-text').textContent = testo;
@@ -2236,6 +2424,8 @@ document.getElementById('score-dialog-confirm').onclick = () => {
   callback?.();
 };
 scoreDialog.addEventListener('cancel', () => { scoreDialogCallback = null; });
+
+/* ---------- squadre e avversari ---------- */
 function avversariScore(categoria){
   const link = FIPAV_BY_CAT.get(categoria);
   const ufficiali = link ? (fipavDB?.gironi?.[link.key]?.teams || []) : [];
@@ -2243,34 +2433,28 @@ function avversariScore(categoria){
   partiteCache.filter(p => p.Campionato === categoria && p.Avversario).forEach(p => nomi.push(p.Avversario));
   return [...new Set(nomi.map(x => x.trim()))].filter(x => x && !/^fenice\b/i.test(x)).sort((a,b) => a.localeCompare(b,'it'));
 }
-function aggiornaAvversariScore(){
-  if (scoreState.fase !== 'setup') return;
-  const select = document.getElementById('score-opponent');
-  if (!select) return;
-  const precedente = scoreState.avversario, focus = document.activeElement === select;
-  const nomi = avversariScore(scoreState.categoria);
-  select.innerHTML = nomi.length
-    ? nomi.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
-    : '<option value="">Nessuna squadra disponibile</option>';
-  if (nomi.includes(precedente)) select.value = precedente;
-  else if (nomi.length){ select.selectedIndex = 0; scoreState.avversario = nomi[0]; }
-  else scoreState.avversario = '';
-  if (focus) select.focus({preventScroll:true});
+function aggiornaChipAvversari(){
+  const wrap = document.getElementById('score-chips-wrap');
+  if (!wrap) return;
+  scoreOppList = avversariScore(scoreState.categoria);
+  const q = normScore(scoreState.avversario);
+  const visibili = scoreOppList.map((n,i) => ({n,i})).filter(x => !q || normScore(x.n).includes(q)).slice(0,18);
+  if (!visibili.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
+  wrap.hidden = false;
+  wrap.innerHTML = `<small>Squadre del girone${scoreState.categoria ? ' · ' + escapeHtml(scoreState.categoria) : ''}</small>
+    <div class="sp-chips">${visibili.map(x => `<button type="button" data-score-opp="${x.i}" aria-pressed="${normScore(x.n) === q}">${escapeHtml(bellaScritta(x.n))}</button>`).join('')}</div>`;
 }
-function squadraScore(indice){ return indice === 0 ? 'Fenice Roma' : (scoreState.avversario || 'Avversario'); }
+function aggiornaAvversariScore(){ if (scoreState.fase === 'setup') aggiornaChipAvversari(); }
+function squadraScore(indice){ return indice === 0 ? (scoreState.squadra || SCORE_NOME_DEFAULT) : (scoreState.avversario || 'Avversario'); }
+
+/* ---------- regole del set ---------- */
 function setValidoScore(){
   const [a,b] = scoreState.punti;
-  return Math.max(a,b) >= 25 && Math.abs(a-b) >= 2;
+  return Math.max(a,b) >= scoreState.target && Math.abs(a-b) >= 2;
 }
 function vincitoreSetScore(){
   if (!setValidoScore()) return null;
   return scoreState.punti[0] > scoreState.punti[1] ? 0 : 1;
-}
-function statoPuntoScore(indice){
-  const punti = scoreState.punti[indice], altro = scoreState.punti[1-indice];
-  if (punti < 25 || punti <= altro) return '';
-  if (setValidoScore()) return 'Punto set';
-  return 'Set point';
 }
 function festeggiaScore(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2291,26 +2475,28 @@ function festeggiaScore(){
 }
 function cambiaPuntoScore(indice,delta){
   if (scoreState.fase !== 'live') return;
+  if (delta < 0 && scoreState.punti[indice] === 0) return;
   ricordaScore();
   scoreState.punti[indice] = Math.max(0,scoreState.punti[indice]+delta);
   if (delta > 0) scoreState.servizio = indice;
   scoreState.messaggio = '';
+  scoreUltimo = delta > 0 ? indice : -1;
   try{ navigator.vibrate?.(delta > 0 ? 9 : 16); }catch(e){}
-  const [a,b] = scoreState.punti;
-  if (delta > 0 && ((indice === 0 && a >= 25 && a > b) || (indice === 1 && b >= 25 && b > a)) && !scoreState.festeggiato[indice]){
-    scoreState.festeggiato[indice] = true;
-    festeggiaScore();
-  }
+  if (setValidoScore()){
+    if (delta > 0 && vincitoreSetScore() === indice && !scoreState.festeggiato[indice]){
+      scoreState.festeggiato[indice] = true;
+      festeggiaScore();
+    }
+  } else scoreState.festeggiato = [false,false];
   salvaScore(); disegnaScoreboard();
 }
 function annullaScore(){
   if (!scoreUndo.length) return;
   scoreState = scoreUndo.pop();
+  scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
-function registraSetScore(){
-  const vincitore = vincitoreSetScore();
-  if (vincitore === null) return null;
+function registraSetScore(vincitore){
   const punti = [...scoreState.punti];
   scoreState.set[vincitore]++;
   scoreState.storico.push({set:scoreState.setCorrente,punti,vincitore});
@@ -2319,22 +2505,27 @@ function registraSetScore(){
   scoreState.punti = [0,0];
   scoreState.festeggiato = [false,false];
   scoreState.vincitore = null;
-  scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}.`;
-  return vincitore;
+  scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}`;
+  scoreUltimo = -1;
 }
 function chiudiSetScore(){
-  const vincitore = vincitoreSetScore();
-  if (vincitore === null){
-    scoreState.messaggio = 'Per aggiungere il set servono almeno 25 punti e 2 di vantaggio.';
+  const [a,b] = scoreState.punti;
+  if (setValidoScore()){
+    ricordaScore(); registraSetScore(vincitoreSetScore());
+    salvaScore(); disegnaScoreboard(); return;
+  }
+  if (a === b){
+    scoreState.messaggio = a === 0 ? 'Il set non è ancora iniziato' : 'Set in parità: non si può chiudere';
     disegnaScoreboard(); return;
   }
-  ricordaScore();
-  registraSetScore();
-  salvaScore(); disegnaScoreboard();
+  const chi = a > b ? 0 : 1;
+  apriScoreDialog('Set non concluso', `Il set è ${a}–${b}: per vincere servono ${scoreState.target} punti con 2 di scarto. Vuoi registrarlo comunque a favore di ${squadraScore(chi)}?`, 'Registra set', () => {
+    ricordaScore(); registraSetScore(chi); salvaScore(); disegnaScoreboard();
+  });
 }
-function finalizzaPartitaScore(registra){
+function finalizzaPartitaScore(vincitoreSet){
   ricordaScore();
-  if (registra) registraSetScore();
+  if (vincitoreSet === 0 || vincitoreSet === 1) registraSetScore(vincitoreSet);
   scoreState.fase = 'finished';
   scoreState.vincitore = scoreState.set[0] === scoreState.set[1] ? null : scoreState.set[0] > scoreState.set[1] ? 0 : 1;
   scoreState.messaggio = '';
@@ -2344,156 +2535,184 @@ function finalizzaPartitaScore(registra){
 function finePartitaScore(){
   const vincitore = vincitoreSetScore();
   if (vincitore === null){
-    const testo = scoreState.punti.some(p => p > 0)
-      ? `Il set ${scoreState.setCorrente} non è valido (${scoreState.punti[0]}–${scoreState.punti[1]}). Vuoi terminare senza registrarlo?`
+    const [a,b] = scoreState.punti;
+    const testo = (a || b)
+      ? `Il set ${scoreState.setCorrente} (${a}–${b}) non è concluso. Vuoi terminare la partita senza registrarlo?`
       : 'Non ci sono punti nel set corrente. Vuoi terminare la partita?';
-    apriScoreDialog('Fine partita', testo, 'Termina partita', () => finalizzaPartitaScore(false));
+    apriScoreDialog('Fine partita', testo, 'Termina partita', () => finalizzaPartitaScore(null));
     return;
   }
   const setFinali = [...scoreState.set];
   setFinali[vincitore]++;
   const vincitoreFinale = setFinali[0] === setFinali[1] ? null : setFinali[0] > setFinali[1] ? 0 : 1;
   const testo = vincitoreFinale === null
-    ? `Il set ${scoreState.punti[0]}–${scoreState.punti[1]} sarà registrato e la partita terminerà con i set in parità. Confermi?`
+    ? `Il set ${scoreState.punti[0]}–${scoreState.punti[1]} sarà registrato e la partita finirà in parità di set. Confermi?`
     : `Confermi la vittoria di ${squadraScore(vincitoreFinale)}? Verrà registrato anche il set ${scoreState.punti[0]}–${scoreState.punti[1]}.`;
-  apriScoreDialog('Fine partita', testo, 'Fine partita', () => finalizzaPartitaScore(true));
+  apriScoreDialog('Fine partita', testo, 'Fine partita', () => finalizzaPartitaScore(vincitore));
 }
 function nuovaPartitaScore(){
-  scoreState.fase = 'setup'; scoreState.punti = [0,0]; scoreState.set = [0,0]; scoreState.storico = [];
-  scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.messaggio = ''; scoreState.vincitore = null; scoreState.salvata = false; scoreUndo = []; scoreVista = 'home';
+  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:''});
+  scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
 function avviaPartitaScore(){
-  const avversario = scoreState.modo === 'lista' ? document.getElementById('score-opponent').value : document.getElementById('score-opponent-manual').value.trim();
-  if (!scoreState.categoria || !avversario){ scoreState.messaggio = 'Scegli la categoria e il nome dell’avversario.'; disegnaScoreboard(); return; }
-  scoreState.avversario = avversario; scoreState.fase = 'live'; scoreState.punti = [0,0]; scoreState.set = [0,0];
-  scoreState.storico = []; scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.vincitore = null; scoreState.salvata = false; scoreVista = 'partita';
-  scoreState.messaggio = 'Tocca il punteggio per aggiungere un punto. Trascinalo verso il basso per toglierlo.';
-  scoreUndo = []; salvaScore(); disegnaScoreboard();
+  const mio = document.getElementById('score-name-0'), loro = document.getElementById('score-name-1');
+  scoreState.squadra = ((mio && mio.value) || '').trim().slice(0,40) || SCORE_NOME_DEFAULT;
+  scoreState.avversario = ((loro && loro.value) || '').trim().slice(0,40);
+  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1'});
+  scoreUndo = []; scoreUltimo = -1;
+  salvaScore(); disegnaScoreboard();
 }
-function vistaScore(){
-  if (scoreVista) return scoreVista;
-  if (scoreState.fase === 'setup') return 'home';
-  // da telefono l'apertura del segnapunti mostra la ripresa, non il punteggio dal vivo
-  return navEAttiva() ? 'home' : 'partita';
+
+/* ---------- schermo sempre acceso ---------- */
+async function scoreWakeOn(){
+  try{
+    if (!scoreWake && 'wakeLock' in navigator){
+      scoreWake = await navigator.wakeLock.request('screen');
+      scoreWake.addEventListener('release', () => { scoreWake = null; });
+    }
+  }catch(e){}
 }
-function aggiornaScoreTestata(){
-  const indietro = document.getElementById('score-indietro');
-  if (indietro) indietro.hidden = !(vistaScore() === 'partita' && navEAttiva());
+function scoreWakeOff(){ try{ scoreWake?.release(); }catch(e){} scoreWake = null; }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && scoreState.fase === 'live' && !document.getElementById('scoreboard-sheet').hidden) scoreWakeOn();
+});
+
+/* ---------- disegno ---------- */
+function vistaScore(){ return 'home'; }
+function htmlSetup(){
+  const categorie = categorieOrdinate();
+  const rilevata = rilevaCategoriaScore(scoreState.squadra);
+  if (rilevata && rilevata !== scoreCatRilevata){ scoreCatRilevata = rilevata; scoreState.categoria = rilevata; }
+  else if (!rilevata) scoreCatRilevata = null;
+  if (!categorie.includes(scoreState.categoria)) scoreState.categoria = categorie[0] || '';
+  const sw = i => `<div class="sp-sw" role="group" aria-label="Colore ${i === 0 ? 'della tua squadra' : 'dell’avversario'}">${SCORE_COLORI.map(c => `<button type="button" style="--k:${c}" data-score-col="${i}|${c}" aria-label="Colore ${c}" aria-pressed="${scoreState.colori[i] === c}"></button>`).join('')}</div>`;
+  return `<form id="score-setup-form" class="sp-setup" novalidate>
+    <div><h3 class="sp-title">Nuova partita</h3><p class="sp-sub">Scrivi i nomi come vuoi, anche con emoji. La categoria la riconosco dal nome.</p></div>
+    <div class="sp-card" style="--c:${scoreState.colori[0]}">
+      <label>La tua squadra<input id="score-name-0" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Es. Under 15 🔥" value="${escapeHtml(scoreState.squadra)}"></label>
+      <label>Categoria <span class="sp-badge" id="score-badge"${rilevata && rilevata === scoreState.categoria ? '' : ' hidden'}>${SP_ICO.check.replace('width="22" height="22"','width="12" height="12"')}Riconosciuta dal nome</span>
+        <select id="score-category">${categorie.map(c => `<option value="${escapeHtml(c)}"${c === scoreState.categoria ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('') || '<option value="">Nessuna categoria</option>'}</select></label>
+      ${sw(0)}
+    </div>
+    <div class="sp-vs" aria-hidden="true">VS</div>
+    <div class="sp-card" style="--c:${scoreState.colori[1]}">
+      <label>Avversario<input id="score-name-1" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Scrivi o scegli la squadra" value="${escapeHtml(scoreState.avversario)}"></label>
+      <div class="sp-chips-wrap" id="score-chips-wrap" hidden></div>
+      ${sw(1)}
+    </div>
+    <div class="sp-field"><span class="sp-lab">Punti per set</span>
+      <div class="sp-seg" role="group" aria-label="Punti per set">${SCORE_TARGET.map(n => `<button type="button" data-score-target="${n}" aria-pressed="${scoreState.target === n}">${n}${n === 25 ? ' · normale' : n === 15 ? ' · tie-break' : ''}</button>`).join('')}</div>
+    </div>
+    <button type="submit" class="sp-start">Avvia partita</button>
+  </form>${bloccoArchivioScore()}`;
+}
+function htmlLive(){
+  const ordine = scoreState.scambiato ? [1,0] : [0,1];
+  const T = scoreState.target, [pa,pb] = scoreState.punti;
+  let stato = {t:`Set a ${T} · 2 di scarto`, c:'', btn:false};
+  if (scoreState.messaggio) stato = {t:scoreState.messaggio, c:'', btn:false};
+  else if (setValidoScore()) stato = {t:`Set a ${squadraScore(vincitoreSetScore())} · chiudi il set`, c:'ok', btn:true};
+  else {
+    for (const i of [0,1]){
+      const p = scoreState.punti[i], o = scoreState.punti[1-i];
+      if (p >= T-1 && p > o){ stato = {t:`Set point · ${squadraScore(i)}`, c:'point', btn:false}; break; }
+    }
+  }
+  const lati = ordine.map(i => {
+    const nome = squadraScore(i), c = scoreState.colori[i], serve = scoreState.servizio === i;
+    const pips = scoreState.storico.map(s => `<i class="sp-pip${s.vincitore === i ? ' w' : ''}"></i>`).join('');
+    return `<section class="sp-side${serve ? ' serving' : ''}" style="--c:${c};--t:${coloreTesto(c)}" aria-label="${escapeHtml(nome)}${serve ? ', al servizio' : ''}">
+      <button type="button" class="sp-tap" data-score-side="${i}" aria-label="Aggiungi un punto a ${escapeHtml(nome)}. Punteggio ${scoreState.punti[i]}">
+        <span class="sp-name">${escapeHtml(nome)}</span>
+        <span class="sp-num${scoreUltimo === i ? ' bump' : ''}">${scoreState.punti[i]}</span>
+        <span class="sp-pips" aria-hidden="true">${pips}</span>
+      </button>
+      <button type="button" class="sp-mini minus" data-score-minus="${i}" aria-label="Togli un punto a ${escapeHtml(nome)}"${scoreState.punti[i] === 0 ? ' disabled' : ''}>${SP_ICO.minus}</button>
+      <button type="button" class="sp-mini serve" data-score-serve="${i}" aria-label="Servizio a ${escapeHtml(nome)}" aria-pressed="${serve}">${SP_ICO.ball}</button>
+    </section>`;
+  });
+  return `<div class="sp-live-root">
+    <div class="sp-top">
+      <span class="sp-cat"><b>${escapeHtml(scoreState.categoria || 'Partita')}</b> · Set ${scoreState.setCorrente}</span>
+      ${stato.btn ? `<button type="button" class="sp-status ${stato.c}" data-score-act="endset">${escapeHtml(stato.t)}</button>` : `<span class="sp-status ${stato.c}" role="status">${escapeHtml(stato.t)}</span>`}
+    </div>
+    <div class="sp-board">
+      ${lati[0]}
+      <div class="sp-mid">
+        <button type="button" class="sp-round" data-score-act="undo" aria-label="Annulla l’ultima azione"${scoreUndo.length ? '' : ' disabled'}>${SP_ICO.undo}</button>
+        <div class="sp-setpill" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>SET ${scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b></div>
+        <button type="button" class="sp-round" data-score-act="swap" aria-label="Scambia i lati">${SP_ICO.swap}</button>
+      </div>
+      ${lati[1]}
+    </div>
+    <div class="sp-bar">
+      <button type="button" class="sp-act primary${setValidoScore() ? ' pulse' : ''}" data-score-act="endset">${SP_ICO.check}<span>Fine set</span></button>
+      <button type="button" class="sp-act" data-score-act="stage" aria-label="${stageAttivo ? 'Esci dallo schermo intero' : 'Tabellone a schermo intero'}">${stageAttivo ? SP_ICO.exit : SP_ICO.full}<span>${stageAttivo ? 'Esci' : 'Schermo intero'}</span></button>
+      <button type="button" class="sp-act sp-hide-full" data-score-act="endmatch">${SP_ICO.flag}<span>Fine partita</span></button>
+    </div>
+  </div>`;
+}
+function htmlFinale(){
+  const nome = [squadraScore(0),squadraScore(1)];
+  const c = scoreState.colori;
+  const titolo = scoreState.vincitore === null ? 'Partita finita in parità' : `Vince ${nome[scoreState.vincitore]}`;
+  const n = scoreState.storico.length;
+  const righe = scoreState.storico.map(s => `<li><span>Set ${s.set}</span><b>${s.punti[0]}–${s.punti[1]}</b><span>${escapeHtml(nome[s.vincitore])}</span></li>`).join('');
+  const nomePartita = `${nome[0]} vs ${nome[1]}`.trim();
+  return `<div class="sp-final">
+    <div class="sp-final-card">
+      <small>${escapeHtml(scoreState.categoria || 'Partita')} · ${n} ${n === 1 ? 'set giocato' : 'set giocati'}</small>
+      <div class="sp-final-score" aria-label="Risultato finale: ${escapeHtml(nome[0])} ${scoreState.set[0]}, ${escapeHtml(nome[1])} ${scoreState.set[1]}">
+        ${[0,1].map(i => `<div class="sp-final-team${scoreState.vincitore === i ? ' win' : ''}" style="--c:${c[i]};--t:${coloreTesto(c[i])}"><span>${escapeHtml(nome[i])}</span><b>${scoreState.set[i]}</b></div>`).join('')}
+      </div>
+      <h3>${escapeHtml(titolo)}</h3>
+    </div>
+    ${righe ? `<ol class="sp-history" aria-label="Riepilogo set">${righe}</ol>` : ''}
+    ${scoreState.salvata ? `<div class="sp-save done">
+        <p class="sp-saved">${SP_ICO.check}<span>${escapeHtml(nomePartita)} · nella lista</span></p>
+        <button type="button" id="score-continua" class="sp-start">Nuova partita</button>
+        <button type="button" id="score-archivio-tutte" class="sp-ghost">Vedi le partite salvate</button>
+      </div>` : `<div class="sp-save">
+        <label>Nome della partita<input type="text" id="score-salva-nome" maxlength="70" value="${escapeHtml(nomePartita)}"></label>
+        <button type="button" id="score-salva" class="sp-ghost">Salva nella lista</button>
+        <button type="button" id="score-new" class="sp-start">Nuova partita</button>
+      </div>`}
+  </div>`;
 }
 function disegnaScoreboard(){
   const contenitore = document.getElementById('scoreboard-content');
   if (!contenitore) return;
+  const foglio = document.getElementById('scoreboard-sheet');
   const focus = document.activeElement?.id;
-  const chiave = vistaScore() + scoreState.fase;
-  const x = scoreViewPhase === chiave ? contenitore.scrollTop : 0;
-  scoreViewPhase = chiave;
-  aggiornaScoreTestata();
-  if (vistaScore() === 'home' && scoreState.fase !== 'setup'){
-    const inCorso = scoreState.fase === 'live';
-    const progresso = inCorso ? `Set ${scoreState.setCorrente}` : `${scoreState.storico.length} ${scoreState.storico.length === 1 ? 'set giocato' : 'set giocati'}`;
-    contenitore.innerHTML = `<div class="score-view score-home">
-      <div class="score-ripresa">
-        <small>${inCorso ? 'Partita in corso' : 'Partita conclusa'}</small>
-        <div class="score-ripresa-punteggio"><b>${scoreState.punti[0]}</b><span>–</span><b>${scoreState.punti[1]}</b></div>
-        <div class="score-ripresa-team"><span>Fenice Roma</span><span>${escapeHtml(scoreState.avversario || '')}</span></div>
-        <p>${escapeHtml(scoreState.categoria || 'Partita')} · ${progresso}</p>
-        <button type="button" id="${inCorso ? 'score-riprendi' : 'score-apri-finale'}" class="btn-primary">${inCorso ? 'Riprendi la partita' : 'Vedi il risultato'}</button>
-        <button type="button" id="score-reset" class="btn-ghost">Nuova partita</button>
-      </div>
-      ${bloccoArchivioScore()}
-    </div>`;
-    contenitore.scrollTop = x;
-    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
-    return;
+  const x = contenitore.scrollTop;
+  if (stageAttivo && scoreState.fase !== 'live'){
+    stageAttivo = false; statoStage();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    try{ screen.orientation?.unlock?.(); }catch(e){}
   }
-  if (scoreState.fase === 'setup'){
-    const categorie = categorieOrdinate();
-    if (!categorie.includes(scoreState.categoria)) scoreState.categoria = categorie[0] || '';
-    const nomi = avversariScore(scoreState.categoria);
-    if (scoreState.modo === 'lista' && !nomi.includes(scoreState.avversario)) scoreState.avversario = nomi[0] || '';
-    contenitore.innerHTML = `<form id="score-setup-form" class="score-view score-setup">
-      <div class="score-setup-teams">
-        <div class="score-setup-team"><small>La tua squadra</small><div class="fixed-team">Fenice Roma</div></div>
-        <span class="score-vs">VS</span>
-        <div class="score-setup-team"><small>Avversario</small><div class="score-setup-opponent">${escapeHtml(scoreState.avversario || 'Da scegliere')}</div></div>
-      </div>
-      <label class="score-field-category">Categoria<select id="score-category">${categorie.map(c => `<option value="${escapeHtml(c)}"${c === scoreState.categoria ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select></label>
-      <div class="score-mode" role="group" aria-label="Come scegliere l’avversario"><button type="button" id="score-mode-list" data-score-mode="lista" aria-pressed="${scoreState.modo === 'lista'}">Da classifica</button><button type="button" id="score-mode-manual" data-score-mode="manuale" aria-pressed="${scoreState.modo === 'manuale'}">Scrivi nome</button></div>
-      ${scoreState.modo === 'lista' ? `<label class="score-field-opponent">Avversario<select id="score-opponent">${nomi.map(n => `<option value="${escapeHtml(n)}"${n === scoreState.avversario ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('') || '<option value="">Nessuna squadra disponibile</option>'}</select></label>` : `<label class="score-field-opponent">Avversario non in classifica<input id="score-opponent-manual" type="text" maxlength="100" autocomplete="off" placeholder="Nome dell’avversario" value="${escapeHtml(scoreState.avversario)}"></label>`}
-      <p class="score-rules">25 punti · almeno 2 di vantaggio · set liberi</p>
-      <button type="submit" class="btn-primary score-submit">Avvia partita</button>
-    </form>${bloccoArchivioScore()}`;
-    contenitore.scrollTop = x;
-    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
-    return;
-  }
-  if (scoreState.fase === 'finished'){
-    const finale = scoreState.storico.map(s => `<li><span>Set ${s.set}</span><b>${s.punti[0]}–${s.punti[1]}</b><span>${escapeHtml(squadraScore(s.vincitore))}</span></li>`).join('');
-    const titolo = scoreState.vincitore === null ? 'Partita conclusa' : `Vince ${squadraScore(scoreState.vincitore)}`;
-    const parita = scoreState.vincitore === null && scoreState.set[0] === scoreState.set[1] ? 'Set in parità.' : '';
-    contenitore.innerHTML = `<div class="score-view score-finished">
-      <div class="score-final-board" aria-label="Risultato finale: Fenice Roma ${scoreState.set[0]}, ${escapeHtml(scoreState.avversario)} ${scoreState.set[1]}">
-        <div class="score-final-team"><span>Fenice Roma</span><b>${scoreState.set[0]}</b></div>
-        <div class="score-final-divider"><span>SET</span><b>–</b></div>
-        <div class="score-final-team"><span>${escapeHtml(scoreState.avversario)}</span><b>${scoreState.set[1]}</b></div>
-      </div>
-      <h3>${escapeHtml(titolo)}</h3>
-      <p>${escapeHtml(scoreState.categoria)} · ${scoreState.storico.length} ${scoreState.storico.length === 1 ? 'set giocato' : 'set giocati'}${parita ? `<br>${parita}` : ''}</p>
-      ${finale ? `<ol class="score-history" aria-label="Riepilogo set">${finale}</ol>` : ''}
-      ${scoreState.salvata ? `<div class="score-salva-partita fatta">
-        <p class="score-salva-fatta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${escapeHtml(((scoreState.categoria || '') + ' vs ' + (scoreState.avversario || '')).trim())} · nella lista</p>
-        <button type="button" id="score-continua" class="btn-primary">Continua</button>
-        <button type="button" id="score-archivio-tutte" class="btn-ghost">Vedi le partite salvate</button>
-      </div>` : `<div class="score-salva-partita">
-        <label>Nome della partita<input type="text" id="score-salva-nome" maxlength="70" value="${escapeHtml(((scoreState.categoria || '') + ' vs ' + (scoreState.avversario || '')).trim())}"></label>
-        <button type="button" id="score-salva" class="btn-ghost">Salva nella lista</button>
-        <button type="button" id="score-new" class="btn-primary">Nuova partita</button>
-      </div>`}
-    </div>`;
-    contenitore.scrollTop = x;
-    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
-    return;
-  }
-  const nome = [squadraScore(0),squadraScore(1)];
-  const stati = [statoPuntoScore(0),statoPuntoScore(1)].filter(Boolean);
-  const storico = scoreState.storico.slice().reverse().map(s => `<li><span>Set ${s.set}</span><b>${s.punti[0]}–${s.punti[1]}</b><span>${escapeHtml(squadraScore(s.vincitore))}</span></li>`).join('');
-  contenitore.innerHTML = `<div class="score-view score-live" data-aspetto="${scoreState.aspetto || 'standard'}">
-    <div class="score-console">
-      <div class="score-matchbar"><h3>${escapeHtml(scoreState.categoria)}</h3><span>Set <b>${scoreState.setCorrente}</b></span></div>
-      <div class="score-status${stati.length ? ' point' : ''}" role="status">${escapeHtml(stati[0] || '')}${stati.length > 1 ? ' · ' : ''}${escapeHtml(stati[1] || '')}${!stati.length ? 'Set a 25 punti, con 2 di vantaggio' : ''}</div>
-      <div class="score-board">${nome.map((n,i) => {
-        const servizio = scoreState.servizio === i;
-        return `<section class="score-side${servizio ? ' serving' : ''}" aria-label="${escapeHtml(n)}${servizio ? ', al servizio' : ''}">
-          <div class="score-name"><span class="service-slot">${servizio ? '<span class="service-ball" aria-hidden="true"></span>' : ''}</span><span class="score-team-name">${escapeHtml(n)}</span><small>${scoreState.set[i]} ${scoreState.set[i] === 1 ? 'set vinto' : 'set vinti'}</small></div>
-          ${scoreState.storico.length ? `<div class="score-pips" role="img" aria-label="${scoreState.set[i]} set vinti su ${scoreState.storico.length}">${scoreState.storico.map(s => `<i class="pip${s.vincitore === i ? ' w' : ''}"></i>`).join('')}</div>` : ''}
-          <button type="button" id="score-tap-${i}" class="score-tap" data-score-side="${i}" aria-label="Aggiungi un punto a ${escapeHtml(n)}"><span style="display:contents"><b>${scoreState.punti[i]}</b><span>+1 punto</span></span></button>
-          <div class="score-controls"><button type="button" id="score-minus-${i}" data-score-minus="${i}" aria-label="Togli un punto a ${escapeHtml(n)}"${scoreState.punti[i] === 0 ? ' disabled' : ''}>−1</button><button type="button" id="score-serve-${i}" data-score-serve="${i}" aria-label="Servizio a ${escapeHtml(n)}" aria-pressed="${servizio}">Servizio</button></div>
-        </section>`;
-      }).join('')}</div>
-    </div>
-    <div class="score-side-controls">
-      <details class="score-log"${scoreHistoryOpen ? ' open' : ''}><summary>Set terminati <span>${scoreState.storico.length}</span></summary>${storico ? `<ol class="score-history" aria-label="Set terminati">${storico}</ol>` : '<p class="score-empty">Nessun set terminato.</p>'}</details>
-      <div class="score-actions"><button type="button" id="score-end-set" class="btn-primary" aria-label="Fine set e aggiungi il set successivo" title="Registra il set valido e passa al successivo">Aggiungi set</button><button type="button" id="score-end-match" class="btn-warning">Fine partita</button></div>
-      <div class="score-stage-row"><button type="button" id="score-stage" aria-label="${stageAttivo ? 'Esci dallo schermo intero' : 'Tabellone a schermo intero'}">${stageAttivo ? 'Esci' : 'Schermo intero'}</button></div>
-      <div class="score-aspetto" role="group" aria-label="Colore dei numeri">
-        ${Object.keys(SCORE_ASPETTI).map(k => `<button type="button" data-score-aspetto="${k}" aria-pressed="${(scoreState.aspetto || 'standard') === k}">${SCORE_ASPETTI[k].lab}</button>`).join('')}
-      </div>
-      <div class="score-secondary"><button type="button" id="score-undo" title="Annulla ultima azione"${scoreUndo.length ? '' : ' disabled'}>Annulla</button></div>
-      <p class="score-message" role="status">${escapeHtml(scoreState.messaggio)}</p>
-    </div>
-  </div>`;
-  contenitore.scrollTop = x;
-  if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+  const live = scoreState.fase === 'live';
+  foglio.classList.toggle('sp-live', live);
+  foglio.classList.toggle('sp-flow', !live);
+  document.getElementById('score-indietro').hidden = true;
+  contenitore.innerHTML = live ? htmlLive() : scoreState.fase === 'finished' ? htmlFinale() : htmlSetup();
+  if (scoreState.fase === 'setup') aggiornaChipAvversari();
+  scoreUltimo = -1;
+  if (!live) contenitore.scrollTop = x;
+  if (focus && !live) document.getElementById(focus)?.focus({preventScroll:true});
+  if (live && !foglio.hidden) scoreWakeOn(); else scoreWakeOff();
 }
 function apriScoreboard(){
-  aggiornaAvversariScore(); disegnaScoreboard(); apriPannello('scoreboard-sheet');
+  disegnaScoreboard(); apriPannello('scoreboard-sheet');
+  if (scoreState.fase === 'live') scoreWakeOn();
 }
-// schermo intero del tabellone: chiede il fullscreen (se il browser lo concede) e prova
-// a mettere il telefono in orizzontale; se non puo', resta il foglio a tutto schermo con CSS
-function statoStage(){ document.getElementById('scoreboard-sheet').classList.toggle('in-stage', stageAttivo); document.body.classList.toggle('score-stage', stageAttivo); aggiornaTastoChiudi(); }
+
+/* ---------- schermo intero ---------- */
+function statoStage(){
+  document.getElementById('scoreboard-sheet').classList.toggle('sp-full', stageAttivo);
+  document.body.classList.toggle('score-stage', stageAttivo);
+  aggiornaTastoChiudi();
+}
 function esciStage(){
   if (!stageAttivo) return;
   stageAttivo = false; statoStage(); disegnaScoreboard();
@@ -2504,66 +2723,103 @@ function entraStage(){
   stageAttivo = true; statoStage(); disegnaScoreboard();
   const foglio = document.getElementById('scoreboard-sheet');
   if (!document.fullscreenElement) foglio.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-  toast('Tabellone a tutto schermo: ruota il telefono per i numeri grandi', { tipo:'ok' });
+  toast('Ruota il telefono per i numeri più grandi', { tipo:'ok' });
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) esciStage(); });
-document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('#score-stage');
-  if (!b) return;
-  e.preventDefault();
-  stageAttivo ? esciStage() : entraStage();
-});
-document.getElementById('score-indietro').onclick = () => { scoreVista = 'home'; disegnaScoreboard(); };
-document.getElementById('scoreboard-content').addEventListener('submit', e => {
+document.getElementById('score-indietro').onclick = () => {};
+
+/* ---------- eventi ---------- */
+const scoreContenuto = document.getElementById('scoreboard-content');
+scoreContenuto.addEventListener('submit', e => {
   if (e.target.id === 'score-setup-form'){ e.preventDefault(); avviaPartitaScore(); }
 });
-document.getElementById('scoreboard-content').addEventListener('change', e => {
-  if (e.target.id === 'score-category'){ scoreState.categoria = e.target.value; scoreState.avversario = ''; scoreState.messaggio = ''; salvaScore(); disegnaScoreboard(); }
-  if (e.target.id === 'score-opponent'){ scoreState.avversario = e.target.value; salvaScore(); disegnaScoreboard(); }
-  if (e.target.id === 'score-opponent-manual'){ scoreState.avversario = e.target.value; salvaScore(); disegnaScoreboard(); }
+scoreContenuto.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'score-name-0'){ e.preventDefault(); document.getElementById('score-name-1')?.focus(); }
 });
-document.getElementById('scoreboard-content').addEventListener('click', e => {
-  if (e.target.closest('.score-log summary')){
-    requestAnimationFrame(() => { scoreHistoryOpen = !!document.querySelector('.score-log')?.open; });
-    return;
+scoreContenuto.addEventListener('input', e => {
+  if (e.target.id === 'score-name-0'){
+    scoreState.squadra = e.target.value.slice(0,40);
+    const c = rilevaCategoriaScore(e.target.value);
+    if (c && c !== scoreCatRilevata){
+      scoreCatRilevata = c;
+      if (scoreState.categoria !== c){
+        scoreState.categoria = c;
+        const sel = document.getElementById('score-category'); if (sel) sel.value = c;
+        aggiornaChipAvversari();
+      }
+    } else if (!c) scoreCatRilevata = null;
+    const badge = document.getElementById('score-badge');
+    if (badge) badge.hidden = !(c && c === scoreState.categoria);
+    salvaScore();
+  } else if (e.target.id === 'score-name-1'){
+    scoreState.avversario = e.target.value.slice(0,40);
+    aggiornaChipAvversari(); salvaScore();
   }
-  const mode = e.target.closest('[data-score-mode]');
-  if (mode){ scoreState.modo = mode.dataset.scoreMode; scoreState.messaggio = ''; salvaScore(); disegnaScoreboard(); return; }
-  const riprendi = e.target.closest('#score-riprendi, #score-apri-finale');
-  if (riprendi){ scoreVista = 'partita'; disegnaScoreboard(); return; }
+});
+scoreContenuto.addEventListener('change', e => {
+  if (e.target.id === 'score-category'){
+    scoreState.categoria = e.target.value;
+    const badge = document.getElementById('score-badge');
+    if (badge) badge.hidden = !(scoreCatRilevata && scoreCatRilevata === scoreState.categoria);
+    aggiornaChipAvversari(); salvaScore();
+  }
+});
+scoreContenuto.addEventListener('click', e => {
+  const col = e.target.closest('[data-score-col]');
+  if (col){
+    const [i,c] = col.dataset.scoreCol.split('|'), k = Number(i);
+    scoreState.colori[k] = c;
+    if (scoreState.colori[1-k] === c) scoreState.colori[1-k] = SCORE_COLORI.find(x => x !== c && x !== scoreState.colori[k]) || SCORE_COLORI[2];
+    salvaScore(); disegnaScoreboard(); return;
+  }
+  const tgt = e.target.closest('[data-score-target]');
+  if (tgt){ scoreState.target = Number(tgt.dataset.scoreTarget); salvaScore(); disegnaScoreboard(); return; }
+  const opp = e.target.closest('[data-score-opp]');
+  if (opp){
+    const nome = bellaScritta(scoreOppList[Number(opp.dataset.scoreOpp)] || '');
+    scoreState.avversario = nome.slice(0,40);
+    const campo = document.getElementById('score-name-1'); if (campo) campo.value = scoreState.avversario;
+    aggiornaChipAvversari(); salvaScore(); return;
+  }
   const side = e.target.closest('[data-score-side]');
-  if (side && Date.now() > scoreSwipedUntil){ cambiaPuntoScore(Number(side.dataset.scoreSide),1); return; }
+  if (side){ if (Date.now() > scoreSwipedUntil) cambiaPuntoScore(Number(side.dataset.scoreSide),1); return; }
   const minus = e.target.closest('[data-score-minus]');
   if (minus){ cambiaPuntoScore(Number(minus.dataset.scoreMinus),-1); return; }
   const serve = e.target.closest('[data-score-serve]');
   if (serve){ ricordaScore(); scoreState.servizio = Number(serve.dataset.scoreServe); salvaScore(); disegnaScoreboard(); return; }
-  const aspetto = e.target.closest('[data-score-aspetto]');
-  if (aspetto && SCORE_ASPETTI[aspetto.dataset.scoreAspetto]){ scoreState.aspetto = aspetto.dataset.scoreAspetto; salvaScore(); disegnaScoreboard(); return; }
-  if (e.target.closest('#score-end-set')) chiudiSetScore();
-  else if (e.target.closest('#score-end-match')) finePartitaScore();
-  else if (e.target.closest('#score-undo')) annullaScore();
-  else if (e.target.closest('#score-reset')) apriScoreDialog('Nuova partita','Il punteggio e la cronologia di questa partita verranno azzerati.','Nuova partita',nuovaPartitaScore);
-  else if (e.target.closest('#score-new')) nuovaPartitaScore();
-  else if (e.target.closest('#score-continua')){ scoreVista = 'home'; nuovaPartitaScore(); }
+  const act = e.target.closest('[data-score-act]');
+  if (act){
+    const a = act.dataset.scoreAct;
+    if (a === 'endset') chiudiSetScore();
+    else if (a === 'endmatch') finePartitaScore();
+    else if (a === 'undo') annullaScore();
+    else if (a === 'swap'){ scoreState.scambiato = !scoreState.scambiato; salvaScore(); disegnaScoreboard(); }
+    else if (a === 'stage') stageAttivo ? esciStage() : entraStage();
+    return;
+  }
+  if (e.target.closest('#score-new')) nuovaPartitaScore();
+  else if (e.target.closest('#score-continua')) nuovaPartitaScore();
   else if (e.target.closest('#score-salva')) aggiungiArchivioDaScore();
   else if (e.target.closest('#score-archivio-tutte')) $('menu-row-archivio').click();
 });
-document.getElementById('scoreboard-content').addEventListener('pointerdown', e => {
-  const tap = e.target.closest('.score-tap');
+
+/* gesti: tocco = +1, scorri verso il basso = -1 */
+scoreContenuto.addEventListener('pointerdown', e => {
+  const tap = e.target.closest('.sp-tap');
   if (!tap || scoreState.fase !== 'live' || !e.isPrimary || e.button > 0 || scoreGesturePointer !== null) return;
   scoreGesturePointer = e.pointerId;
   tap.dataset.pointerId = String(e.pointerId);
   tap.dataset.startY = e.clientY; tap.dataset.startX = e.clientX; tap.dataset.lastY = e.clientY; tap.dataset.lastTime = performance.now(); tap.dataset.moved = 'false';
   tap.setPointerCapture(e.pointerId);
 });
-document.getElementById('scoreboard-content').addEventListener('pointermove', e => {
-  const tap = e.target.closest('.score-tap');
+scoreContenuto.addEventListener('pointermove', e => {
+  const tap = e.target.closest('.sp-tap');
   if (!tap || tap.dataset.startY === undefined || Number(tap.dataset.pointerId) !== e.pointerId || tap.dataset.cancel === 'true') return;
   const dy = e.clientY-Number(tap.dataset.startY), dx = e.clientX-Number(tap.dataset.startX);
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10){ tap.dataset.cancel = 'true'; tap.style.transform = ''; return; }
   if (Math.abs(dy) > 7) tap.dataset.moved = 'true';
   tap.style.transition = 'none';
-  tap.style.transform = `translateY(${dy > 0 ? dy : dy*.16}px)`;
+  tap.style.transform = `translateY(${dy > 0 ? Math.min(dy,120) : dy*.16}px)`;
   tap.dataset.lastY = e.clientY; tap.dataset.lastTime = performance.now();
 });
 function pulisciGestoScore(tap){
@@ -2574,11 +2830,11 @@ function pulisciGestoScore(tap){
   if (Number.isInteger(pointerId) && tap.hasPointerCapture?.(pointerId)) tap.releasePointerCapture(pointerId);
 }
 function annullaGestiScore(){
-  document.querySelectorAll('.score-tap[data-start-y]').forEach(pulisciGestoScore);
+  document.querySelectorAll('.sp-tap[data-start-y]').forEach(pulisciGestoScore);
   scoreGesturePointer = null;
 }
 function rilasciaScore(e,cancel){
-  const tap = e.target.closest?.('.score-tap');
+  const tap = e.target.closest?.('.sp-tap');
   if (!tap || tap.dataset.startY === undefined || Number(tap.dataset.pointerId) !== e.pointerId) return;
   const dy = e.clientY-Number(tap.dataset.startY), dt = Math.max(1,performance.now()-Number(tap.dataset.lastTime));
   const velocita = (e.clientY-Number(tap.dataset.lastY))/dt;
@@ -2590,10 +2846,10 @@ function rilasciaScore(e,cancel){
   if (mosso) scoreSwipedUntil = Date.now()+450;
   if (decrementa) cambiaPuntoScore(indice,-1);
 }
-document.getElementById('scoreboard-content').addEventListener('pointerup', e => rilasciaScore(e,false));
-document.getElementById('scoreboard-content').addEventListener('pointercancel', e => rilasciaScore(e,true));
-document.getElementById('scoreboard-content').addEventListener('lostpointercapture', e => {
-  const tap = e.target.closest?.('.score-tap');
+scoreContenuto.addEventListener('pointerup', e => rilasciaScore(e,false));
+scoreContenuto.addEventListener('pointercancel', e => rilasciaScore(e,true));
+scoreContenuto.addEventListener('lostpointercapture', e => {
+  const tap = e.target.closest?.('.sp-tap');
   if (tap) pulisciGestoScore(tap);
 });
 window.addEventListener('blur', annullaGestiScore);
@@ -4673,6 +4929,7 @@ function aggiungiArchivioDaScore(){
     nome: nome.slice(0,70),
     categoria: scoreState.categoria,
     avversario: scoreState.avversario,
+    squadra: scoreState.squadra,
     set: [scoreState.set[0], scoreState.set[1]],
     storico: scoreState.storico.map(s => ({ set:s.set, punti:[s.punti[0], s.punti[1]], vincitore:s.vincitore })),
     quando: new Date().toISOString(),
@@ -4706,7 +4963,7 @@ function editorSet(p){
 }
 function rigaArchivio(p){
   const esito = p.set[0] > p.set[1] ? 'vinta' : p.set[0] < p.set[1] ? 'persa' : 'pari';
-  const storico = (p.storico || []).map(s => `<span>Set ${s.set}: ${s.punti[0]}–${s.punti[1]} · ${escapeHtml(squadraScore(s.vincitore))}</span>`).join('') || '<span>Nessun set registrato</span>';
+  const storico = (p.storico || []).map(s => `<span>Set ${s.set}: ${s.punti[0]}–${s.punti[1]} · ${escapeHtml(s.vincitore === 0 ? (p.squadra || 'Fenice Roma') : (p.avversario || 'Avversario'))}</span>`).join('') || '<span>Nessun set registrato</span>';
   const inModifica = archivioSetInModifica === p.id;
   const inRinomina = archivioRinominaId === p.id;
   // da telefono il nome si tocca solo dal menu dei tre pallini: cosi' scorrendo non si riscrive per sbaglio
