@@ -1827,8 +1827,8 @@ button.sp-status{cursor:pointer}
 .sp-pip.w{background:currentColor;opacity:1}
 .sp-mini{position:absolute;bottom:14px;z-index:2;display:grid;place-items:center;width:54px;height:54px;border:0;border-radius:50%;background:rgba(0,0,0,.26);color:inherit;-webkit-tap-highlight-color:transparent}
 .sp-mini.minus{left:max(14px,env(safe-area-inset-left,0px))}
-.sp-mini.serve{right:max(14px,env(safe-area-inset-right,0px))}
-.sp-mini[aria-pressed="true"]{background:#fff;color:#10161c}
+.sp-serve{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:19px;z-index:2;min-height:44px;padding:0 16px;border:1.5px solid color-mix(in srgb,var(--t) 45%,transparent);border-radius:99px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7;-webkit-tap-highlight-color:transparent}
+.sp-serve[aria-pressed="true"]{border-color:var(--t);background:var(--t);color:var(--c);opacity:1}
 .sp-mini:disabled{opacity:.32}
 .sp-mid{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;height:62px;padding:0 12px;background:#0b1016}
 .sp-round{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;-webkit-tap-highlight-color:transparent}
@@ -1856,6 +1856,7 @@ button.sp-status{cursor:pointer}
   .sp-act{flex-direction:row;gap:8px;min-height:42px}
   .sp-act span{display:none}
   .sp-mini{width:46px;height:46px;bottom:10px}
+  .sp-serve{bottom:10px}
   .sp-tap{padding-bottom:clamp(50px,17cqh,92px)}
 }
 
@@ -1884,6 +1885,39 @@ button.sp-status{cursor:pointer}
 .sp-history b{font-variant-numeric:tabular-nums}
 .sp-save{display:grid;gap:10px}
 .sp-saved{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--green);font-size:13px;font-weight:800;text-align:center}
+
+/* ---- emoji, opzioni, animazioni ---- */
+.sp-emo{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sp-emo::-webkit-scrollbar{display:none}
+.sp-emo button{flex:none;width:46px;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--card);font-size:24px;line-height:1}
+.sp-emo button[aria-pressed="true"]{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 16%,var(--card));box-shadow:0 0 0 2px var(--ember)}
+.sp-emo .dado{border-style:dashed}
+.sp-lab b{font-size:18px;letter-spacing:0;margin-left:6px;vertical-align:middle}
+.sp-sw-own{position:relative;display:grid;place-items:center;width:40px;height:40px;border:3px solid transparent;border-radius:50%;background:conic-gradient(#f26836,#f2b544,#6fb43a,#12a594,#2b7de9,#8b4fd0,#d93a3a,#f26836);box-shadow:0 0 0 1px rgba(0,0,0,.2);overflow:hidden}
+.sp-sw-own.on{background:var(--k);border-color:var(--card-2);box-shadow:0 0 0 3px var(--text)}
+.sp-sw-own input{position:absolute;inset:-8px;width:60px;height:60px;opacity:0;cursor:pointer}
+.sp-opts{display:grid;gap:8px}
+.sp-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card-2);color:var(--text);font:inherit;text-align:left}
+.sp-opt span{display:grid;gap:2px}
+.sp-opt b{font-size:14px}
+.sp-opt small{color:var(--text-soft);font-size:12px;font-weight:600}
+.sp-opt i{position:relative;flex:none;width:50px;height:30px;border-radius:99px;background:var(--border);transition:background .18s}
+.sp-opt i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .18s}
+.sp-opt[aria-checked="true"] i{background:var(--green)}
+.sp-opt[aria-checked="true"] i::after{transform:translateX(20px)}
+.sp-chips-wrap small em{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;opacity:.8}
+.sp-wm{position:absolute;right:-4%;top:50%;z-index:0;font-size:60cqh;line-height:1;opacity:.13;transform:translateY(-50%) rotate(-12deg);pointer-events:none;filter:grayscale(.2)}
+.sp-ripple{position:absolute;left:50%;top:50%;z-index:0;width:30cqmin;height:30cqmin;margin:-15cqmin 0 0 -15cqmin;border-radius:50%;background:var(--t);opacity:0;pointer-events:none;animation:spRipple .5s ease-out}
+@keyframes spRipple{0%{opacity:.28;transform:scale(.4)}100%{opacity:0;transform:scale(5)}}
+.sp-setpill.bump b{animation:spBump .5s ease-out}
+.sp-status.ok,.sp-status.point{animation:spPop .35s ease-out}
+@keyframes spPop{0%{transform:scale(.85);opacity:.4}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+.sp-set-banner{position:fixed;left:50%;top:50%;z-index:260;display:grid;justify-items:center;gap:2px;min-width:200px;max-width:84vw;padding:16px 26px;border-radius:20px;background:var(--c);color:var(--t);box-shadow:0 18px 60px rgba(0,0,0,.45);text-align:center;pointer-events:none;transform:translate(-50%,-50%);animation:spBanner 1.7s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-set-banner small{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.sp-set-banner b{font-family:var(--font-display);font-size:30px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-set-banner span{font-family:var(--font-display);font-size:26px;font-weight:700}
+@keyframes spBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.sp-num.bump,.sp-setpill.bump b,.sp-ripple,.sp-status.ok,.sp-status.point,.sp-act.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -2309,13 +2343,14 @@ const SCORE_KEY = 'fenice-segnapunti-v1';
 const SCORE_NOME_DEFAULT = 'Fenice Roma';
 const SCORE_COLORI = ['#f26836','#d93a3a','#2b7de9','#12a594','#6fb43a','#8b4fd0','#f2b544','#26323d'];
 const SCORE_TARGET = [15,21,25];
+const SCORE_EMOJI = ['🐮','🐄','🔥','⚡','🦁','🐯','🦅','🐺','🐻','🦈','🐉','🦄','🚀','⭐','👑','💥','🌪️','🏆','🍕','🐸','🐙','🦊','🐝','🥷','🦖','🐧'];
 const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
-let scoreState = {fase:'setup',squadra:SCORE_NOME_DEFAULT,categoria:'',avversario:'',target:25,colori:[SCORE_COLORI[0],SCORE_COLORI[2]],punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false};
+let scoreState = {fase:'setup',squadra:SCORE_NOME_DEFAULT,categoria:'',avversario:'',target:25,colori:[SCORE_COLORI[0],SCORE_COLORI[2]],emoji:['',''],autoScambio:false,vibra:true,punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false};
 let stageAttivo = false;
 let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreGesturePointer = null;
-let scoreVista = 'home', scoreCatRilevata = null, scoreUltimo = -1, scoreWake = null, scoreOppList = [];
+let scoreSetAnim = false, scoreVista = 'home', scoreCatRilevata = null, scoreUltimo = -1, scoreWake = null, scoreOppList = [];
 
 /* ---------- icone ---------- */
 const spIco = (d, w = 22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -2326,8 +2361,7 @@ const SP_ICO = {
   exit: spIco('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
   flag: spIco('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
   check: spIco('<path d="M20 6 9 17l-5-5"/>'),
-  minus: spIco('<path d="M5 12h14"/>', 26),
-  ball: spIco('<circle cx="12" cy="12" r="9"/><path d="M12 3c3 3 4.5 6 4.5 9M12 3c-3 3-4.5 6-4.5 9M3.5 9c4 0 8 1 11 4M20.5 9c-4 0-8 1-11 4M6 18.5c1.5-4 4.5-7 9-8.5"/>', 26)
+  minus: spIco('<path d="M5 12h14"/>', 26)
 };
 
 /* ---------- utilita' ---------- */
@@ -2387,6 +2421,9 @@ function caricaScore(){
       avversario:String(s.avversario || '').slice(0,40),
       target:SCORE_TARGET.includes(+s.target) ? +s.target : 25,
       colori:[colore(s.colori?.[0],scoreState.colori[0]),colore(s.colori?.[1],scoreState.colori[1])],
+      emoji:[String(s.emoji?.[0] || '').slice(0,8),String(s.emoji?.[1] || '').slice(0,8)],
+      autoScambio:!!s.autoScambio,
+      vibra:s.vibra !== false,
       punti:[intero(s.punti?.[0],9999),intero(s.punti?.[1],9999)],
       set:[intero(s.set?.[0],999),intero(s.set?.[1],999)],
       storico:Array.isArray(s.storico) ? s.storico.slice(-99).filter(x => x && Array.isArray(x.punti)).map(x => ({set:intero(x.set,999),punti:[intero(x.punti[0],9999),intero(x.punti[1],9999)],vincitore:x.vincitore === 1 ? 1 : 0})) : [],
@@ -2438,13 +2475,17 @@ function aggiornaChipAvversari(){
   if (!wrap) return;
   scoreOppList = avversariScore(scoreState.categoria);
   const q = normScore(scoreState.avversario);
-  const visibili = scoreOppList.map((n,i) => ({n,i})).filter(x => !q || normScore(x.n).includes(q)).slice(0,18);
+  const esatta = scoreOppList.some(n => normScore(n) === q);
+  // finche' il nome scritto e' uno di quelli del girone si vedono sempre tutte: si puo' cambiare idea
+  const visibili = scoreOppList.map((n,i) => ({n,i})).filter(x => esatta || !q || normScore(x.n).includes(q)).slice(0,24);
   if (!visibili.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
   wrap.hidden = false;
-  wrap.innerHTML = `<small>Squadre del girone${scoreState.categoria ? ' · ' + escapeHtml(scoreState.categoria) : ''}</small>
+  wrap.innerHTML = `<small>Squadre del girone${scoreState.categoria ? ' · ' + escapeHtml(scoreState.categoria) : ''} <em>tocca per scegliere, ritocca per togliere</em></small>
     <div class="sp-chips">${visibili.map(x => `<button type="button" data-score-opp="${x.i}" aria-pressed="${normScore(x.n) === q}">${escapeHtml(bellaScritta(x.n))}</button>`).join('')}</div>`;
 }
 function aggiornaAvversariScore(){ if (scoreState.fase === 'setup') aggiornaChipAvversari(); }
+function nomeEmoji(i){ return (scoreState.emoji[i] ? scoreState.emoji[i] + ' ' : '') + squadraScore(i); }
+function vibraScore(p){ if (scoreState.vibra) try{ navigator.vibrate?.(p); }catch(e){} }
 function squadraScore(indice){ return indice === 0 ? (scoreState.squadra || SCORE_NOME_DEFAULT) : (scoreState.avversario || 'Avversario'); }
 
 /* ---------- regole del set ---------- */
@@ -2481,7 +2522,7 @@ function cambiaPuntoScore(indice,delta){
   if (delta > 0) scoreState.servizio = indice;
   scoreState.messaggio = '';
   scoreUltimo = delta > 0 ? indice : -1;
-  try{ navigator.vibrate?.(delta > 0 ? 9 : 16); }catch(e){}
+  vibraScore(delta > 0 ? 9 : 16);
   if (setValidoScore()){
     if (delta > 0 && vincitoreSetScore() === indice && !scoreState.festeggiato[indice]){
       scoreState.festeggiato[indice] = true;
@@ -2498,6 +2539,7 @@ function annullaScore(){
 }
 function registraSetScore(vincitore){
   const punti = [...scoreState.punti];
+  const numeroSet = scoreState.setCorrente;
   scoreState.set[vincitore]++;
   scoreState.storico.push({set:scoreState.setCorrente,punti,vincitore});
   scoreState.servizio = vincitore;
@@ -2506,7 +2548,20 @@ function registraSetScore(vincitore){
   scoreState.festeggiato = [false,false];
   scoreState.vincitore = null;
   scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}`;
-  scoreUltimo = -1;
+  scoreUltimo = -1; scoreSetAnim = true;
+  if (scoreState.autoScambio) scoreState.scambiato = !scoreState.scambiato;
+  animaSetScore(vincitore, punti, numeroSet);
+}
+function animaSetScore(i,punti,n){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const foglio = document.getElementById('scoreboard-sheet');
+  foglio.querySelector('.sp-set-banner')?.remove();
+  const c = scoreState.colori[i], d = document.createElement('div');
+  d.className = 'sp-set-banner'; d.setAttribute('aria-hidden','true');
+  d.style.setProperty('--c',c); d.style.setProperty('--t',coloreTesto(c));
+  d.innerHTML = `<small>Set ${n}</small><b>${escapeHtml(nomeEmoji(i))}</b><span>${punti[0]}–${punti[1]}</span>`;
+  foglio.appendChild(d);
+  setTimeout(() => d.remove(), 1750);
 }
 function chiudiSetScore(){
   const [a,b] = scoreState.punti;
@@ -2529,7 +2584,7 @@ function finalizzaPartitaScore(vincitoreSet){
   scoreState.fase = 'finished';
   scoreState.vincitore = scoreState.set[0] === scoreState.set[1] ? null : scoreState.set[0] > scoreState.set[1] ? 0 : 1;
   scoreState.messaggio = '';
-  try{ navigator.vibrate?.([0, 24, 90, 24]); }catch(e){}
+  vibraScore([0, 24, 90, 24]);
   salvaScore(); disegnaScoreboard();
 }
 function finePartitaScore(){
@@ -2586,24 +2641,30 @@ function htmlSetup(){
   if (rilevata && rilevata !== scoreCatRilevata){ scoreCatRilevata = rilevata; scoreState.categoria = rilevata; }
   else if (!rilevata) scoreCatRilevata = null;
   if (!categorie.includes(scoreState.categoria)) scoreState.categoria = categorie[0] || '';
-  const sw = i => `<div class="sp-sw" role="group" aria-label="Colore ${i === 0 ? 'della tua squadra' : 'dell’avversario'}">${SCORE_COLORI.map(c => `<button type="button" style="--k:${c}" data-score-col="${i}|${c}" aria-label="Colore ${c}" aria-pressed="${scoreState.colori[i] === c}"></button>`).join('')}</div>`;
+  const proprio = !SCORE_COLORI.includes(scoreState.colori[0]) , altro = !SCORE_COLORI.includes(scoreState.colori[1]);
+  const sw = i => `<div class="sp-sw" role="group" aria-label="Colore ${i === 0 ? 'della tua squadra' : 'dell’avversario'}">${SCORE_COLORI.map(c => `<button type="button" style="--k:${c}" data-score-col="${i}|${c}" aria-label="Colore ${c}" aria-pressed="${scoreState.colori[i] === c}"></button>`).join('')}<label class="sp-sw-own${(i === 0 ? proprio : altro) ? ' on' : ''}" style="--k:${scoreState.colori[i]}" title="Colore a scelta"><input type="color" data-score-colcustom="${i}" value="${scoreState.colori[i]}" aria-label="Scegli un colore a piacere"></label></div>`;
+  const emo = i => `<div class="sp-field"><span class="sp-lab">Emoji <b id="score-emo-cur-${i}">${scoreState.emoji[i]}</b></span><div class="sp-emo" role="group" aria-label="Emoji della squadra"><button type="button" class="dado" data-score-emo="${i}|?" aria-label="Emoji a caso">🎲</button>${SCORE_EMOJI.map(e => `<button type="button" data-score-emo="${i}|${e}" aria-pressed="${scoreState.emoji[i] === e}">${e}</button>`).join('')}</div></div>`;
+  const opz = (k,t,d) => `<button type="button" class="sp-opt" role="switch" data-score-opt="${k}" aria-checked="${!!scoreState[k]}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
   return `<form id="score-setup-form" class="sp-setup" novalidate>
     <div><h3 class="sp-title">Nuova partita</h3><p class="sp-sub">Scrivi i nomi come vuoi, anche con emoji. La categoria la riconosco dal nome.</p></div>
     <div class="sp-card" style="--c:${scoreState.colori[0]}">
       <label>La tua squadra<input id="score-name-0" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Es. Under 15 🔥" value="${escapeHtml(scoreState.squadra)}"></label>
       <label>Categoria <span class="sp-badge" id="score-badge"${rilevata && rilevata === scoreState.categoria ? '' : ' hidden'}>${SP_ICO.check.replace('width="22" height="22"','width="12" height="12"')}Riconosciuta dal nome</span>
         <select id="score-category">${categorie.map(c => `<option value="${escapeHtml(c)}"${c === scoreState.categoria ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('') || '<option value="">Nessuna categoria</option>'}</select></label>
+      ${emo(0)}
       ${sw(0)}
     </div>
     <div class="sp-vs" aria-hidden="true">VS</div>
     <div class="sp-card" style="--c:${scoreState.colori[1]}">
       <label>Avversario<input id="score-name-1" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Scrivi o scegli la squadra" value="${escapeHtml(scoreState.avversario)}"></label>
       <div class="sp-chips-wrap" id="score-chips-wrap" hidden></div>
+      ${emo(1)}
       ${sw(1)}
     </div>
     <div class="sp-field"><span class="sp-lab">Punti per set</span>
       <div class="sp-seg" role="group" aria-label="Punti per set">${SCORE_TARGET.map(n => `<button type="button" data-score-target="${n}" aria-pressed="${scoreState.target === n}">${n}${n === 25 ? ' · normale' : n === 15 ? ' · tie-break' : ''}</button>`).join('')}</div>
     </div>
+    <div class="sp-opts">${opz('autoScambio','Cambio campo','Scambia i lati dopo ogni set')}${opz('vibra','Vibrazione','Una vibrazione a ogni punto')}</div>
     <button type="submit" class="sp-start">Avvia partita</button>
   </form>${bloccoArchivioScore()}`;
 }
@@ -2623,13 +2684,15 @@ function htmlLive(){
     const nome = squadraScore(i), c = scoreState.colori[i], serve = scoreState.servizio === i;
     const pips = scoreState.storico.map(s => `<i class="sp-pip${s.vincitore === i ? ' w' : ''}"></i>`).join('');
     return `<section class="sp-side${serve ? ' serving' : ''}" style="--c:${c};--t:${coloreTesto(c)}" aria-label="${escapeHtml(nome)}${serve ? ', al servizio' : ''}">
+      ${scoreState.emoji[i] ? `<span class="sp-wm" aria-hidden="true">${scoreState.emoji[i]}</span>` : ''}
+      ${scoreUltimo === i ? '<span class="sp-ripple" aria-hidden="true"></span>' : ''}
       <button type="button" class="sp-tap" data-score-side="${i}" aria-label="Aggiungi un punto a ${escapeHtml(nome)}. Punteggio ${scoreState.punti[i]}">
-        <span class="sp-name">${escapeHtml(nome)}</span>
+        <span class="sp-name">${escapeHtml(nomeEmoji(i))}</span>
         <span class="sp-num${scoreUltimo === i ? ' bump' : ''}">${scoreState.punti[i]}</span>
         <span class="sp-pips" aria-hidden="true">${pips}</span>
       </button>
       <button type="button" class="sp-mini minus" data-score-minus="${i}" aria-label="Togli un punto a ${escapeHtml(nome)}"${scoreState.punti[i] === 0 ? ' disabled' : ''}>${SP_ICO.minus}</button>
-      <button type="button" class="sp-mini serve" data-score-serve="${i}" aria-label="Servizio a ${escapeHtml(nome)}" aria-pressed="${serve}">${SP_ICO.ball}</button>
+      <button type="button" class="sp-serve" data-score-serve="${i}" aria-label="Servizio a ${escapeHtml(nome)}" aria-pressed="${serve}">Servizio</button>
     </section>`;
   });
   return `<div class="sp-live-root">
@@ -2641,7 +2704,7 @@ function htmlLive(){
       ${lati[0]}
       <div class="sp-mid">
         <button type="button" class="sp-round" data-score-act="undo" aria-label="Annulla l’ultima azione"${scoreUndo.length ? '' : ' disabled'}>${SP_ICO.undo}</button>
-        <div class="sp-setpill" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>SET ${scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b></div>
+        <div class="sp-setpill${scoreSetAnim ? ' bump' : ''}" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>SET ${scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b></div>
         <button type="button" class="sp-round" data-score-act="swap" aria-label="Scambia i lati">${SP_ICO.swap}</button>
       </div>
       ${lati[1]}
@@ -2654,7 +2717,7 @@ function htmlLive(){
   </div>`;
 }
 function htmlFinale(){
-  const nome = [squadraScore(0),squadraScore(1)];
+  const nome = [nomeEmoji(0),nomeEmoji(1)];
   const c = scoreState.colori;
   const titolo = scoreState.vincitore === null ? 'Partita finita in parità' : `Vince ${nome[scoreState.vincitore]}`;
   const n = scoreState.storico.length;
@@ -2697,7 +2760,7 @@ function disegnaScoreboard(){
   document.getElementById('score-indietro').hidden = true;
   contenitore.innerHTML = live ? htmlLive() : scoreState.fase === 'finished' ? htmlFinale() : htmlSetup();
   if (scoreState.fase === 'setup') aggiornaChipAvversari();
-  scoreUltimo = -1;
+  scoreUltimo = -1; scoreSetAnim = false;
   if (!live) contenitore.scrollTop = x;
   if (focus && !live) document.getElementById(focus)?.focus({preventScroll:true});
   if (live && !foglio.hidden) scoreWakeOn(); else scoreWakeOff();
@@ -2757,6 +2820,12 @@ scoreContenuto.addEventListener('input', e => {
   }
 });
 scoreContenuto.addEventListener('change', e => {
+  if (e.target.dataset.scoreColcustom !== undefined && /^#[0-9a-f]{6}$/i.test(e.target.value)){
+    const k = Number(e.target.dataset.scoreColcustom);
+    scoreState.colori[k] = e.target.value;
+    if (scoreState.colori[1-k] === e.target.value) scoreState.colori[1-k] = SCORE_COLORI.find(x => x !== e.target.value) || SCORE_COLORI[2];
+    salvaScore(); disegnaScoreboard(); return;
+  }
   if (e.target.id === 'score-category'){
     scoreState.categoria = e.target.value;
     const badge = document.getElementById('score-badge');
@@ -2772,12 +2841,24 @@ scoreContenuto.addEventListener('click', e => {
     if (scoreState.colori[1-k] === c) scoreState.colori[1-k] = SCORE_COLORI.find(x => x !== c && x !== scoreState.colori[k]) || SCORE_COLORI[2];
     salvaScore(); disegnaScoreboard(); return;
   }
+  const emo = e.target.closest('[data-score-emo]');
+  if (emo){
+    const [i,v] = emo.dataset.scoreEmo.split('|'), k = Number(i);
+    const nuovo = v === '?' ? SCORE_EMOJI[Math.floor(Math.random()*SCORE_EMOJI.length)] : (scoreState.emoji[k] === v ? '' : v);
+    scoreState.emoji[k] = nuovo;
+    emo.closest('.sp-emo').querySelectorAll('[data-score-emo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scoreEmo.split('|')[1] === nuovo)));
+    const cur = document.getElementById('score-emo-cur-' + k); if (cur) cur.textContent = nuovo;
+    salvaScore(); return;
+  }
+  const opt = e.target.closest('[data-score-opt]');
+  if (opt){ const k = opt.dataset.scoreOpt; scoreState[k] = !scoreState[k]; opt.setAttribute('aria-checked', String(!!scoreState[k])); salvaScore(); if (k === 'vibra' && scoreState.vibra) vibraScore(20); return; }
   const tgt = e.target.closest('[data-score-target]');
   if (tgt){ scoreState.target = Number(tgt.dataset.scoreTarget); salvaScore(); disegnaScoreboard(); return; }
   const opp = e.target.closest('[data-score-opp]');
   if (opp){
     const nome = bellaScritta(scoreOppList[Number(opp.dataset.scoreOpp)] || '');
-    scoreState.avversario = nome.slice(0,40);
+    // ritoccare la squadra gia' scelta la toglie
+    scoreState.avversario = opp.getAttribute('aria-pressed') === 'true' ? '' : nome.slice(0,40);
     const campo = document.getElementById('score-name-1'); if (campo) campo.value = scoreState.avversario;
     aggiornaChipAvversari(); salvaScore(); return;
   }
