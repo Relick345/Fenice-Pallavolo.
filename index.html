@@ -690,6 +690,7 @@ svg{display:block;flex:none}
 .mini{position:relative;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;margin:0;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
 .mini::before{content:"";position:absolute;top:-2px;left:-2px;width:44px;height:44px;border-radius:12px;pointer-events:auto}
 .mini svg{width:17px;height:17px}
+.mini .lab{display:none}
 .mini.set-on{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 12%,var(--card));color:var(--ember-dark)}
 :root[data-theme="dark"] .mini.set-on{color:var(--ember)}
 a.via{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 0 100%;min-height:44px;margin-top:1px;padding:9px 0 0;border-top:1px solid var(--border);color:var(--text);font-size:11px}
@@ -993,6 +994,14 @@ a.via em small{display:none}
 }
 .service-slot{display:grid;grid-column:1;grid-row:1;place-items:center;width:11px;height:11px;align-self:start;margin-top:5px}
 .service-ball{width:8px;height:8px;border-radius:50%;background:var(--score-accent)}
+/* partita gia' salvata: il tasto sparisce, resta solo da continuare */
+.score-salva-partita.fatta{display:grid;gap:8px;border-style:solid;border-color:color-mix(in srgb,var(--green) 40%,var(--border));background:color-mix(in srgb,var(--green) 8%,transparent)}
+.score-salva-fatta{display:flex;align-items:center;gap:7px;margin:0;color:var(--green);font-size:12px;font-weight:800;letter-spacing:.01em}
+.score-salva-fatta svg{flex:none;width:16px;height:16px}
+/* i pallini dei set gia' vinti, come nei tabelloni veri: pieno = set a casa sua */
+.score-pips{display:flex;align-items:center;justify-content:center;gap:4px;min-height:14px;padding:5px 6px 0}
+.score-pips .pip{width:6px;height:6px;border-radius:50%;background:transparent;border:1px solid var(--score-line)}
+.score-pips .pip.w{background:var(--score-accent);border-color:var(--score-accent)}
 .score-tap{
   display:grid;min-height:112px;place-items:center;padding:6px;background:transparent;
   color:var(--score-text);touch-action:none
@@ -1049,9 +1058,13 @@ a.via em small{display:none}
 #scoreboard-sheet.in-stage .score-tap b{font-size:clamp(62px,min(34vh,33vw),260px)}
 #scoreboard-sheet.in-stage .score-controls{padding:0 4px 5px}
 #scoreboard-sheet.in-stage .score-controls button{min-height:34px;font-size:10px}
-/* la riga dei comandi sotto il tabellone: scura, compatta, su una sola linea quando c'e' spazio */
-#scoreboard-sheet.in-stage .score-side-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--score-text)}
-#scoreboard-sheet.in-stage .score-actions,#scoreboard-sheet.in-stage .score-secondary,#scoreboard-sheet.in-stage .score-stage-row,#scoreboard-sheet.in-stage .score-aspetto{display:flex;gap:6px}
+/* la riga dei comandi sotto il tabellone: striscia scura su una sola linea, scorre se lo schermo e' basso */
+#scoreboard-sheet.in-stage .score-side-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;color:var(--score-text);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:2px}
+#scoreboard-sheet.in-stage .score-side-controls::-webkit-scrollbar{display:none}
+#scoreboard-sheet.in-stage .score-actions,#scoreboard-sheet.in-stage .score-secondary,#scoreboard-sheet.in-stage .score-stage-row{display:flex;flex:none;gap:6px}
+/* lo schermo intero e' il tabellone: li' i colori dei numeri non servono, e i tasti non si tagliano */
+#scoreboard-sheet.in-stage .score-aspetto{display:none}
+#scoreboard-sheet.in-stage .score-message{flex:0 1 auto;margin:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #scoreboard-sheet.in-stage .score-actions .btn-primary,#scoreboard-sheet.in-stage .score-actions .btn-warning,
 #scoreboard-sheet.in-stage .score-secondary button,#scoreboard-sheet.in-stage #score-stage,
 #scoreboard-sheet.in-stage .score-aspetto button{flex:0 1 auto;min-width:0;min-height:32px;padding:0 10px;font-size:11px;white-space:nowrap}
@@ -1059,6 +1072,19 @@ a.via em small{display:none}
 #scoreboard-sheet.in-stage .score-log{display:none}
 #scoreboard-sheet.in-stage .score-message{flex:1 1 100%;margin:0;font-size:10px}
 body.score-stage{overflow:hidden}
+/* in orizzontale lo spazio verticale e' poco: la barra dei comandi deve stare sopra la riga dei tasti */
+@media (orientation:landscape) and (max-height:600px){
+  #scoreboard-sheet.in-stage .sheet-body{padding:4px}
+  #scoreboard-sheet.in-stage .score-console{gap:4px;padding:4px;grid-template-rows:auto auto minmax(0,1fr)}
+  #scoreboard-sheet.in-stage .score-matchbar{padding:2px 4px;font-size:11px}
+  #scoreboard-sheet.in-stage .score-status{min-height:0;padding:1px 4px;font-size:10px}
+  #scoreboard-sheet.in-stage .score-name{min-height:0;padding:3px 5px;font-size:clamp(11px,3.1vh,16px)}
+  #scoreboard-sheet.in-stage .score-pips{min-height:0;padding:3px 0 0}
+  #scoreboard-sheet.in-stage .score-tap{min-height:0}
+  #scoreboard-sheet.in-stage .score-controls{padding:0 4px 3px}
+  #scoreboard-sheet.in-stage .score-controls button{min-height:28px;font-size:10px}
+  #scoreboard-sheet.in-stage .score-side-controls{flex:none}
+}
 /* col mouse il segnapunti resta com'era: le due file nuove sono solo per chi tocca lo schermo */
 @media (min-width:700px) and (pointer:fine){
   .score-stage-row,.score-aspetto{display:none}
@@ -1467,20 +1493,27 @@ body.score-stage{overflow:hidden}
   .score .ris{font-size:calc(27px*var(--scala))}
   .ris.tap-set{min-height:40px}
   .tag-passata{min-height:18px;margin-top:3px;padding:0 6px;font-size:calc(9px*var(--scala))}
-  .match-bottom{gap:6px 8px;min-height:0;margin:0 10px 10px;padding:9px 10px;border:0;border-radius:12px;font-size:calc(11px*var(--scala))}
-  .mb-info{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;flex:0 1 auto;min-width:0}
-  .mb-info .mb-gara{order:9;flex:none;font-size:calc(9.5px*var(--scala));font-weight:700;color:var(--text-soft);opacity:.85;letter-spacing:.01em}
+  .match-bottom{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-height:0;margin:0 10px 10px;padding:8px 10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--card-2) 72%,var(--card));font-size:calc(11px*var(--scala))}
+  .mb-info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;min-width:0}
+  .mb-info .mb-gara{order:9;flex:none;font-size:calc(9.5px*var(--scala));font-weight:700;color:var(--text-soft);letter-spacing:.01em}
   .mb-info .mb-sep{display:none}
+  .mini-grp{justify-self:end;gap:4px;margin:0}
+  .mini{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;width:auto;min-width:36px;height:34px;padding:0 8px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--text-soft);font-size:calc(9px*var(--scala));font-weight:800;letter-spacing:.01em}
+  .mini::before{top:-6px;left:-6px;right:-6px;bottom:-6px;width:auto;height:auto;border-radius:14px}
+  .mini svg{width:14px;height:14px;flex:none}
+  .mini .lab{display:inline}
+  .mini.set-on{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 12%,var(--card));color:var(--ember-dark)}
+  .mini[data-set]{display:none}
+  .pill{padding:0 8px;border:1px solid transparent}
+  .pill.casa{background:color-mix(in srgb,var(--ember) 15%,var(--card));border-color:color-mix(in srgb,var(--ember) 34%,transparent);color:var(--ember-ink)}
+  .pill.fuori{background:color-mix(in srgb,var(--danger) 15%,var(--card));border-color:color-mix(in srgb,var(--danger) 36%,transparent);color:var(--danger)}
+  :root[data-theme="dark"] .pill.fuori{color:#ff8f80}
+  a.via{grid-column:1/-1;min-height:32px;margin-top:2px;padding-top:6px;font-size:11px}
+  a.via svg{width:14px;height:14px}
   .pill,.esito{min-height:20px;padding:0 7px;font-size:calc(9px*var(--scala))}
   .tag-turno{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--border);border-radius:6px;font-size:calc(9px*var(--scala));font-weight:800;letter-spacing:.05em}
   .tag-turno.andata{border-color:color-mix(in srgb,var(--ember) 40%,var(--border));color:var(--ember)}
   .tag-turno.ritorno{border-color:color-mix(in srgb,var(--green) 40%,var(--border));color:var(--green)}
-  .mini-grp{gap:4px;margin:0}
-  .mini{flex:0 0 36px;width:36px;height:36px;border-radius:9px}
-  .mini::before{top:-4px;left:-4px;width:44px;height:44px}
-  .mini svg{width:16px;height:16px}
-  a.via{min-height:32px;margin-top:2px;padding-top:6px;font-size:11px}
-  a.via svg{width:14px;height:14px}
   .set-inner{padding:10px 12px}
 
   /* --- menu: righe da 48px, una per voce --- */
@@ -1889,7 +1922,7 @@ body.score-stage{overflow:hidden}
         <p class="fipav-hint">Il servizio Apps Script FIPAV è già configurato. Cambia l’URL soltanto per collegare un altro servizio; lascia il campo vuoto per ripristinare quello predefinito.</p>
         <form id="form-fipav-relay" class="fipav-form">
           <label>URL della distribuzione Apps Script<input id="fipav-relay" type="url" inputmode="url" autocomplete="off" placeholder="Incolla l’URL che termina con /exec"></label>
-          <p class="fipav-hint">Crea un progetto Apps Script separato, incolla FipavRelay.gs, poi Distribuisci → Nuova distribuzione → App web, esegui come te, accesso Chiunque. Incolla qui l’URL ottenuto. Non sostituire lo script del calendario.</p>
+          <p class="fipav-hint">Crea un progetto Apps Script separato, incolla FipavRelay.gs, poi Distribuisci → Nuova distribuzione → App web, esegui come te, accesso Chiunque. Incolla qui l’URL ottenuto. Questo servizio serve solo a leggere FIPAV: il calendario non passa più da nessun foglio Google.</p>
           <p id="fipav-relay-stato" class="fipav-hint" role="status"></p>
           <button type="submit" id="fipav-relay-salva" class="btn-primary">Salva e verifica la connessione</button>
         </form>
@@ -1963,7 +1996,7 @@ body.score-stage{overflow:hidden}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, writeBatch, getDocs, onSnapshot, query, orderBy, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, getDocs, writeBatch, onSnapshot, query, orderBy, serverTimestamp, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAwdCnqiZ3qirg3M1nRDceq9y_VQ83ApOo",
@@ -1974,8 +2007,12 @@ const firebaseConfig = {
   appId: "1:292051376406:web:e821eeb0fa377caadc1837"
 };
 
-// METTI QUI L'URL DEL NUOVO APPS SCRIPT UNIFICATO (vedi Codice_Apps_Script.gs)
-const URL_FOGLIO_GOOGLE = "https://script.google.com/macros/s/AKfycbzSsI7gQcu32JH4uRnSkrtQB7DYEjVn0eSpLG57WBuBfLrUOhxqgulhgTUuW03-2d02/exec";
+/* FIPAV non dice dove si gioca: gli indirizzi delle palestre stanno qui, presi dal vecchio calendario.
+   La gara nuova che non c'e' usa il campo di casa o l'indirizzo abituale della squadra. */
+const ANAGRAFE_GARE = {"63671-915":"PALAZZETTO L. AGLIOCCHI - EX VASCARELLE - VIA VASCARELLE 110, ALBANO LAZIALE","63671-923":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64316-306":"LICEO STATALE JAMES JOYCE - VIA DEL BOSCO ANTICO SNC Ingr. via marinelli 1","63671-929":"Da definire","63671-936":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64314-249":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64314-253":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64316-313":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64604-3573":"CENTRO SPORTIVO MANUELE MURGIA - via morro reatino 20, ROMA","63671-943":"IC RAFFAELLO - SCUOLA MONDRIAN - via giuseppe capograssi 37, ROMA","64316-315":"L.S. FRANCESCO DI ASSISI SUCCURSALE (EX BOAGA - via castore durante, 11","64314-255":"I.C. MARTA RUSSO - S.M. ALESSANDRINI - VIA FEDERICO ALESSANDRINI 21","64604-3576":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","63671-951":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","63671-959":"PALALORETI - viale giorgio de chirico 113, ROMA","64314-259":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64316-319":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64604-3585":"CENTRO POLISPORTIVO SALVATORE DELOGU - VIA DON MARIO ZUCCANTE 1, CASTELNUOVO DI PORTO","63671-965":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64316-321":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64604-3590":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64314-264":"PALAZZETTO CAVA DEI SELCI - S.S. APPIA NUOVA KM.18,700","64604-3595":"S.E. G. DE RUGGIERO - via achille tedeschi, 85, ROMA","63671-971":"PALESTRA S.E. MARCHESI - VIA DELLA SELVA 62A, GENZANO DI ROMA","64314-268":"TENSOSTRUTTURA BENIAMINO SCARINCI - via di torre annunziata, 15","64316-328":"PALAZZETTO CAVA DEI SELCI - S.S. APPIA NUOVA KM.18,700","64604-3602":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","63671-978":"PALESTRA A. JACOPUCCI - VIA DELLO STADIO, TARQUINIA","63671-985":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64314-270":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64316-330":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO A - Via della bufalotta 229","64604-3605":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64316-334":"I.T.I. ENZO FERRARI - EX VALLAURI - via grottaferrata, 50","63671-994":"L.S. AVOGADRO SUCCURSALE - VIA CIRENAICA, 7, ROMA","64314-274":"L.S. AVOGADRO SUCCURSALE - VIA CIRENAICA, 7","64604-3613":"L.C. G. CESARE PALESTRA VERDE - via trau', 2, ROMA","63671-1000":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3620":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64604-3625":"PALESTRA COMUNALE SETTEVILLE DI GUIDONIA - via alessandro manzoni - setteville di guidonia, GUIDONIA MONTECELIO","63671-1006":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3633":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","63671-1014":"PALL. GIORDANO BRUNO CAMPO CENTRALE - VIA PAOLO MONELLI, 5, ROMA","63671-1020":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3639":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","63671-1027":"TENSOSTRUTTURA BENIAMINO SCARINCI - via di torre annunziata, 15, ROMA","64604-3642":"L.S. AVOGADRO SUCCURSALE - VIA CIRENAICA, 7, ROMA","63671-1034":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3651":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","63671-1042":"ORATORIO SAN PAOLO PALLONE P - VIALE di San PAOLO 12, ROMA","64604-3656":"PALESTRA F. AGNINI EX GIL - VIALE ADRIATICO 136, ROMA","63671-1050":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3661":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64604-3668":"S.M.S. CAVOUR - VIA PIO LA TORRE, 1, CASTEL MADAMA","63671-1056":"PALESTRA ITC CALAMANDREI - VIA CARLO EMERY 97, ROMA","63671-1062":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3671":"PALAZZETTO POLO DIDATTICO - Via Palmiro Togliatti snc- frazione san valentino, POGGIO MIRTETO","63671-1069":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3679":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64604-3686":"PALESTRA COMUNALE BACCELLI - VIA DEI PINI 19, TIVOLI","63671-1076":"PALAZZETTO DELLO SPORT A.FAGIANI - VIA DUCA DEGLI ABRUZZI, ANGUILLARA SABAZIA","63671-1085":"PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA","64604-3691":"PALAFENICE - TENSOSTRUTTURA L.S. NOMENTANO CAMPO B - Via della bufalotta 229, ROMA","64604-3699":"PALESTRA CUS ROMA - PIAZZALE DEL VERANO 27, ROMA","63671-1091":"I.I.S. LEOPOLDO PIRELLI - via rocca di papa, 113, ROMA"};
+const ANAGRAFE_SQUADRE = {"TEAM POWER ALBANO VELLETRI":"PALAZZETTO L. AGLIOCCHI - EX VASCARELLE - VIA VASCARELLE 110, ALBANO LAZIALE","BCC COLLI ALBANI VOLLEY SCHOOL GENZANO":"LICEO STATALE JAMES JOYCE - VIA DEL BOSCO ANTICO SNC Ingr. via marinelli 1","ASTROLABIO 2000":"Da definire","STREET VOLLEY CASSIA U19":"CENTRO SPORTIVO MANUELE MURGIA - via morro reatino 20, ROMA","DECIMO ROMA":"IC RAFFAELLO - SCUOLA MONDRIAN - via giuseppe capograssi 37, ROMA","ROMA 7 VOLLEY ROSSA":"L.S. FRANCESCO DI ASSISI SUCCURSALE (EX BOAGA - via castore durante, 11","ROMA 7 VOLLEY":"L.S. FRANCESCO DI ASSISI SUCCURSALE (EX BOAGA - via castore durante, 11","ASD KK VOLLEY ROMA":"I.C. MARTA RUSSO - S.M. ALESSANDRINI - VIA FEDERICO ALESSANDRINI 21","NMC HUSKIES":"PALALORETI - viale giorgio de chirico 113, ROMA","ASD NUOVO MONTONA CECILIA":"PALALORETI - viale giorgio de chirico 113, ROMA","LDM COLLE DEGLI ULIVI":"CENTRO POLISPORTIVO SALVATORE DELOGU - VIA DON MARIO ZUCCANTE 1, CASTELNUOVO DI PORTO","MARINO PALLAVOLO BULLS":"PALAZZETTO CAVA DEI SELCI - S.S. APPIA NUOVA KM.18,700","TOP FIVE TARQUINIA":"PALESTRA A. JACOPUCCI - VIA DELLO STADIO, TARQUINIA","TOP FIVE ETRURIA":"PALESTRA A. JACOPUCCI - VIA DELLO STADIO, TARQUINIA","APPIO ROMA PALLAVOLO":"I.T.I. ENZO FERRARI - EX VALLAURI - via grottaferrata, 50","AFROGIRO VOLLEY":"L.S. AVOGADRO SUCCURSALE - VIA CIRENAICA, 7, ROMA","ASD ROMA 3 VBC":"PALESTRA COMUNALE SETTEVILLE DI GUIDONIA - via alessandro manzoni - setteville di guidonia, GUIDONIA MONTECELIO","VALSUGANA PANIZZO":"PALL. GIORDANO BRUNO CAMPO CENTRALE - VIA PAOLO MONELLI, 5, ROMA","ROMA 7 VOLLEY G":"TENSOSTRUTTURA BENIAMINO SCARINCI - via di torre annunziata, 15, ROMA","PARIOLI AVOGADRO":"L.S. AVOGADRO SUCCURSALE - VIA CIRENAICA, 7, ROMA","SSD SAN PAOLO OSTIENSE":"ORATORIO SAN PAOLO PALLONE P - VIALE di San PAOLO 12, ROMA","SEMPIONE PALLAVOLO":"PALESTRA F. AGNINI EX GIL - VIALE ADRIATICO 136, ROMA","TECNOMILL CASTEL MADAMA VOLLEY":"S.M.S. CAVOUR - VIA PIO LA TORRE, 1, CASTEL MADAMA","VOLLEY PRATI":"PALESTRA ITC CALAMANDREI - VIA CARLO EMERY 97, ROMA","ASD PALLAVOLO POGGIO MIRTETO":"PALAZZETTO POLO DIDATTICO - Via Palmiro Togliatti snc- frazione san valentino, POGGIO MIRTETO","ASD ANDREA DORIA PALLAVOLO":"PALESTRA COMUNALE BACCELLI - VIA DEI PINI 19, TIVOLI","TVL ANGUILLARA":"PALAZZETTO DELLO SPORT A.FAGIANI - VIA DUCA DEGLI ABRUZZI, ANGUILLARA SABAZIA","EMMECIQUADRO":"PALESTRA CUS ROMA - PIAZZALE DEL VERANO 27, ROMA","ROMAN VOLLEY PURPLE":"I.I.S. LEOPOLDO PIRELLI - via rocca di papa, 113, ROMA"};
+const CASA_FENICE = "PALAFENICE TENSOSTRUTTURA LS NOMENTANO C.PO CENTRA - via della bufalotta 229, ROMA";
+const ORDINE_DEFAULT = ["Under 15","2Div","Under 14","Serie D Regionale M"];
 
 const EMAIL_VERIFICATE = ["riccardonicchi27@gmail.com", "mariannacoccimiglio@gmail.com"];
 const PIN_SEGRETO = "1234";
@@ -1986,7 +2023,8 @@ const provider = new GoogleAuthProvider();
 setPersistence(auth, browserLocalPersistence);
 
 let emailCorrente = null, isVerificato = false, isSbloccato = false;
-let partiteCache = [], ultimoJson = "", rigaInModifica = null, dateOriginali = {};
+let partiteCache = [], rigaInModifica = null, overrideGare = {}, gareViste = {};
+try{ gareViste = JSON.parse(localStorage.getItem('fenice-gare-viste') || '{}') || {}; }catch(e){ gareViste = {}; }
 let categorieSelezionate = new Set(), tutteAttivo = true, categorieNascoste = [], nascosteBozza = [];
 const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
 const ICON_ON = SVG + '</svg>', ICON_OFF = SVG + '<path d="M3 3l18 18"/></svg>';
@@ -1999,7 +2037,7 @@ const ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg>';
 const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 let testoRicerca = "";
-let ordineCategorie = [];      // ordine scelto dall'admin, uguale per tutti (salvato nello script Google)
+let ordineCategorie = ORDINE_DEFAULT.slice();   // ordine scelto dall'admin, uguale per tutti (salvato su Firebase)
 let modificaOrdine = false, ordineBozza = [];
 
 function escapeHtml(t){return (t||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
@@ -2015,7 +2053,10 @@ function aggiornaTastoChiudi(){
   document.querySelectorAll('.sheet').forEach(p => {
     const x = p.querySelector('.sheet-head [data-chiudi]');
     if (!x) return;
-    x.hidden = mobile && !p.hidden && pilaPannelli.length === 1 && PANNELLI_TAB.includes(p.id);
+    // sul segnapunti a tutto schermo la X serve davvero: esce dallo schermo intero e resta sull'app
+    const inStage = p.id === 'scoreboard-sheet' && stageAttivo;
+    x.hidden = mobile && !p.hidden && pilaPannelli.length === 1 && PANNELLI_TAB.includes(p.id) && !inStage;
+    if (inStage) x.setAttribute('aria-label', 'Esci dallo schermo intero e torna al segnapunti');
   });
 }
 function aggiornaNavigazione(){
@@ -2146,7 +2187,7 @@ const SCORE_KEY = 'fenice-segnapunti-v1';
 const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
-let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null,aspetto:'standard'};
+let scoreState = {fase:'setup',categoria:'',avversario:'',modo:'lista',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,festeggiato:[false,false],messaggio:'',vincitore:null,aspetto:'standard',salvata:false};
 const SCORE_ASPETTI = {standard:{lab:'Fenice',colore:'#ff914f'}, bianco:{lab:'Bianco',colore:'#f8f5ef'}, verde:{lab:'Verde',colore:'#5fe0a0'}};
 let stageAttivo = false;
 let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreHistoryOpen = false, scoreGesturePointer = null, scoreViewPhase = null, scoreVista = null;
@@ -2254,6 +2295,7 @@ function cambiaPuntoScore(indice,delta){
   scoreState.punti[indice] = Math.max(0,scoreState.punti[indice]+delta);
   if (delta > 0) scoreState.servizio = indice;
   scoreState.messaggio = '';
+  try{ navigator.vibrate?.(delta > 0 ? 9 : 16); }catch(e){}
   const [a,b] = scoreState.punti;
   if (delta > 0 && ((indice === 0 && a >= 25 && a > b) || (indice === 1 && b >= 25 && b > a)) && !scoreState.festeggiato[indice]){
     scoreState.festeggiato[indice] = true;
@@ -2296,6 +2338,7 @@ function finalizzaPartitaScore(registra){
   scoreState.fase = 'finished';
   scoreState.vincitore = scoreState.set[0] === scoreState.set[1] ? null : scoreState.set[0] > scoreState.set[1] ? 0 : 1;
   scoreState.messaggio = '';
+  try{ navigator.vibrate?.([0, 24, 90, 24]); }catch(e){}
   salvaScore(); disegnaScoreboard();
 }
 function finePartitaScore(){
@@ -2318,7 +2361,7 @@ function finePartitaScore(){
 function nuovaPartitaScore(){
   scoreState.fase = 'setup'; scoreState.punti = [0,0]; scoreState.set = [0,0]; scoreState.storico = [];
   scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.messaggio = ''; scoreState.vincitore = null; scoreUndo = []; scoreVista = 'home';
+  scoreState.messaggio = ''; scoreState.vincitore = null; scoreState.salvata = false; scoreUndo = []; scoreVista = 'home';
   salvaScore(); disegnaScoreboard();
 }
 function avviaPartitaScore(){
@@ -2326,7 +2369,7 @@ function avviaPartitaScore(){
   if (!scoreState.categoria || !avversario){ scoreState.messaggio = 'Scegli la categoria e il nome dell’avversario.'; disegnaScoreboard(); return; }
   scoreState.avversario = avversario; scoreState.fase = 'live'; scoreState.punti = [0,0]; scoreState.set = [0,0];
   scoreState.storico = []; scoreState.setCorrente = 1; scoreState.servizio = 0; scoreState.festeggiato = [false,false];
-  scoreState.vincitore = null; scoreVista = 'partita';
+  scoreState.vincitore = null; scoreState.salvata = false; scoreVista = 'partita';
   scoreState.messaggio = 'Tocca il punteggio per aggiungere un punto. Trascinalo verso il basso per toglierlo.';
   scoreUndo = []; salvaScore(); disegnaScoreboard();
 }
@@ -2400,11 +2443,15 @@ function disegnaScoreboard(){
       <h3>${escapeHtml(titolo)}</h3>
       <p>${escapeHtml(scoreState.categoria)} · ${scoreState.storico.length} ${scoreState.storico.length === 1 ? 'set giocato' : 'set giocati'}${parita ? `<br>${parita}` : ''}</p>
       ${finale ? `<ol class="score-history" aria-label="Riepilogo set">${finale}</ol>` : ''}
-      <div class="score-salva-partita">
+      ${scoreState.salvata ? `<div class="score-salva-partita fatta">
+        <p class="score-salva-fatta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${escapeHtml(((scoreState.categoria || '') + ' vs ' + (scoreState.avversario || '')).trim())} · nella lista</p>
+        <button type="button" id="score-continua" class="btn-primary">Continua</button>
+        <button type="button" id="score-archivio-tutte" class="btn-ghost">Vedi le partite salvate</button>
+      </div>` : `<div class="score-salva-partita">
         <label>Nome della partita<input type="text" id="score-salva-nome" maxlength="70" value="${escapeHtml(((scoreState.categoria || '') + ' vs ' + (scoreState.avversario || '')).trim())}"></label>
         <button type="button" id="score-salva" class="btn-ghost">Salva nella lista</button>
-      </div>
-      <button type="button" id="score-new" class="btn-primary">Nuova partita</button>
+        <button type="button" id="score-new" class="btn-primary">Nuova partita</button>
+      </div>`}
     </div>`;
     contenitore.scrollTop = x;
     if (focus) document.getElementById(focus)?.focus({preventScroll:true});
@@ -2421,6 +2468,7 @@ function disegnaScoreboard(){
         const servizio = scoreState.servizio === i;
         return `<section class="score-side${servizio ? ' serving' : ''}" aria-label="${escapeHtml(n)}${servizio ? ', al servizio' : ''}">
           <div class="score-name"><span class="service-slot">${servizio ? '<span class="service-ball" aria-hidden="true"></span>' : ''}</span><span class="score-team-name">${escapeHtml(n)}</span><small>${scoreState.set[i]} ${scoreState.set[i] === 1 ? 'set vinto' : 'set vinti'}</small></div>
+          ${scoreState.storico.length ? `<div class="score-pips" role="img" aria-label="${scoreState.set[i]} set vinti su ${scoreState.storico.length}">${scoreState.storico.map(s => `<i class="pip${s.vincitore === i ? ' w' : ''}"></i>`).join('')}</div>` : ''}
           <button type="button" id="score-tap-${i}" class="score-tap" data-score-side="${i}" aria-label="Aggiungi un punto a ${escapeHtml(n)}"><span style="display:contents"><b>${scoreState.punti[i]}</b><span>+1 punto</span></span></button>
           <div class="score-controls"><button type="button" id="score-minus-${i}" data-score-minus="${i}" aria-label="Togli un punto a ${escapeHtml(n)}"${scoreState.punti[i] === 0 ? ' disabled' : ''}>−1</button><button type="button" id="score-serve-${i}" data-score-serve="${i}" aria-label="Servizio a ${escapeHtml(n)}" aria-pressed="${servizio}">Servizio</button></div>
         </section>`;
@@ -2429,11 +2477,11 @@ function disegnaScoreboard(){
     <div class="score-side-controls">
       <details class="score-log"${scoreHistoryOpen ? ' open' : ''}><summary>Set terminati <span>${scoreState.storico.length}</span></summary>${storico ? `<ol class="score-history" aria-label="Set terminati">${storico}</ol>` : '<p class="score-empty">Nessun set terminato.</p>'}</details>
       <div class="score-actions"><button type="button" id="score-end-set" class="btn-primary" aria-label="Fine set e aggiungi il set successivo" title="Registra il set valido e passa al successivo">Aggiungi set</button><button type="button" id="score-end-match" class="btn-warning">Fine partita</button></div>
-      <div class="score-stage-row"><button type="button" id="score-stage">${stageAttivo ? 'Esci dallo schermo intero' : 'Schermo intero'}</button></div>
+      <div class="score-stage-row"><button type="button" id="score-stage" aria-label="${stageAttivo ? 'Esci dallo schermo intero' : 'Tabellone a schermo intero'}">${stageAttivo ? 'Esci' : 'Schermo intero'}</button></div>
       <div class="score-aspetto" role="group" aria-label="Colore dei numeri">
         ${Object.keys(SCORE_ASPETTI).map(k => `<button type="button" data-score-aspetto="${k}" aria-pressed="${(scoreState.aspetto || 'standard') === k}">${SCORE_ASPETTI[k].lab}</button>`).join('')}
       </div>
-      <div class="score-secondary"><button type="button" id="score-undo" title="Annulla ultima azione"${scoreUndo.length ? '' : ' disabled'}>Annulla</button><button type="button" id="score-reset">Nuova partita</button></div>
+      <div class="score-secondary"><button type="button" id="score-undo" title="Annulla ultima azione"${scoreUndo.length ? '' : ' disabled'}>Annulla</button></div>
       <p class="score-message" role="status">${escapeHtml(scoreState.messaggio)}</p>
     </div>
   </div>`;
@@ -2445,7 +2493,7 @@ function apriScoreboard(){
 }
 // schermo intero del tabellone: chiede il fullscreen (se il browser lo concede) e prova
 // a mettere il telefono in orizzontale; se non puo', resta il foglio a tutto schermo con CSS
-function statoStage(){ document.getElementById('scoreboard-sheet').classList.toggle('in-stage', stageAttivo); document.body.classList.toggle('score-stage', stageAttivo); }
+function statoStage(){ document.getElementById('scoreboard-sheet').classList.toggle('in-stage', stageAttivo); document.body.classList.toggle('score-stage', stageAttivo); aggiornaTastoChiudi(); }
 function esciStage(){
   if (!stageAttivo) return;
   stageAttivo = false; statoStage(); disegnaScoreboard();
@@ -2496,6 +2544,7 @@ document.getElementById('scoreboard-content').addEventListener('click', e => {
   else if (e.target.closest('#score-undo')) annullaScore();
   else if (e.target.closest('#score-reset')) apriScoreDialog('Nuova partita','Il punteggio e la cronologia di questa partita verranno azzerati.','Nuova partita',nuovaPartitaScore);
   else if (e.target.closest('#score-new')) nuovaPartitaScore();
+  else if (e.target.closest('#score-continua')){ scoreVista = 'home'; nuovaPartitaScore(); }
   else if (e.target.closest('#score-salva')) aggiungiArchivioDaScore();
   else if (e.target.closest('#score-archivio-tutte')) $('menu-row-archivio').click();
 });
@@ -2638,57 +2687,93 @@ document.getElementById('btn-conferma-pin').onclick = () => {
   }
 };
 
-let sincronizzazioneInCorso = false;
-function impostaSincronizzazione(messaggio, stato){
+let ultimoStatoSync = { messaggio: 'Connessione al calendario…', stato: 'loading' };
+function scriviSync(messaggio, stato){
   const indicatore = document.getElementById('sync-indicator');
-  if (indicatore.textContent !== messaggio) indicatore.textContent = messaggio;
-  if (indicatore.dataset.state !== stato) indicatore.dataset.state = stato;
+  indicatore.textContent = messaggio;
+  indicatore.dataset.state = stato;
   indicatore.parentElement.setAttribute('aria-busy', String(stato === 'loading'));
   const retry = document.getElementById('retry-sync');
   retry.hidden = stato === 'success';
   retry.disabled = stato === 'loading';
 }
-async function leggiFoglioGoogle(forza=false){
-  if (sincronizzazioneInCorso || modificaOrdine || rigaInModifica !== null || (document.activeElement && document.activeElement.classList.contains('input-risultato'))) return;
-  sincronizzazioneInCorso = true;
-  if (forza && !partiteCache.length) impostaSincronizzazione('Connessione al calendario…', 'loading');
-  try{
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    let res;
-    try { res = await fetch(URL_FOGLIO_GOOGLE + "?t=" + Date.now(), { signal:controller.signal, cache:'no-store' }); }
-    finally { clearTimeout(timeout); }
-    if (!res.ok) throw new Error('Risposta non valida dal calendario');
-    const dati = await res.json();
-    if (dati.status !== 'ok' || !Array.isArray(dati.partite)) throw new Error(dati.error || 'Dati del calendario non validi');
-    ordineCategorie = Array.isArray(dati.ordineCategorie) ? dati.ordineCategorie : [];
-    const nuovoJson = JSON.stringify([dati.partite, ordineCategorie]);
-    if (nuovoJson !== ultimoJson){
-      partiteCache = dati.partite;
-      dateOriginali = {};
-      for (const p of dati.partite) dateOriginali[p.rigaExcel] = { giorno:p.Giorno, ora:p.Ora, luogo:p.Luogo };
-      disegnaTuttoSilenzioso();
-      ultimoJson = nuovoJson;
-    }
-    if (!/^v[34]/.test(dati.versione || '')) {
-      impostaSincronizzazione('Attenzione: versione del calendario non aggiornata. Riprova o contatta l’amministratore.', 'warning');
-    } else {
-      impostaSincronizzazione('Calendario in diretta', 'success');
-    }
-  }catch(err){
-    console.error('Errore lettura Foglio Google:', err);
-    impostaSincronizzazione(partiteCache.length ? 'Calendario non aggiornato. Mostriamo gli ultimi dati disponibili.' : 'Connessione al calendario non riuscita.', partiteCache.length ? 'partial' : 'error');
-    if (!partiteCache.length) disegnaLista();
-  }finally{
-    sincronizzazioneInCorso = false;
-  }
+function impostaSincronizzazione(messaggio, stato){
+  ultimoStatoSync = { messaggio, stato };
+  scriviSync(messaggio, stato);
 }
-document.getElementById('retry-sync').onclick = () => leggiFoglioGoogle(true);
-window.addEventListener('offline', () => {
-  impostaSincronizzazione(partiteCache.length ? 'Sei offline. Mostriamo gli ultimi dati disponibili.' : 'Sei offline. Collegati a Internet per caricare il calendario.', partiteCache.length ? 'partial' : 'error');
-  if (!partiteCache.length) disegnaLista();
-});
-window.addEventListener('online', () => leggiFoglioGoogle(true));
+// Mentre una correzione parte per Firebase l'etichetta lo dice, poi torna al suo stato precedente.
+function impostaSalvataggio(on){
+  if (on) scriviSync('Salvataggio in corso…', 'loading');
+  else scriviSync(ultimoStatoSync.messaggio, ultimoStatoSync.stato);
+}
+/* Il calendario viene dai gironi FIPAV collegati: squadre, date, orari, risultati e set.
+   Le correzioni dell'admin (indirizzo, partita aggiunta o tolta) stanno in Firestore "partite". */
+const QUATTORDICI_GIORNI = 14 * 864e5;
+function viaDi(id, inCasa, avv, ov){
+  if (ov.Via) return ov.Via;
+  if (ANAGRAFE_GARE[id]) return ANAGRAFE_GARE[id];
+  return inCasa ? CASA_FENICE : (ANAGRAFE_SQUADRE[(avv || '').trim().toUpperCase()] || '');
+}
+function garaDaFipav(link, m, ov, primaVuota){
+  const t1 = (m.t1 || '').trim(), t2 = (m.t2 || '').trim();
+  const inCasa = /FENICE/i.test(t1);
+  const id = link.key + '-' + String(m.ng || '').trim();
+  const fo = dataOraDaTs(m.ts) || { giorno:'', ora:'', ts:0 };
+  return rigaPartita({ id, Girone:link.key, ov, primaVuota, Gara:String(m.ng || '').trim(), fipav:m, link,
+    Campionato: ov.Campionato || link.cat, Giorno: ov.Giorno || fo.giorno, Ora: ov.Ora || fo.ora,
+    Luogo: ov.Luogo || (inCasa ? 'In casa' : 'Fuori casa'), Avversario: ov.Avversario || (inCasa ? t2 : t1),
+    via: viaDi(id, inCasa, inCasa ? t2 : t1, ov) });
+}
+function rigaPartita(d){
+  const p = { id:d.id, Girone:d.Girone || '', manuale:!d.fipav, fipav:d.fipav || null, link:d.link || null,
+    Campionato:d.Campionato, Gara:d.Gara, Giorno:d.Giorno, Ora:d.Ora, Luogo:d.Luogo, Avversario:d.Avversario,
+    Via:d.via, Risultato:d.ov && d.ov.Risultato ? String(d.ov.Risultato) : '' };
+  const ts = p.fipav ? +p.fipav.ts || 0 : 0;
+  const visto = gareViste[p.id];
+  p._nuova = !visto && !!p.fipav && !d.primaVuota;
+  if (!visto) gareViste[p.id] = { ts, giorno:p.Giorno, ora:p.Ora };
+  else if (visto.ts !== ts) {
+    gareViste[p.id] = { ts, giorno:p.Giorno, ora:p.Ora, sp:{ quando:Date.now(), da:{ giorno:visto.giorno, ora:visto.ora } } };
+  } else if (visto.sp) p._sp = visto.sp;
+  if (!p._sp && gareViste[p.id].sp) p._sp = gareViste[p.id].sp;
+  if (p._sp && Date.now() - p._sp.quando < QUATTORDICI_GIORNI) p._fipavSpostata = { giorno:p.Giorno, ora:p.Ora, ts, da:p._sp.da };
+  else p._fipavSpostata = null;
+  return p;
+}
+function costruisciCalendario(){
+  const prima = JSON.stringify(gareViste), primaVuota = !Object.keys(gareViste).length, liste = [], ids = new Set();
+  for (const link of fipavCollegamenti){
+    const g = fipavDB.gironi && fipavDB.gironi[link.key];
+    if (!g || !Array.isArray(g.matches)) continue;
+    for (const m of g.matches){
+      if (!/FENICE/i.test((m.t1 || '') + ' ' + (m.t2 || ''))) continue;
+      const id = link.key + '-' + String(m.ng || '').trim();
+      if (overrideGare[id] && overrideGare[id].ignorata) continue;
+      ids.add(id);
+      liste.push(garaDaFipav(link, m, overrideGare[id] || {}, primaVuota));
+    }
+  }
+  for (const [id, ov] of Object.entries(overrideGare)){
+    // Sono in piu' solo le partite aggiunte a mano dall'app. I documenti vecchi scritti a specchio
+    // dal foglio (senza "manuale") restano in Firebase ma non devono creare doppioni.
+    if (ov.ignorata || ids.has(id) || ov.manuale !== true || !ov.Avversario) continue;
+    liste.push(rigaPartita({ id, ov, Gara:String(ov.Gara || '').trim(), fipav:null, link:FIPAV_BY_CAT.get(ov.Campionato) || null,
+      Campionato:ov.Campionato || '', Giorno:ov.Giorno || '', Ora:ov.Ora || '', Luogo:ov.Luogo || 'In casa',
+      Avversario:ov.Avversario, via:ov.Via || viaDi(id, ov.Luogo === 'In casa', ov.Avversario, {}) }));
+  }
+  if (JSON.stringify(gareViste) !== prima){
+    try{ localStorage.setItem('fenice-gare-viste', JSON.stringify(gareViste)); }catch(e){}
+  }
+  return liste;
+}
+function statoSincronizzazione(esausto, parziale){
+  if (!navigator.onLine) return impostaSincronizzazione(partiteCache.length ? 'Sei offline. Mostriamo le ultime partite FIPAV ricevute.' : 'Sei offline. Collegati a Internet per caricare il calendario.', partiteCache.length ? 'partial' : 'error');
+  if (esausto) return impostaSincronizzazione('Calendario in diretta da FIPAV', 'success');
+  if (parziale) return impostaSincronizzazione('Calendario FIPAV parziale: qualche campionato non ha risposto.', 'warning');
+  return impostaSincronizzazione(partiteCache.length ? 'FIPAV non raggiungibile. Mostriamo le ultime partite ricevute.' : 'Connessione a FIPAV non riuscita.', partiteCache.length ? 'partial' : 'error');
+}
+document.getElementById('retry-sync').onclick = () => aggiornaFipav(true);
+window.addEventListener('offline', () => statoSincronizzazione(false, false));
 
 function partitaPassata(p){
   return parseDataOra(p.Giorno, p.Ora).getTime() < Date.now();
@@ -2758,9 +2843,12 @@ function disegnaChipsBase(){
     box.innerHTML = `<p class="hint">Con l’occhio nascondi una categoria da «Tutte»: si vede solo toccandola.</p><button type="button" class="btn-success">Salva ordine</button><button type="button" class="btn-danger">Annulla</button>`;
     const [bSalva, bAnnulla] = box.querySelectorAll('button');
     bSalva.onclick = async () => {
-      try{ await setDoc(doc(db,'config','vista'), { nascoste: nascosteBozza }, { merge:true }); categorieNascoste = nascosteBozza.slice(); }
-      catch(e){ toastErrore('Categorie nascoste non salvate: controlla le regole Firebase.'); }
-      await inviaAlFoglio({ azione:"salva_ordine_categorie", ordine: ordineBozza });
+      try{
+        await setDoc(doc(db,'config','vista'), { nascoste: nascosteBozza, ordine: ordineBozza }, { merge:true });
+        categorieNascoste = nascosteBozza.slice(); ordineCategorie = ordineBozza.slice();
+        toast('Ordine e categorie nascoste salvate per tutti', { tipo:'ok' });
+      }
+      catch(e){ toastErrore('Ordine non salvato: le regole Firebase di config/vista devono ammettere anche «ordine».'); }
       modificaOrdine = false; disegnaTutto();
     };
     bAnnulla.onclick = () => { modificaOrdine = false; disegnaTutto(); };
@@ -2814,11 +2902,15 @@ function disegnaChipsBase(){
   }
 }
 
+// Il calendario E' la lista gare FIPAV dei gironi collegati: prima di ridisegnare si ricostruisce
+// dalla base FIPAV + le correzioni dell'admin, cosi' ogni disegno mostra dati in diretta.
 function disegnaTutto(){
+  applicaFipav();
   disegnaChips();
   disegnaLista();
 }
 function disegnaTuttoSilenzioso(){
+  applicaFipav();
   disegnaChips();
   disegnaLista();
 }
@@ -2826,7 +2918,7 @@ function disegnaTuttoSilenzioso(){
 let tsRisultati = {};   // quando e' stato inserito il risultato (salvato in Firestore: config/risultati)
 const DUE_GIORNI = 2 * 864e5;
 const chiavePartita = (c,g,d,a) => [c,g,d,a].map(x => (x||'').toString().trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')).join('__');
-const chiaveDi = p => chiavePartita(p.Campionato, p.Gara, (dateOriginali[p.rigaExcel] || {}).giorno || p.Giorno, p.Avversario);
+const chiaveDi = p => String(p.id || (p.Campionato + ' ' + p.Gara + ' ' + p.Avversario)).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 function esitoDi(p){
   const m = risDi(p).match(/^(\d+)\s*[-–:]\s*(\d+)$/);
   if (!m) return null;
@@ -2949,7 +3041,7 @@ document.addEventListener('click', e => {
   }
   const b = e.target.closest('[data-ics],[data-share]');
   if (!b) return;
-  const p = partiteCache.find(x => String(x.rigaExcel) === (b.dataset.ics || b.dataset.share));
+  const p = partiteCache.find(x => x.id === (b.dataset.ics || b.dataset.share));
   if (!p) return;
   if (b.dataset.ics){
     if (ANDROID && !IN_APP) return; // Lascia seguire nativamente l'attributo href="intent://..." del tag <a>
@@ -3026,32 +3118,35 @@ function costruisciLista(cont){
     const card = document.createElement('div');
     card.className = 'match-card';
     card.dataset.listaParte = 'match';
-    card.dataset.match = String(p.rigaExcel);
+    card.dataset.match = p.id;
 
-    if (isVerificato && isSbloccato && rigaInModifica === p.rigaExcel){
-      const spost = p._fipavSpostata ? `<p class="fipav-hint" style="grid-column:1/-1;margin:0">FIPAV indica <b>${escapeHtml(p._fipavSpostata.giorno)} · ${escapeHtml(p._fipavSpostata.ora)}</b>: <button type="button" class="link-btn" style="display:inline;margin:0;padding:0" onclick="applicaSpostamento(${p.rigaExcel})">usa questa data</button></p>` : '';
+    if (isVerificato && isSbloccato && rigaInModifica === p.id){
+      const ov = overrideGare[p.id] || {};
+      const fo = p.fipav ? dataOraDaTs(p.fipav.ts) : null;
+      const correzione = ov.Giorno && fo && (fo.giorno !== ov.Giorno || fo.ora !== ov.Ora)
+        ? `<p class="fipav-hint" style="grid-column:1/-1;margin:0">FIPAV indica <b>${escapeHtml(fo.giorno)} · ${escapeHtml(fo.ora)}</b>: <button type="button" class="link-btn" style="display:inline;margin:0;padding:0" data-az="ripristina-fipav">usa la data FIPAV</button></p>` : '';
       card.innerHTML = `
         <div class="match-top"><span class="camp-tag">${escapeHtml(p.Campionato)}</span> Modifica partita Gara ${escapeHtml(p.Gara)}</div>
         <div class="edit-grid">
           <div class="campionato-wrap">
-            <input type="text" id="edit-camp-${p.rigaExcel}" placeholder="Campionato" aria-label="Campionato" list="elenco-campionati" autocomplete="off" value="${escapeHtml(p.Campionato)}">
-            <button type="button" class="btn-scegli-campionato" data-target="edit-camp-${p.rigaExcel}" title="Scegli tra le categorie esistenti" aria-haspopup="listbox" aria-expanded="false" aria-label="Scegli una categoria esistente">${ICON_CHEVRON}</button>
+            <input type="text" id="edit-camp-${p.id}" placeholder="Campionato" aria-label="Campionato" list="elenco-campionati" autocomplete="off" value="${escapeHtml(p.Campionato)}">
+            <button type="button" class="btn-scegli-campionato" data-target="edit-camp-${p.id}" title="Scegli tra le categorie esistenti" aria-haspopup="listbox" aria-expanded="false" aria-label="Scegli una categoria esistente">${ICON_CHEVRON}</button>
           </div>
-          <input type="text" id="edit-gara-${p.rigaExcel}" placeholder="N. Gara" aria-label="Numero gara" inputmode="numeric" value="${escapeHtml(p.Gara)}">
-          <input type="text" id="edit-giorno-${p.rigaExcel}" placeholder="gg/mm/aaaa" aria-label="Data" inputmode="numeric" value="${escapeHtml(p.Giorno)}">
-          <input type="text" id="edit-ora-${p.rigaExcel}" placeholder="hh:mm" aria-label="Ora" inputmode="numeric" value="${escapeHtml(p.Ora)}">
-          <select id="edit-luogo-${p.rigaExcel}" aria-label="Casa o trasferta">
+          <input type="text" id="edit-gara-${p.id}" placeholder="N. Gara" aria-label="Numero gara" inputmode="numeric" value="${escapeHtml(p.Gara)}">
+          <input type="text" id="edit-giorno-${p.id}" placeholder="gg/mm/aaaa" aria-label="Data" inputmode="numeric" value="${escapeHtml(p.Giorno)}">
+          <input type="text" id="edit-ora-${p.id}" placeholder="hh:mm" aria-label="Ora" inputmode="numeric" value="${escapeHtml(p.Ora)}">
+          <select id="edit-luogo-${p.id}" aria-label="Casa o trasferta">
             <option value="In casa" ${p.Luogo==='In casa'?'selected':''}>In casa</option>
             <option value="Fuori casa" ${p.Luogo==='Fuori casa'?'selected':''}>Fuori casa</option>
           </select>
-          <input type="text" id="edit-avv-${p.rigaExcel}" placeholder="Avversario" aria-label="Avversario" value="${escapeHtml(p.Avversario)}">
-          <input type="text" id="edit-via-${p.rigaExcel}" placeholder="Palestra / indirizzo" aria-label="Palestra e indirizzo" value="${escapeHtml(p.Via)}">
-          <input type="text" id="edit-ris-${p.rigaExcel}" placeholder="Risultato (es. 3-1)" aria-label="Risultato" inputmode="text" value="${escapeHtml(p.Risultato)}">
-          ${spost}
+          <input type="text" id="edit-avv-${p.id}" placeholder="Avversario" aria-label="Avversario" value="${escapeHtml(p.Avversario)}">
+          <input type="text" id="edit-via-${p.id}" placeholder="Palestra / indirizzo" aria-label="Palestra e indirizzo" value="${escapeHtml(p.Via)}">
+          <input type="text" id="edit-ris-${p.id}" placeholder="Risultato (es. 3-1)" aria-label="Risultato" inputmode="text" value="${escapeHtml(p.Risultato)}">
+          ${correzione}
         </div>
         <div class="action-buttons">
-          <button type="button" class="btn-success btn-azione" onclick="salvaModificaCompleta(${p.rigaExcel})">${ICON_SAVE}<span>Salva</span></button>
-          <button type="button" class="btn-danger btn-azione" onclick="annullaModifica()">${ICON_CLOSE}<span>Annulla</span></button>
+          <button type="button" class="btn-success btn-azione" data-az="salva-modifica">${ICON_SAVE}<span>Salva</span></button>
+          <button type="button" class="btn-danger btn-azione" data-az="annulla-modifica">${ICON_CLOSE}<span>Annulla</span></button>
         </div>`;
       cont.appendChild(card);
       return;
@@ -3084,7 +3179,7 @@ function costruisciLista(cont){
 
     const scoreHtml = ris
       ? p._sets
-        ? `<button type="button" class="ris ${esito || ''} tap-set" data-set="${p.rigaExcel}" aria-controls="set-${p.rigaExcel}" aria-expanded="${expandedSets.has(String(p.rigaExcel))}" aria-label="Risultato ${escapeHtml(ris)}: mostra o nascondi i singoli set" title="Tocca per vedere i singoli set">${escapeHtml(ris)}</button>`
+        ? `<button type="button" class="ris ${esito || ''} tap-set" data-set="${p.id}" aria-controls="set-${p.id}" aria-expanded="${expandedSets.has(p.id)}" aria-label="Risultato ${escapeHtml(ris)}: mostra o nascondi i singoli set" title="Tocca per vedere i singoli set">${escapeHtml(ris)}</button>`
         : `<div class="ris ${esito || ''}">${escapeHtml(ris)}</div>`
       : `<div class="vs">VS</div>${daSegnare ? '<span class="tag-passata">DA SEGNARE</span>' : ''}`;
 
@@ -3095,13 +3190,13 @@ function costruisciLista(cont){
       const oppSet = mRis ? (inCasa ? mRis[2] : mRis[1]) : null;
       const persa = esito === 'loss';
       const segna = ris
-        ? `<button type="button" class="btn-segna pieno${persa ? ' perdente' : ''}" onclick="apriRisultato(${p.rigaExcel})" aria-label="Risultato ${fenSet} a ${oppSet}: tocca per modificare"><span class="punteggio">${fenSet}–${oppSet}</span><span class="esito-mini">${persa ? 'Persa' : esito === 'win' ? 'Vinta' : 'Set'}</span></button>`
-        : `<button type="button" class="btn-segna vuoto" onclick="apriRisultato(${p.rigaExcel})" aria-label="Segna il risultato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Segna risultato</span></button>`;
+        ? `<button type="button" class="btn-segna pieno${persa ? ' perdente' : ''}" data-az="risultato" aria-label="Risultato ${fenSet} a ${oppSet}: tocca per modificare"><span class="punteggio">${fenSet}–${oppSet}</span><span class="esito-mini">${persa ? 'Persa' : esito === 'win' ? 'Vinta' : 'Set'}</span></button>`
+        : `<button type="button" class="btn-segna vuoto" data-az="risultato" aria-label="Segna il risultato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Segna risultato</span></button>`;
       adminHtml = `
         <div class="action-buttons">
           ${segna}
-          <button type="button" class="btn-warning btn-azione" onclick="abilitaModifica(${p.rigaExcel})" aria-label="Modifica partita" title="Modifica partita">${ICON_PENCIL}</button>
-          <button type="button" class="btn-danger btn-azione" onclick="eliminaRiga(${p.rigaExcel})" aria-label="Elimina partita" title="Elimina partita">${ICON_TRASH}</button>
+          <button type="button" class="btn-warning btn-azione" data-az="modifica" aria-label="Modifica partita" title="Modifica partita">${ICON_PENCIL}</button>
+          <button type="button" class="btn-danger btn-azione" data-az="elimina" aria-label="Elimina partita" title="Elimina partita">${ICON_TRASH}</button>
         </div>`;
     }
 
@@ -3125,7 +3220,7 @@ function costruisciLista(cont){
         ${p.Gara ? `<span class="mb-gara"><span class="mb-sep">·</span> Gara ${escapeHtml(String(p.Gara).trim())}</span>` : ''}
         ${p._turno ? `<span class="tag-turno ${p._turno}">${p._turno === 'andata' ? 'ANDATA' : 'RITORNO'}</span>` : ''}
         </span>
-        <span class="mini-grp" role="group" aria-label="Azioni partita">${fipavUrl ? `<a class="mini" href="${escapeHtml(fipavUrl)}" target="_blank" rel="noopener" aria-label="Apri i risultati FIPAV" title="Risultati FIPAV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg></a>` : ''}<a class="mini" href="${ANDROID && !IN_APP ? linkCalendarioAndroid(p) : '#'}" data-ics="${p.rigaExcel}" aria-label="Aggiungi al calendario" title="Aggiungi al calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></a><button type="button" class="mini" data-share="${p.rigaExcel}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>${p._sets ? `<button type="button" class="mini${expandedSets.has(String(p.rigaExcel)) ? ' set-on' : ''}" data-set="${p.rigaExcel}" aria-controls="set-${p.rigaExcel}" aria-expanded="${expandedSets.has(String(p.rigaExcel))}" aria-label="Dettaglio set" title="Vedi i singoli set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>` : ''}</span>
+        <span class="mini-grp" role="group" aria-label="Azioni partita">${fipavUrl ? `<a class="mini" href="${escapeHtml(fipavUrl)}" target="_blank" rel="noopener" aria-label="Apri i risultati FIPAV" title="Risultati FIPAV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg><span class="lab">FIPAV</span></a>` : ''}<a class="mini" href="${ANDROID && !IN_APP ? linkCalendarioAndroid(p) : '#'}" data-ics="${p.id}" aria-label="Aggiungi al calendario" title="Aggiungi al calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg><span class="lab">Calendario</span></a><button type="button" class="mini" data-share="${p.id}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lab">Condividi</span></button>${p._sets ? `<button type="button" class="mini${expandedSets.has(p.id) ? ' set-on' : ''}" data-set="${p.id}" aria-controls="set-${p.id}" aria-expanded="${expandedSets.has(p.id)}" aria-label="Dettaglio set" title="Vedi i singoli set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>` : ''}</span>
         ${p.Via ? `<a class="via" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.Via)}" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>${escapeHtml(p.Via)}</span><em aria-label="Apri la mappa"><small>Mappa</small><span aria-hidden="true">↗</span></em></a>` : ''}
       </div>
       ${p._sets ? setPanelHtml(p) : ''}
@@ -3398,72 +3493,39 @@ document.getElementById('search-box').addEventListener('input', (e) => {
 
 window.abilitaModifica = (r) => { rigaInModifica = r; disegnaLista(); };
 window.annullaModifica = () => { rigaInModifica = null; disegnaLista(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('.match-card [data-az]');
+  if (!b) return;
+  const r = b.closest('.match-card').dataset.match;
+  const az = b.dataset.az;
+  if (az === 'modifica') rigaInModifica = r;
+  else if (az === 'annulla-modifica') rigaInModifica = null;
+  else if (az === 'salva-modifica') return window.salvaModificaCompleta(r);
+  else if (az === 'risultato') return window.apriRisultato(r);
+  else if (az === 'elimina') return window.eliminaRiga(r);
+  else if (az === 'ripristina-fipav') return salvaSuFirebase(r, {}, { togli:['Giorno','Ora'], successo:'Data allineata a FIPAV' });
+  disegnaLista();
+});
 
-class ErroreFoglio extends Error{ constructor(msg, codice){ super(msg); this.codice = codice; } }
-function impostaSalvataggio(on){
-  const ind = document.getElementById('sync-indicator');
-  if (on){ ind.textContent = 'Salvataggio in corso…'; ind.dataset.state = 'loading'; }
-  else if (partiteCache.length){ ind.textContent = 'Calendario in diretta'; ind.dataset.state = 'success'; }
-}
-async function chiamaFoglio(payload, timeout = 25000){
-  if (!navigator.onLine) throw new ErroreFoglio('Sei offline: il salvataggio riparte quando torna la connessione.', 'offline');
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeout);
-  let req;
-  try{
-    req = await fetch(URL_FOGLIO_GOOGLE, { method:'POST', body: JSON.stringify({...payload, email: emailCorrente}), signal: ctrl.signal, cache:'no-store' });
-  }catch(err){
-    clearTimeout(timer);
-    if (err.name === 'AbortError') throw new ErroreFoglio('Il server Google non risponde in tempo. Riprova.', 'timeout');
-    throw new ErroreFoglio('Connessione al server Google non riuscita. Riprova.', 'rete');
-  }
-  clearTimeout(timer);
-  const testo = await req.text().catch(() => '');
-  let res;
-  try{ res = JSON.parse(testo); }
-  catch(e){
-    if (/autorizzazione|authorization|Non disponi/i.test(testo)) throw new ErroreFoglio('Il server Google non è autorizzato a scrivere sul foglio. L’amministratore deve aggiornare la distribuzione Apps Script: Esegui come «Me», accesso «Chiunque».', 'auth');
-    if (!req.ok) throw new ErroreFoglio('Il server Google ha risposto con un errore (HTTP ' + req.status + '). Riprova.', 'http');
-    throw new ErroreFoglio('Risposta del server Google non valida. Riprova.', 'parse');
-  }
-  if (res.status === 'errore') throw new ErroreFoglio(res.messaggio || 'Il server Google ha rifiutato il salvataggio.', 'server');
-  return res;
-}
-async function probeLettura(){
-  try{
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
-    const r = await fetch(URL_FOGLIO_GOOGLE + '?probe=' + Date.now(), { signal:c.signal, cache:'no-store' });
-    clearTimeout(t);
-    if (!r.ok) return false;
-    const j = await r.json();
-    return !!(j && j.status === 'ok');
-  }catch(e){ return false; }
-}
-async function inviaAlFoglio(payload, { riprova = null, successo = '', refresh = true, silenzioso = false } = {}){
+/* Le correzioni dell'admin vivono in Firestore, collezione "partite": il documento ha solo
+   i campi da correggere. L'onSnapshot sotto ricostruisce il calendario, quindi la modifica
+   si vede subito anche da offline e parte da sola quando torna la connessione. */
+async function salvaSuFirebase(id, dati, { togli = [], successo = '', riprova } = {}){
   impostaSalvataggio(true);
-  const tentativo = () => chiamaFoglio(payload);
+  if (!navigator.onLine) toast('Sei offline: la modifica parte quando torna la connessione.', { tipo:'ok' });
+  const corpo = { ...dati };
+  for (const k of togli) corpo[k] = deleteField();
   try{
-    let res;
-    try{ res = await tentativo(); }
-    catch(err){
-      if (['rete','timeout','http'].includes(err.codice)){ await new Promise(r => setTimeout(r, 1200)); res = await tentativo(); }
-      else throw err;
-    }
-    impostaSalvataggio(false);
-    if (refresh) await leggiFoglioGoogle(true);
-    if (successo) toast(successo, { tipo:'ok' });
+    await setDoc(doc(db, 'partite', id), corpo, { merge: true });
+    if (navigator.onLine && successo) toast(successo, { tipo:'ok' });
     return true;
   }catch(err){
-    impostaSalvataggio(false);
     console.error('Salvataggio non riuscito:', err);
-    if (silenzioso) return false;
-    let msg = err.message;
-    if (['rete','timeout','http','parse'].includes(err.codice) && await probeLettura()){
-      msg = 'Il server Google legge il calendario ma non è autorizzato a scrivere. L’amministratore deve aggiornare la distribuzione Apps Script: Esegui come «Me», accesso «Chiunque», poi riprova.';
-    }
-    toastErrore(msg, riprova);
+    toastErrore(err.code === 'permission-denied'
+      ? 'Firebase rifiuta la scrittura: l’amministratore deve pubblicare le regole aggiornate.'
+      : 'Salvataggio non riuscito. Riprova.', riprova);
     return false;
-  }
+  }finally{ impostaSalvataggio(false); }
 }
 function validaGiornoOra(giorno, ora){
   if (!/^\d{2}\/\d{2}\/\d{4}$/.test(giorno)) return 'Inserisci la data come gg/mm/aaaa.';
@@ -3477,18 +3539,25 @@ function validaGiornoOra(giorno, ora){
 }
 
 window.salvaRisultato = async (r, val) => {
-  const p = partiteCache.find(x => x.rigaExcel === r), k = p ? chiaveDi(p) : null;
-  const ok = await inviaAlFoglio({ azione:"aggiorna_risultato", rigaExcel:r, risultato:val }, { riprova: () => window.salvaRisultato(r, val), successo: val ? 'Risultato salvato' : 'Risultato rimosso' });
+  const p = partiteCache.find(x => x.id === r), k = p ? chiaveDi(p) : null;
+  const ok = await salvaSuFirebase(r, val ? { Risultato: val } : {}, { togli: val ? [] : ['Risultato'],
+    successo: val ? 'Risultato salvato' : 'Risultato rimosso', riprova: () => window.salvaRisultato(r, val) });
   if (ok && k) aggiornaTs(k, k, !!val);
   return ok;
 };
 
 window.eliminaRiga = (r) => {
-  const p = partiteCache.find(x => x.rigaExcel === r);
+  const p = partiteCache.find(x => x.id === r);
   const nome = p ? (p.Avversario + ' · ' + p.Giorno) : 'questa partita';
   confermaAzione('Elimina partita', 'Eliminare «' + nome + '» dal calendario? L’azione non si può annullare.', 'Elimina', async () => {
     const k = p ? chiaveDi(p) : null;
-    const ok = await inviaAlFoglio({ azione:"elimina_partita", rigaExcel:r }, { riprova: () => window.eliminaRiga(r), successo:'Partita eliminata' });
+    let ok;
+    if (p && p.manuale){
+      impostaSalvataggio(true);
+      ok = await deleteDoc(doc(db, 'partite', r)).then(() => true).catch(() => { toastErrore('Partita non eliminata. Riprova.', () => window.eliminaRiga(r)); return false; });
+      impostaSalvataggio(false);
+      if (ok) toast('Partita eliminata', { tipo:'ok' });
+    } else ok = await salvaSuFirebase(r, { ignorata:true }, { riprova: () => window.eliminaRiga(r), successo:'Partita eliminata' });
     if (ok && k) await aggiornaTs(k, k, false);
   });
 };
@@ -3496,7 +3565,6 @@ window.eliminaRiga = (r) => {
 window.salvaModificaCompleta = async (r) => {
   const leggi = id => document.getElementById(id)?.value.trim() || '';
   const payload = {
-    azione:"modifica_partita_completa", rigaExcel:r,
     Campionato: leggi(`edit-camp-${r}`),
     Gara: leggi(`edit-gara-${r}`),
     Giorno: leggi(`edit-giorno-${r}`),
@@ -3510,12 +3578,28 @@ window.salvaModificaCompleta = async (r) => {
   if (!payload.Avversario){ toastErrore('Inserisci l’avversario.'); document.getElementById(`edit-avv-${r}`)?.focus(); return; }
   const errData = validaGiornoOra(payload.Giorno, payload.Ora);
   if (errData){ toastErrore(errData); document.getElementById(`edit-giorno-${r}`)?.focus(); return; }
-  const vecchio = partiteCache.find(x => x.rigaExcel === r), kVecchia = vecchio ? chiaveDi(vecchio) : null;
-  const ok = await inviaAlFoglio(payload, { riprova: () => window.salvaModificaCompleta(r), successo:'Partita aggiornata', refresh:false });
+  const vecchio = partiteCache.find(x => x.id === r), kVecchia = vecchio ? chiaveDi(vecchio) : null;
+  // Su una gara FIPAV si salva solo cio' che e' davvero diverso da FIPAV: cosi' la partita
+  // continua a seguire la fonte (spostamenti, risultati, set) e l'eccezione resta visibile.
+  let corpo = payload, togli = [];
+  if (vecchio && vecchio.fipav){
+    const fo = dataOraDaTs(vecchio.fipav.ts) || { giorno:'', ora:'' };
+    const inCasa = /FENICE/i.test(vecchio.fipav.t1 || '');
+    const avv = String((inCasa ? vecchio.fipav.t2 : vecchio.fipav.t1) || '').trim();
+    const base = { Campionato: vecchio.link ? vecchio.link.cat : '', Gara: String(vecchio.fipav.ng || '').trim(),
+      Giorno: fo.giorno, Ora: fo.ora, Luogo: inCasa ? 'In casa' : 'Fuori casa', Avversario: avv,
+      Via: viaDi(r, inCasa, avv, {}), Risultato: vecchio._autoRis || '' };
+    corpo = {}; togli = [];
+    for (const campo of Object.keys(payload)){
+      if ((payload[campo] || '') === (base[campo] || '')){ if ((overrideGare[r] || {})[campo]) togli.push(campo); continue; }
+      corpo[campo] = payload[campo];
+    }
+  }
+  const ok = await salvaSuFirebase(r, corpo, { togli, riprova: () => window.salvaModificaCompleta(r), successo:'Partita aggiornata' });
   if (ok){
-    await aggiornaTs(kVecchia || chiaveDi(payload), chiaveDi(payload), !!payload.Risultato);
+    await aggiornaTs(kVecchia || chiaveDi({ id:r }), chiaveDi({ id:r }), !!payload.Risultato);
     rigaInModifica = null;
-    await leggiFoglioGoogle(true);
+    disegnaTutto();
   }
 };
 
@@ -3532,8 +3616,9 @@ document.getElementById('form-aggiungi').addEventListener('submit', async (e) =>
   if (errData){ toastErrore(errData); document.getElementById('nuovo-giorno').focus(); return; }
   const nuovoRis = val('nuovo-risultato');
   const kNuova = chiavePartita(val('nuovo-campionato'), val('nuova-gara'), giorno, val('nuovo-avversario'));
-  const ok = await inviaAlFoglio({
-    azione:"aggiungi_partita",
+  const idNuova = 'man-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const ok = await salvaSuFirebase(idNuova, {
+    manuale:true,
     Campionato: val('nuovo-campionato'),
     Gara: val('nuova-gara'),
     Giorno: giorno,
@@ -3550,10 +3635,22 @@ document.getElementById('form-aggiungi').addEventListener('submit', async (e) =>
   pannelloAdmin.classList.add('collapsed'); btnToggleAdd.setAttribute('aria-expanded','false');
 });
 
-/* ======= Categorie nascoste (salvate in Firestore, valgono per tutti) ======= */
+/* ======= Calendario e configurazione condivisa (Firestore, valgono per tutti) ======= */
 const db = getFirestore(app);
 onSnapshot(doc(db,'config','risultati'), sn => { tsRisultati = sn.data() || {}; disegnaTuttoSilenzioso(); }, () => {});
-onSnapshot(doc(db,'config','vista'), sn => { categorieNascoste = (sn.data() || {}).nascoste || []; disegnaTuttoSilenzioso(); }, () => {});
+onSnapshot(doc(db,'config','vista'), sn => {
+  const dati = sn.data() || {};
+  categorieNascoste = dati.nascoste || [];
+  if (Array.isArray(dati.ordine) && dati.ordine.length) ordineCategorie = dati.ordine;
+  disegnaTuttoSilenzioso();
+}, () => {});
+// le correzioni dell'admin sul calendario: un documento per partita in "partite"
+onSnapshot(collection(db,'partite'), sn => {
+  const map = {};
+  sn.forEach(d => { map[d.id] = d.data(); });
+  overrideGare = map;
+  disegnaTuttoSilenzioso();
+}, err => { console.error('Correzioni calendario non leggibili:', err); });
 
 /* ======= Chat privata: scrive chiunque abbia fatto l’accesso, legge tutto solo Riccardo ======= */
 const EMAIL_PROPRIETARIO = "riccardonicchi27@gmail.com";
@@ -3658,8 +3755,21 @@ $('chat-del').onclick = async () => {
   aperta = null; schermata();
 };
 document.addEventListener('click', e => {
-  const s = e.target.closest('[data-chiudi]') ? e.target.closest('.sheet') : (e.target.classList.contains('sheet') ? e.target : null);
-  if (s) chiudiPannello(s);
+  const x = e.target.closest('[data-chiudi]');
+  if (!x){
+    if (e.target.classList.contains('sheet')) chiudiPannello(e.target);
+    return;
+  }
+  const foglio = x.closest('.sheet');
+  // sul segnapunti la X non riporta al calendario: esce dallo schermo intero e mostra la sua home
+  if (foglio && foglio.id === 'scoreboard-sheet' && (stageAttivo || (navEAttiva() && vistaScore() !== 'home'))){
+    if (stageAttivo) esciStage();
+    scoreVista = 'home';
+    disegnaScoreboard();
+    aggiornaTastoChiudi();
+    return;
+  }
+  chiudiPannello(foglio);
 });
 function azzeraPila(){
   document.querySelectorAll('.sheet:not([hidden])').forEach(s => nascondiPannello(s.id));
@@ -3928,18 +4038,18 @@ $('form-fipav').addEventListener('submit', async e => {
   try{ nuovo = fipavConfigValida({cat:$('fipav-campionato').value, classifica:$('fipav-classifica').value, risultati:$('fipav-risultati').value}); }
   catch(err){ stato.textContent = err.message; stato.classList.add('fipav-error'); return; }
   btn.disabled = true; stato.textContent = 'Salvataggio condiviso in corso…';
+  const esistente = FIPAV_BY_CAT.get(nuovo.cat);
+  if (esistente) nuovo.label = esistente.label;
+  const lista = esistente ? fipavCollegamenti.map(x => x.cat === nuovo.cat ? nuovo : x) : fipavCollegamenti.concat(nuovo);
+  applicaConfigFipav(lista, fipavRelay);          // subito visibile su questo telefono
+  if (fipavDaPartita) $('nuovo-campionato').value = nuovo.cat;
+  aggiornaFipavPartita();
   try{
-    const esistente = FIPAV_BY_CAT.get(nuovo.cat);
-    if (esistente) nuovo.label = esistente.label;
-    const lista = esistente ? fipavCollegamenti.map(x => x.cat === nuovo.cat ? nuovo : x) : fipavCollegamenti.concat(nuovo);
     await setDoc(doc(db,'config','vista'), {fipavCollegamenti:lista.map(x => ({cat:x.cat, label:x.label, classifica:x.classifica, risultati:x.risultati}))}, {merge:true});
-    applicaConfigFipav(lista, fipavRelay);
-    if (fipavDaPartita) $('nuovo-campionato').value = nuovo.cat;
-    aggiornaFipavPartita();
     stato.textContent = 'Collegamenti salvati per tutti i dispositivi. Le partite di questo campionato sono collegate automaticamente.';
     toast('Campionato collegato a FIPAV');
   }catch(err){
-    stato.textContent = 'Collegamenti non salvati. Controlla connessione e permessi Firebase del tuo account amministratore.';
+    stato.textContent = 'Funziona su questo telefono, ma non è partito per gli altri: le regole Firebase di config/vista devono permettere anche "fipavCollegamenti".';
     stato.classList.add('fipav-error');
   }finally{ btn.disabled = false; }
 });
@@ -3956,9 +4066,13 @@ $('form-fipav-relay').addEventListener('submit', async e => {
     const link = fipavCollegamenti[0] || {tableGid:'64316', resultsGid:'64316'};
     await fipavRace([{u:relay + '?risorsa=tables&girone=' + link.tableGid}], 25000, 'tables');
     await fipavRace([{u:relay + '?risorsa=calendar&girone=' + link.resultsGid}], 25000, 'calendar');
-    await setDoc(doc(db,'config','vista'), {fipavRelay:relay}, {merge:true});
     applicaConfigFipav(fipavCollegamenti, relay);
-    stato.textContent = 'Connessione verificata e salvata per tutti i dispositivi.';
+    try{
+      await setDoc(doc(db,'config','vista'), {fipavRelay:relay}, {merge:true});
+      stato.textContent = 'Connessione verificata e salvata per tutti i dispositivi.';
+    }catch(err){
+      stato.textContent = 'Connessione verificata e attiva su questo telefono; per gli altri dispositivi le regole Firebase di config/vista devono permettere anche "fipavRelay".';
+    }
   }catch(err){
     stato.textContent = 'Servizio non salvato: ' + err.message + ' Verifica la distribuzione Apps Script (accesso Chiunque) e i permessi Firebase.';
     stato.classList.add('fipav-error');
@@ -3978,13 +4092,9 @@ function fipavMatchDi(p){
   const g = fipavDB.gironi[link.key]; if (!g) return null;
   return g.matches.find(m => m.ng === String(p.Gara || '').trim()) || null;
 }
-// Aggancia ogni partita del foglio al match FIPAV col stesso numero di gara.
-// Le date/ora ufficiali FIPAV vincono su quelle del foglio: la partita si mostra
-// sempre nel giorno giusto FIPAV, per tutti, senza dover scrivere sul foglio.
-// FIPAV non scrive "andata/ritorno", pero' nel girone ogni coppia di squadre gioca
-// due volte in campi invertiti: la gara piu' antica e' l'andata, l'altra il ritorno.
-// Se una coppia risulta giocata una volta sola (girone fermo, playoff) non compare
-// nessuna etichetta: meglio niente che un'informazione sbagliata.
+// Nel girone ogni coppia di squadre gioca due volte in campi invertiti: la gara piu'
+// antica e' l'andata, l'altra il ritorno. Se una coppia risulta giocata una volta sola
+// (girone fermo, playoff) non compare nessuna etichetta: meglio niente che un'informazione sbagliata.
 function calcolaTurni(){
   const turni = new Map();
   for (const [gid, g] of Object.entries(fipavDB.gironi || {})){
@@ -4003,33 +4113,25 @@ function calcolaTurni(){
   }
   return turni;
 }
+// Le partite del calendario SONO le gare FIPAV dei gironi collegati (costruisciCalendario):
+// qui sopra si aggiunge il risultato, i set e l'etichetta del turno.
 function applicaFipav(){
   const turni = calcolaTurni();
+  partiteCache = costruisciCalendario();
   for (const p of partiteCache){
-    const link = FIPAV_BY_CAT.get(p.Campionato);
-    const m = fipavMatchDi(p);
-    const orig = dateOriginali[p.rigaExcel] || { giorno:p.Giorno, ora:p.Ora, luogo:p.Luogo };
-    p._fipavSpostata = null;
+    const m = p.fipav, link = p.link;
+    const fenCasa = !!(m && /FENICE/i.test(m.t1 || ''));
     p._turno = (m && link) ? (turni.get(link.key + '|' + String(m.ng || '').trim()) || '') : '';
-    if (m){
-      const fo = dataOraDaTs(m.ts);
-      const fenCasa = /FENICE/i.test(m.t1 || '');
-      if (fo){
-        if (normGiorno(orig.giorno) !== fo.giorno || normOra(orig.ora) !== fo.ora || orig.luogo !== (fenCasa?'In casa':'Fuori casa')){
-          p._fipavSpostata = { giorno:fo.giorno, ora:fo.ora, ts:fo.ts, da:{ giorno:orig.giorno, ora:orig.ora } };
-        }
-        p.Giorno = fo.giorno; p.Ora = fo.ora; p.Luogo = fenCasa ? 'In casa' : 'Fuori casa';
-      }
-      if (m.played){
-        const fw = fenCasa ? +m.s1 : +m.s2, ow = fenCasa ? +m.s2 : +m.s1;
-        p._autoRis = p.Luogo === 'In casa' ? fw + '-' + ow : ow + '-' + fw;
-        const fp = (fenCasa ? m.pa : m.pb) || [], op = (fenCasa ? m.pb : m.pa) || [];
-        p._sets = (fp.length && fp.length === op.length) ? {fp, op} : null;
-        p._fipavUrl = link.risultati;
-      } else { p._autoRis = ''; p._sets = null; p._fipavUrl = link.risultati; }
-    } else { p._autoRis = ''; p._sets = null; p._fipavUrl = ''; }
+    p._fipavUrl = link ? link.risultati : '';
+    if (m && m.played){
+      const fw = fenCasa ? +m.s1 : +m.s2, ow = fenCasa ? +m.s2 : +m.s1;
+      p._autoRis = p.Luogo === 'In casa' ? fw + '-' + ow : ow + '-' + fw;
+      const fp = (fenCasa ? m.pa : m.pb) || [], op = (fenCasa ? m.pb : m.pa) || [];
+      p._sets = (fp.length && fp.length === op.length) ? {fp, op} : null;
+    } else { p._autoRis = ''; p._sets = null; }
     if (!p._sets){
-      const ms = setsManuali[chiaveSet(p)];
+      const ov = overrideGare[p.id];
+      const ms = (ov && ov.sets) || setsManuali[chiaveSet(p)];
       if (ms && Array.isArray(ms.fp) && ms.fp.length && Array.isArray(ms.op)) p._sets = {fp:ms.fp, op:ms.op};
     }
   }
@@ -4037,13 +4139,13 @@ function applicaFipav(){
 }
 function risDi(p){ return (p.Risultato || '').trim() || p._autoRis || ''; }
 function setPanelHtml(p){
-  const s = p._sets, open = expandedSets.has(String(p.rigaExcel));
+  const s = p._sets, open = expandedSets.has(p.id);
   let fw = 0, ow = 0, ft = 0, ot = 0;
   const cells = s.fp.map((x, i) => {
     const o = s.op[i], v = x > o; if (v) fw++; else ow++; ft += x; ot += o;
     return `<div class="set-cell ${v ? 'v' : 'p'}"><small>${i + 1}° SET</small><b>${x}–${o}</b></div>`;
   }).join('');
-  return `<div id="set-${p.rigaExcel}" class="set-panel${open ? ' open' : ''}" data-panel="${p.rigaExcel}"${open ? '' : ' aria-hidden="true" inert'}><div class="in"><div class="set-inner">
+  return `<div id="set-${p.id}" class="set-panel${open ? ' open' : ''}" data-panel="${p.id}"${open ? '' : ' aria-hidden="true" inert'}><div class="in"><div class="set-inner">
     <div class="set-label">Punti Fenice – Avversario</div>
     <div class="set-cells">${cells}</div>
     <div class="set-tot">Set <b>${fw}–${ow}</b> · Punti totali <b>${ft}–${ot}</b></div>
@@ -4198,9 +4300,14 @@ async function aggiornaFipav(manual){
   const selezionato = FIPAV_BY_CAT.get(clCat);
   const links = [...new Map(fipavCollegamenti.filter(x => !manual || !selezionato || x.key === selezionato.key).map(x => [x.key, x])).values()];
   const versione = fipavConfigVersion, relay = fipavRelay;
-  if (!links.length){ clSyncRiga(); return; }
+  if (!links.length){
+    clSyncRiga();
+    impostaSincronizzazione(partiteCache.length ? 'Nessun campionato collegato a FIPAV: mostra le partite aggiunte a mano.' : 'Nessun campionato FIPAV collegato: configuralo in Classifiche.', 'warning');
+    return;
+  }
   clearTimeout(fipavRetryTimer);
   clRefreshing = true; fipavLastTry = Math.floor(Date.now() / 1000);
+  if (!rigaInModifica) impostaSincronizzazione(manual ? 'Aggiornamento FIPAV in corso…' : 'Calendario FIPAV in aggiornamento…', 'loading');
   const btn = $('cl-refresh'); btn.classList.add('spin');
   clSyncRiga();
   let classificheOk = 0, risultatiOk = 0;
@@ -4238,6 +4345,8 @@ async function aggiornaFipav(manual){
     clRefreshing = false; fipavLastTry = Math.floor(Date.now() / 1000);
     btn.classList.remove('spin');
     applicaFipav(); aggiornaFipavPartita();
+    const completa = classificheOk === links.length && risultatiOk === links.length;
+    statoSincronizzazione(completa, !completa && !!(classificheOk || risultatiOk));
     const occupato = rigaInModifica !== null || modificaOrdine || (document.activeElement && document.activeElement.classList.contains('input-risultato'));
     if (!occupato) disegnaLista();
     if (!$('sheet-classifiche').hidden) disegnaClassifiche(); else clSyncRiga();
@@ -4270,8 +4379,6 @@ try{ bannerDismiss = JSON.parse(localStorage.getItem('fenice-fipav-banner') || '
 try{ bannerSnooze = +localStorage.getItem('fenice-fipav-snooze') || 0; }catch(e){ bannerSnooze = 0; }
 try{ mosseViste = JSON.parse(localStorage.getItem('fenice-mosse-viste') || '{}') || {}; }catch(e){ mosseViste = {}; }
 const chiaveSet = p => [p.Campionato, p.Gara, p.Avversario].map(x => (x||'').toString().trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')).join('__');
-function normGiorno(g){ const p = (g||'').split('/'); return p.length===3 ? p.map(x=>x.padStart(2,'0')).join('/') : (g||''); }
-function normOra(o){ const p = (o||'').replace('.',':').split(':'); return p.length===2 ? p[0].padStart(2,'0')+':'+p[1].padStart(2,'0') : (o||''); }
 function dataOraDaTs(ts){
   if (!ts) return null;
   const parti = new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ts*1000));
@@ -4281,11 +4388,7 @@ function dataOraDaTs(ts){
 function formatoQuando(ts){ return new Date(ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'}) + ' · ' + new Date(ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); }
 onSnapshot(doc(db,'config','sets'), sn => { setsManuali = sn.data() || {}; disegnaTuttoSilenzioso(); }, () => {});
 async function salvaSetsManuali(p, sets){
-  const k = chiaveSet(p);
-  try{
-    if (sets) await setDoc(doc(db,'config','sets'), { [k]: sets }, { merge:true });
-    else await updateDoc(doc(db,'config','sets'), { [k]: deleteField() });
-  }catch(e){ console.error('Set manuali non salvati:', e); }
+  await salvaSuFirebase(p.id, sets ? { sets } : {}, { togli: sets ? [] : ['sets'] });
 }
 function salvaDismiss(){ try{ localStorage.setItem('fenice-fipav-dismiss', JSON.stringify(fipavDismiss.slice(-200))); }catch(e){} }
 function salvaBannerDismiss(){ try{ localStorage.setItem('fenice-fipav-banner', JSON.stringify(bannerDismiss.slice(-300))); }catch(e){} }
@@ -4306,22 +4409,13 @@ function calcolaNovitaFipav(){
   for (const p of partiteCache){
     if (p._fipavSpostata){
       const m = p._fipavSpostata;
-      items.push({ tipo:'spostata', key:chiaveSet(p)+':'+m.ts, riga:p.rigaExcel, cat:p.Campionato,
+      items.push({ tipo:'spostata', key:chiaveSet(p)+':'+m.ts, riga:p.id, cat:p.Campionato,
         avv:p.Avversario, inCasa:p.Luogo==='In casa', vecchia:m.da, nuova:{giorno:m.giorno, ora:m.ora, ts:m.ts},
-        url:FIPAV_BY_CAT.get(p.Campionato)?.risultati || '' });
-    }
-  }
-  for (const link of fipavCollegamenti){
-    const g = fipavDB.gironi[link.key]; if (!g || !Array.isArray(g.matches)) continue;
-    const garePresenti = new Set(partiteCache.filter(p => p.Campionato===link.cat).map(p => String(p.Gara||'').trim()));
-    for (const m of g.matches){
-      if (m.played || garePresenti.has(String(m.ng))) continue;
-      const fo = dataOraDaTs(m.ts); if (!fo) continue;
-      const fenCasa = /FENICE/i.test(m.t1||'');
-      items.push({ tipo:'nuova', key:link.cat+':'+m.ng, cat:link.cat, ng:m.ng,
-        avv:fenCasa?m.t2:m.t1, inCasa:fenCasa, nuova:fo,
-        campi:{ Campionato:link.cat, Gara:String(m.ng), Giorno:fo.giorno, Ora:fo.ora, Luogo:fenCasa?'In casa':'Fuori casa', Avversario:fenCasa?m.t2:m.t1, Via:'', Risultato:'' },
-        url:link.risultati });
+        via:p.Via, url:p._fipavUrl || '' });
+    } else if (p._nuova){
+      items.push({ tipo:'nuova', key:'nuova:'+p.id, riga:p.id, cat:p.Campionato, ng:p.Gara,
+        avv:p.Avversario, inCasa:p.Luogo==='In casa',
+        nuova:{ giorno:p.Giorno, ora:p.Ora, ts:+(p.fipav && p.fipav.ts) || 0 }, via:p.Via, url:p._fipavUrl || '' });
     }
   }
   items.sort((a,b) => (a.nuova.ts||0)-(b.nuova.ts||0));
@@ -4353,7 +4447,7 @@ function disegnaNovitaFipav(){
 }
 function apriNovitaFipav(){ disegnaNovitaBody(); apriPannello('sheet-fipav-news'); }
 function disegnaNovitaBody(){
-  const c = $('fipav-news-body'), admin = isVerificato && isSbloccato, vis = novitaVisibili();
+  const c = $('fipav-news-body'), vis = novitaVisibili();
   if (!vis.length){
     c.innerHTML = `<p class="news-empty">Nessuna partita spostata di recente e nessuna novità da FIPAV.</p>${fipavDismiss.length?'<button type="button" class="btn-ghost" id="news-reset" style="width:100%">Ripristina novità ignorate</button>':''}`;
     const r = $('news-reset'); if (r) r.onclick = () => { fipavDismiss = []; salvaDismiss(); disegnaNovitaBody(); disegnaNovitaFipav(); };
@@ -4363,16 +4457,15 @@ function disegnaNovitaBody(){
     const squadre = (n.inCasa ? 'Fenice – ' + escapeHtml(n.avv) : escapeHtml(n.avv) + ' – Fenice');
     const dataTxt = `<b>${escapeHtml(n.nuova.giorno)} · ${escapeHtml(n.nuova.ora)}</b>`;
     let head, det, azioni;
+    const see = n.url ? `<a class="btn-ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">Apri su FIPAV</a>` : '';
     if (n.tipo === 'spostata'){
       head = `<div class="head"><span class="kind spostata">Spostata</span><span class="cat">${escapeHtml(n.cat)}</span></div>`;
-      det = `<p class="det"><span class="old">${escapeHtml(n.vecchia.giorno)} · ${escapeHtml(n.vecchia.ora)}</span> → ${dataTxt}</p><p class="det quando">Già aggiornata a calendario · evidenziata per 7 giorni</p>`;
-      azioni = `<div class="azioni">${admin?`<button type="button" class="btn-ghost" data-applica-spost="${i}">Salva anche nel foglio</button>`:''}${n.url?`<a class="btn-ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">Apri su FIPAV</a>`:''}</div>`;
+      det = `<p class="det"><span class="old">${escapeHtml(n.vecchia.giorno)} · ${escapeHtml(n.vecchia.ora)}</span> → ${dataTxt}</p><p class="det quando">Calendario già allineato a FIPAV · evidenziata per 7 giorni</p>`;
+      azioni = `<div class="azioni"><button type="button" class="btn-ghost" data-ignora="${i}">Ho capito</button>${see}</div>`;
     } else {
       head = `<div class="head"><span class="kind nuova">Nuova</span><span class="cat">${escapeHtml(n.cat)} · Gara ${escapeHtml(n.ng)}</span></div>`;
-      det = `<p class="det">${dataTxt} · ${n.inCasa?'In casa':'Fuori casa'}</p>`;
-      azioni = admin
-        ? `<div class="azioni"><button type="button" class="btn-primary" data-applica-nuova="${i}">Aggiungi al calendario</button><button type="button" class="btn-ghost" data-ignora="${i}">Ignora</button></div>`
-        : (n.url ? `<div class="azioni"><a class="btn-ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">Apri su FIPAV</a></div>` : '');
+      det = `<p class="det">${dataTxt} · ${n.inCasa?'In casa':'Fuori casa'}</p><p class="det quando">${n.via ? 'Aggiunta da sola al calendario' : 'Aggiunta da sola al calendario · palestra da inserire'}</p>`;
+      azioni = `<div class="azioni"><button type="button" class="btn-ghost" data-ignora="${i}">Ho capito</button>${see}</div>`;
     }
     return `<div class="news-row">${head}<div class="teams">${squadre}</div>${det}${azioni}</div>`;
   }).join('') + `<button type="button" class="btn-ghost" id="news-letta" style="width:100%;margin-top:6px">Ho capito: nessun avviso per 7 giorni</button>` + (fipavDismiss.length?'<button type="button" class="btn-ghost" id="news-reset" style="width:100%;margin-top:4px">Ripristina novità ignorate</button>':'');
@@ -4387,10 +4480,6 @@ function disegnaNovitaBody(){
 }
 document.getElementById('fipav-news-body').addEventListener('click', e => {
   const vis = novitaVisibili();
-  const sp = e.target.closest('[data-applica-spost]');
-  if (sp){ applicaSpostamento(vis[+sp.dataset.applicaSpost].riga); return; }
-  const nu = e.target.closest('[data-applica-nuova]');
-  if (nu){ applicaNuova(vis[+nu.dataset.applicaNuova]); return; }
   const ig = e.target.closest('[data-ignora]');
   if (ig){ const n = vis[+ig.dataset.ignora]; if (n){ fipavDismiss.push(n.key); salvaDismiss(); disegnaNovitaBody(); disegnaNovitaFipav(); } }
 });
@@ -4576,6 +4665,7 @@ function dataBreve(iso){
   return isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
 }
 function aggiungiArchivioDaScore(){
+  if (scoreState.salvata) return;
   const campo = $('score-salva-nome');
   const nome = ((campo && campo.value) || '').trim() || (scoreState.categoria + ' vs ' + (scoreState.avversario || 'avversario'));
   archivioPartite.unshift({
@@ -4590,7 +4680,10 @@ function aggiungiArchivioDaScore(){
   });
   archivioPartite = archivioUnisci(archivioPartite, []);
   salvaArchivio();
-  if (campo){ const b = $('score-salva'); if (b){ b.disabled = true; b.textContent = 'Salvata nella lista'; } }
+  scoreState.salvata = true;
+  scoreState.messaggio = '';
+  salvaScore();
+  disegnaScoreboard();
   toast(utente ? 'Partita salvata nel tuo account' : 'Partita salvata su questo dispositivo', { tipo:'ok', azione:'Vedi la lista', durata:5200, onClick(){ $('menu-row-archivio').click(); } });
 }
 function editorSet(p){
@@ -4802,21 +4895,11 @@ $('fipav-news-slot').addEventListener('click', e => {
   const riga = e.target.closest('.fipav-news');
   if (riga) apriNovitaFipav();
 });
-window.applicaSpostamento = async (r) => {
-  const p = partiteCache.find(x => x.rigaExcel === r); if (!p || !p._fipavSpostata) return;
-  const fo = p._fipavSpostata;
-  const payload = { azione:'modifica_partita_completa', rigaExcel:r, Campionato:p.Campionato, Gara:p.Gara, Giorno:fo.giorno, Ora:fo.ora, Luogo:p.Luogo, Avversario:p.Avversario, Via:p.Via, Risultato:p.Risultato };
-  const ok = await inviaAlFoglio(payload, { riprova:()=>window.applicaSpostamento(r), successo:'Foglio allineato a FIPAV', refresh:false });
-  if (ok){ await leggiFoglioGoogle(true); if (!$('sheet-fipav-news').hidden) disegnaNovitaBody(); }
-};
-async function applicaNuova(n){
-  const ok = await inviaAlFoglio({ azione:'aggiungi_partita', ...n.campi }, { riprova:()=>applicaNuova(n), successo:'Partita aggiunta da FIPAV' });
-  if (ok && !$('sheet-fipav-news').hidden) disegnaNovitaBody();
-}/* --- sheet risultato --- */
+/* --- sheet risultato --- */
 let risState = null;
 const RIS_QUICK = [[3,0],[3,1],[3,2],[2,3],[1,3],[0,3]];
 window.apriRisultato = (r) => {
-  const p = partiteCache.find(x => x.rigaExcel === r); if (!p) return;
+  const p = partiteCache.find(x => x.id === r); if (!p) return;
   const inCasa = p.Luogo === 'In casa';
   const ris = risDi(p), m = ris.match(/^(\d+)\s*[-–:]\s*(\d+)$/);
   const sets = Array.from({length:5}, () => ({f:'',o:''}));
@@ -4874,7 +4957,7 @@ document.getElementById('risultato-body').addEventListener('click', e => {
   if (e.target.closest('#ris-toggle')){ risState.detailOpen=!risState.detailOpen; disegnaRisultato(); return; }
   if (e.target.closest('#ris-salva')){ salvaRisultatoSheet(); return; }
   if (e.target.closest('#ris-cancella')){
-    const p = partiteCache.find(x=>x.rigaExcel===risState.riga);
+    const p = partiteCache.find(x=>x.id===risState.riga);
     confermaAzione('Cancella risultato','Rimuovere il risultato di questa partita?','Cancella', async () => {
       const ok = await window.salvaRisultato(risState.riga,'');
       if (ok){ if (p) salvaSetsManuali(p,null); chiudiPannello($('sheet-risultato')); }
@@ -4893,7 +4976,7 @@ document.getElementById('risultato-body').addEventListener('input', e => {
   disegnaRisultato();
 });
 async function salvaRisultatoSheet(){
-  const p = partiteCache.find(x=>x.rigaExcel===risState.riga); if (!p) return;
+  const p = partiteCache.find(x=>x.id===risState.riga); if (!p) return;
   let fen = risState.fen, opp = risState.opp, sets = null;
   if (risState.modo==='dettaglio'){
     const fp=[], op=[];
@@ -4914,9 +4997,10 @@ async function salvaRisultatoSheet(){
   if (ok){ salvaSetsManuali(p, sets); chiudiPannello($('sheet-risultato')); }
 }
 
-leggiFoglioGoogle(true);
-setInterval(() => { if (!document.hidden) leggiFoglioGoogle(false); }, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) leggiFoglioGoogle(false); });
+/* L'app si apre gia' col calendario costruito dai dati FIPAV incorporati; dopo 1,5 secondi
+   aggiornaFipav chiede la versione in diretta. Niente fogli Google, niente intervalli di lettura. */
+disegnaTutto();
+impostaSincronizzazione('Calendario FIPAV in aggiornamento…', 'loading');
 </script>
 </body>
 </html>
