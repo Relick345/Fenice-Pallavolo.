@@ -4539,8 +4539,8 @@ $('not-opts').addEventListener('click', async e => {
     const cat = b.dataset.cat, prima = b.getAttribute('aria-checked') !== 'false';   // prima acceso o spento
     b.setAttribute('aria-checked', prima ? 'false' : 'true');
     const righe = squadreNotifiche();
-    const altre = notPref.senza.filter(x => !righe.some(c => combaciaSquadra(x, c)));  // squadre non piu' in elenco: le lascio spende
-    notPref.senza = altre.concat(righe.filter(c => c === cat ? !prima : squadraSpenta(c)));
+    const altre = notPref.senza.filter(x => !righe.some(c => combaciaSquadra(x, c)));  // squadre non piu' in elenco: le lascio spente
+    notPref.senza = altre.concat(righe.filter(c => c === cat ? prima : squadraSpenta(c)));   // prima acceso -> adesso e' spento
   }
   await salvaPreferenze();
   $('not-stato').querySelector('span').textContent = contoNotificheAttive();
