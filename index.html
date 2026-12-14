@@ -4388,6 +4388,12 @@ async function salvaIscrizione(sub){
   }, { merge: true });
 }
 async function attivaNotifiche(){
+  const bottone = $('not-attiva');
+  if (bottone) bottone.disabled = true;   // due click di fila aprono due subscription: il telefono riceverebbe tutto doppio
+  try{ await attivaNotificheDentro(); }
+  finally{ if (bottone) bottone.disabled = false; }
+}
+async function attivaNotificheDentro(){
   const reg = await registrazioneNotifiche();
   if (!reg){ toastErrore('Il servizio in background non parte: chiudi l’app e riaprila.'); return; }
   let permesso = Notification.permission;
@@ -4433,6 +4439,19 @@ async function inviaAvviso(testo, soloPer){
     return true;
   }catch(e){
     toastErrore('Invio rifiutato: le regole Firebase di pushCoda devono permettere la scrittura agli admin.');
+    return false;
+  }
+}
+// La prova la chiede il dispositivo stesso: finisce in pushProva/<hash> e il mittente la da' a lui
+async function inviaProva(testo){
+  if (!notHash){ toastErrore('Prima attiva le notifiche su questo dispositivo.'); return false; }
+  if (!/^[0-9a-f]{40}$/.test(notHash)){ toastErrore('Indirizzo di consegna non riconosciuto: riattiva le notifiche.'); return false; }
+  if (testo.trim().length < 4){ toastErrore('Scrivi almeno poche parole.'); return false; }
+  try{
+    await setDoc(doc(db,'pushProva',notHash), { testo: testo.trim(), creatoAt: serverTimestamp() });
+    return true;
+  }catch(e){
+    toastErrore('Prova non registrata: pubblica le regole Firebase di pushProva.');
     return false;
   }
 }
@@ -4494,8 +4513,8 @@ $('not-opts').addEventListener('click', async e => {
 });
 $('not-prova').onclick = async () => {
   $('not-prova').disabled = true;
-  const ok = await inviaAvviso('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.', notHash);
-  if (ok) toast('Prova inviata: arriva entro una ventina di minuti', { tipo:'ok' });
+  const ok = await inviaProva('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.');
+  if (ok) toast('Prova registrata: arriva al prossimo giro di controllo', { tipo:'ok' });
   $('not-prova').disabled = false;
 };
 $('not-azzerate').onclick = async () => {
@@ -4512,7 +4531,7 @@ $('avviso-invia').onclick = async () => {
   if (ok){ $('avviso-testo').value = ''; toast('Avviso in coda per tutti', { tipo:'ok' }); }
   b.disabled = false;
 };
-$('avviso-prova').onclick = async () => { if (await inviaAvviso($('avviso-testo').value, notHash)) toast('Prova inviata solo a te', { tipo:'ok' }); };
+$('avviso-prova').onclick = async () => { if (await inviaProva($('avviso-testo').value)) toast('Prova registrata solo per questo dispositivo', { tipo:'ok' }); };
 
 // Se la notifica ha aperto l'app da fredda, la partita da mostrare arriva con l'indirizzo
 addEventListener('load', () => {

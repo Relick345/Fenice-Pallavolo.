@@ -44,7 +44,7 @@ const FILE_DUMP = scava('--dump-snapshot'), ADESSO_FINTO = scava('--now');
 const PROGETTO = env.FIREBASE_PROJECT_ID || 'calendario-fenice';
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROGETTO}/databases/(default)/documents`;
 const FIPAV_API = 'https://data.fipavonline.it/api/v2';
-const COL_SUBS = 'pushSubs', COL_PARTITE = 'partite', COL_CODA = 'pushCoda';
+const COL_SUBS = 'pushSubs', COL_PARTITE = 'partite', COL_CODA = 'pushCoda', COL_PROVA = 'pushProva';
 const DOC_STATO = 'pushStato/calcio', DOC_VISTA = 'config/vista';
 
 const SUBJECT = env.VAPID_SUBJECT || 'mailto:riccardonicchi27@gmail.com';
@@ -617,8 +617,8 @@ async function main() {
   }
   riga(`Firestore: ${token ? 'account di servizio (letture+scritture Admin)' : 'sola lettura pubblica'}${!DRY && !token ? ' → scritture impossibili' : ''}`);
 
-  const [iscrittiFirestore, docsCorrezioni, vista, docsCoda] = await Promise.all([
-    fsColl(COL_SUBS), fsColl(COL_PARTITE), fsDoc(DOC_VISTA), fsColl(COL_CODA)
+  const [iscrittiFirestore, docsCorrezioni, vista, docsCoda, docsProva] = await Promise.all([
+    fsColl(COL_SUBS), fsColl(COL_PARTITE), fsDoc(DOC_VISTA), fsColl(COL_CODA), fsColl(COL_PROVA)
   ]);
   const iscritti = FILE_SUBS
     ? JSON.parse(leggiFile(FILE_SUBS)).map(d => (d && d.data ? d : { id: d && d.id || hashEndpoint(d && d.endpoint), data: d }))
@@ -646,7 +646,7 @@ async function main() {
     (stato.ignorati.length ? ` · ${stato.ignorati.length} ignorate` : '') +
     (nascoste.length ? ` · nascoste: ${nascoste.join(' + ')}` : ''));
   const vistoStato = snapshot && snapshot.data && snapshot.data.syncedAt ? oraRoma(snapshot.data.syncedAt * 1000) : null;
-  riga(`Iscritti ${COL_SUBS}: ${iscritti.length} · coda ${COL_CODA}: ${docsCoda.length} · snapshot ${DOC_STATO}: ${primaVolta ? 'ASSENTE' : 'del ' + (vistoStato ? vistoStato.giorno + ' ' + vistoStato.orario : '?')}`);
+  riga(`Iscritti ${COL_SUBS}: ${iscritti.length} · coda ${COL_CODA}: ${docsCoda.length} · prove ${COL_PROVA}: ${docsProva.length} · snapshot ${DOC_STATO}: ${primaVolta ? 'ASSENTE' : 'del ' + (vistoStato ? vistoStato.giorno + ' ' + vistoStato.orario : '?')}`);
 
   const diff = confronta(snapshot && snapshot.data, calendario, adesso);
   const eventi = primaVolta ? [] : diff.eventi;
@@ -666,22 +666,28 @@ async function main() {
   } else riga('Novità: nessuna, il calendario coincide con lo snapshot.');
 
   const silenzio = adesso.minuti >= SILENZIO_INIZIO || adesso.minuti < SILENZIO_FINE;
-  const chiavi = chiaviVapid(!DRY && (iscritti.length > 0 || docsCoda.length > 0));
+  const chiavi = chiaviVapid(!DRY && (iscritti.length > 0 || docsCoda.length > 0 || docsProva.length > 0));
   const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, saltate: { preferenza: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
 
-  // avvisi scritti dall'app ("Avvisa tutti" / "Prova notifica")
-  const avvisi = docsCoda
+  // avvisi dell'admin (pushCoda) + prove chieste dal singolo dispositivo (pushProva, id = hash dell'iscritto)
+  const daCoda = docsCoda
     .map(d => ({
-      doc: d.id, creato: N(d.data.creatoAt, adesso.epoch), soloPer: S(d.data.soloPer).trim(), mittente: S(d.data.mittente).trim(),
+      doc: d.id, col: COL_CODA, creato: N(d.data.creatoAt, adesso.epoch), soloPer: S(d.data.soloPer).trim(), mittente: S(d.data.mittente).trim(),
       payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'admin', id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
-    })).filter(a => a.payload.corpo).sort((a, b) => a.creato - b.creato);
+    })).filter(a => a.payload.corpo);
+  const daProva = docsProva
+    .map(d => ({
+      doc: d.id, col: COL_PROVA, creato: N(d.data.creatoAt, adesso.epoch), soloPer: S(d.id).trim(), mittente: 'prova',
+      payload: { tipo: 'admin', titolo: 'Fenice · Prova', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'prova', id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
+    })).filter(a => /^[0-9a-f]{40}$/.test(a.soloPer) && a.payload.corpo);
+  const avvisi = daCoda.concat(daProva).sort((a, b) => a.creato - b.creato);
   if (PROVA) {
     const hash = S(env.TEST_ENDPOINT_HASH).trim();
     avvisi.length = 0;
-    avvisi.push({ doc: '', creato: adesso.epoch, soloPer: hash, mittente: 'prova',
+    avvisi.push(...daProva, { doc: '', col: '', creato: adesso.epoch, soloPer: hash, mittente: 'prova',
       payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(env.TEST_TEXT).trim() || 'Notifiche Fenice: se leggi questo, il canale funziona.', url: '#calendario', tag: 'admin', id: 'prova', categoria: '', ts: adesso.epoch } });
     if (hash && !iscritti.some(s => hashEndpoint(s.data.endpoint) === hash)) {
-      if (iscritti.length) { log(`nessun iscritto con hash ${hash.slice(0, 12)}…: la prova va al primo disponibile`); avvisi[0].soloPer = hashEndpoint(iscritti[0].data.endpoint); }
+      if (iscritti.length) { log(`nessun iscritto con hash ${hash.slice(0, 12)}…: la prova va al primo disponibile`); avvisi[avvisi.length - 1].soloPer = hashEndpoint(iscritti[0].data.endpoint); }
       else log(`nessun iscritto con hash ${hash.slice(0, 12)}… e la collezione ${COL_SUBS} è vuota: niente da inviare`);
     }
   }
@@ -753,11 +759,12 @@ async function main() {
   // coda: un documento si scarica quando è stato consegnato (o se era per tutti e di iscritti non ce ne sono)
   for (const a of avvisi) {
     if (PROVA && !a.doc) continue;
-    if (a.soloPer && !raggiunti.has(a.doc)) { log(`avviso ${a.doc}: nessuno iscritto con hash ${a.soloPer.slice(0, 12)}… resta in coda`); continue; }
+    const scaduta = a.col === COL_PROVA && adesso.epoch - a.creato > 86400;   // una prova vecchia non ha più senso
+    if (a.soloPer && !raggiunti.has(a.doc) && !scaduta) { log(`avviso ${a.doc}: nessuno iscritto con hash ${a.soloPer.slice(0, 12)}… resta in coda`); continue; }
     if (!raggiunti.has(a.doc) && !iscritti.length) log(`avviso ${a.doc}: nessun iscritto, lo scarico lo stesso`);
     if (DRY) { conti.codaScaricata++; continue; }
     if (!token) continue;
-    try { await fsElimina(`${COL_CODA}/${a.doc}`); conti.codaScaricata++; } catch (e) { log('coda non scaricata (' + a.doc + '): ' + e.message); }
+    try { await fsElimina(`${a.col}/${a.doc}`); conti.codaScaricata++; } catch (e) { log('coda non scaricata (' + a.doc + '): ' + e.message); }
   }
 
   if (FILE_DUMP) {
