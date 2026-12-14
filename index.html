@@ -2157,10 +2157,11 @@ button.sp-status{cursor:pointer}
       <div id="not-hint" hidden></div>
       <div class="sp-opts" id="not-opts" hidden></div>
       <div class="score-actions" id="not-prove" hidden>
-        <button type="button" class="btn-ghost" id="not-prova">Prova una notifica</button>
+        <button type="button" class="btn-ghost" id="not-prova-schermo">Prova subito (schermo)</button>
+        <button type="button" class="btn-ghost" id="not-prova">Prova vera (dal server)</button>
         <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
       </div>
-      <p class="cl-note">Controllo il calendario ogni 5 minuti: le novita’ e la prova arrivano entro quello. Tra le 22:30 e le 7:30 non parte niente, tranne gli avvisi della societa’. L’avviso della societa’ e’ sempre attivo: non si puo’ spegnere, e arriva anche dalle squadre spente.</p>
+      <p class="cl-note">“Prova subito” la fa il telefono/PC in un secondo: serve a capire se le notifiche il dispositivo le mostra. “Prova vera” passa dal server e arriva entro ~5 minuti. Tra le 22:30 e le 7:30 non parte niente, tranne gli avvisi della societa’, che arrivano sempre: non si possono spegnere e ignorano le squadre spente.</p>
     </div>
   </div>
 </div>
@@ -4545,6 +4546,26 @@ $('not-opts').addEventListener('click', async e => {
   await salvaPreferenze();
   $('not-stato').querySelector('span').textContent = contoNotificheAttive();
 });
+// La prova "subito" non passa dal server: la mostra il service worker del dispositivo. Serve a
+// separare i due guasti, perche' dal server le push partono gia' (nel log: inviate N, ok N).
+$('not-prova-schermo').onclick = async () => {
+  const b = $('not-prova-schermo'); b.disabled = true;
+  const reg = await registrazioneNotifiche();
+  if (!reg){ toastErrore('Service worker non attivo: ricarica la pagina e riprova.'); b.disabled = false; return; }
+  if (Notification.permission !== 'granted'){ toastErrore('Il browser non ha il permesso: riattiva le notifiche da qui.'); b.disabled = false; return; }
+  try{
+    await reg.showNotification('Fenice · Prova schermo', {
+      body: 'Fatta dall’app adesso, senza server. Se la vedi, permessi e sistema sono a posto.',
+      tag: 'prova-schermo', icon: 'icon-192.png', badge: 'icon-512.png', timestamp: Date.now(),
+      data: { url: '#calendario', tipo: 'admin', id: '' }
+    });
+    await new Promise(r => setTimeout(r, 2000));
+    const vive = await reg.getNotifications({ tag: 'prova-schermo' });
+    if (vive.length) toast('Notifica visibile ora: il dispositivo la mostra', { tipo:'ok' });
+    else toast('Compare e sparisce subito: controlla Non disturbare / Focus assist', { tipo:'error' });
+  } catch(e){ toastErrore('Il browser ha rifiutato la notifica: ' + ((e && e.message) || e)); }
+  b.disabled = false;
+};
 $('not-prova').onclick = async () => {
   $('not-prova').disabled = true;
   const ok = await inviaProva('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.');
