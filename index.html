@@ -2162,10 +2162,7 @@ button.sp-status{cursor:pointer}
         <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
       </div>
       <p class="cl-note">“Prova subito” la fa il telefono/PC in un secondo: serve a capire se le notifiche il dispositivo le mostra. “Prova vera” passa dal server e arriva entro ~5 minuti. Tra le 22:30 e le 7:30 non parte niente, tranne gli avvisi della societa’, che arrivano sempre: non si possono spegnere e ignorano le squadre spente.</p>
-      <p class="cl-note"><b>Perche’ arrivino anche a tutto chiuso</b> — la scheda chiusa non conta niente, pero’ il programma deve essere vivo.
-        Sul PC: Chrome → <i>chrome://settings/system</i> → “Consenti l’esecuzione di app in background in modalita’ estesa quando Google Chrome viene chiuso”.
-        Sul telefono: installa Fenice dal menu (non restare in Chrome), poi nelle impostazioni dai a Fenice/Chrome “avvio automatico” e batteria “senza restrizioni”; sul ColorOS dell’Oppo lo swipe dall’elenco recenti ammazza il canale.
-        Un avviso che trova il dispositivo spento resta in attesa 24 ore e arriva quando si riaccende.</p>
+      <p class="cl-note">Non c’e’ niente da impostare da qualche parte: installata Fenice, l’avviso arriva come quello di un’app di messaggistica, anche con la scheda chiusa. Se il dispositivo e’ spento l’avviso resta in attesa 24 ore e arriva quando si riaccende.</p>
     </div>
   </div>
 </div>
@@ -4243,9 +4240,14 @@ function apriInstall(){
   apriPannello('sheet-install');
 }
 const CHIAVE_INST = 'fenice-install-prossimo';
+const CHIAVE_DOPO_INST = 'fenice-notifiche-dopo-install';
+function installaEAttiva(){
+  try{ localStorage.setItem(CHIAVE_DOPO_INST, '1'); }catch(e){}
+  apriInstall();
+}
 const rinvia = () => { try{ localStorage.setItem(CHIAVE_INST, String(Date.now() + 14 * 864e5)); }catch(e){} };
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstall = e; });
-window.addEventListener('appinstalled', () => { try{ localStorage.setItem(CHIAVE_INST, '9e15'); }catch(e){} $('install-banner').hidden = true; $('btn-installa').hidden = true; });
+window.addEventListener('appinstalled', () => { try{ localStorage.setItem(CHIAVE_INST, '9e15'); }catch(e){} $('install-banner').hidden = true; $('btn-installa').hidden = true; toast(STANDALONE ? 'Fenice installata: ora tocca “Attiva le notifiche”' : 'Fenice installata: aprila dall’icona, li’ ti chiede solo “Consenti”', { tipo:'ok' }); });
 if (!STANDALONE){
   $('btn-installa').hidden = false;
   $('btn-installa').onclick = apriInstall;
@@ -4359,14 +4361,17 @@ async function registrazioneNotifiche(){
 // Cosa dire quando le notifiche non partono: sono i due casi veri su telefono
 function notSpiegazione(){
   if (!supportoNotifiche()) return '<b>Questo browser non puo’</b>Sul telefono apri Chrome (o Edge), oppure usa l’app installata: Safari senza “Aggiungi a Schermata Home” non riceve notifiche.';
-  if (!appInstallata() && telefono()) return '<b>Installa prima l’app</b>Su ' + etichettaDispositivo() + ' le notifiche arrivano solo dall’app installata: apri il menu in basso e tocca <b>Installa l’app</b> (su iPhone: Safari → Condividi → Aggiungi a Schermata Home). Poi riapri Fenice da lì.';
+  if (!appInstallata() && telefono()) return '<b>Un tocco, poi ci pensiamo noi</b>Premi il pulsante qui sotto: Fenice si installa come un’app. Quando la riapri dall’icona ti chiede solo “Consenti” ed e’ finita.';
   if (permessoNotifiche() === 'denied') return '<b>Permesso negato</b>Il browser blocca le notifiche per Fenice. Su Android: impostazioni dell’app → Notifiche → consenti. Su iPhone: Impostazioni → Notifiche → Safari (o Fenice) → consenti, poi riprova da qui.';
   return '';
 }
 function disegnaPannelloNotifiche(){
   const hint = $('not-hint'), spieg = notSpiegazione();
   hint.innerHTML = spieg; hint.hidden = !spieg;
-  $('not-attiva').hidden = notAttiva || !supportoNotifiche();
+  const bottone = $('not-attiva');
+  bottone.hidden = notAttiva || !supportoNotifiche();
+  // Da telefono la iscrizione fatta nel browser muore li: prima si installa, poi si attiva dall'app
+  bottone.textContent = (!appInstallata() && telefono()) ? 'Installa Fenice e attiva le notifiche' : 'Attiva le notifiche';
   $('not-opts').hidden = !notAttiva;
   $('not-prove').hidden = !notAttiva;
   if (notAttiva){
@@ -4436,6 +4441,7 @@ async function attivaNotificheDentro(){
   try{
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlAByte(VAPID_PUBBLICA) });
     notAttiva = true;
+    try{ localStorage.removeItem(CHIAVE_DOPO_INST); }catch(e){}
     try{ await salvaIscrizione(sub); toast('Notifiche attivate: ti avviseremo qui', { tipo:'ok' }); }
     catch(err2){ toastErrore('Il telefono risulta iscritto ma l’elenco non e’ stato salvato: pubblica le regole Firebase di pushSubs.'); }
   }catch(e){
@@ -4533,7 +4539,9 @@ addEventListener('message', async ev => {
   if (d.url) notVaAlla(d.url);
 });
 $('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); };
-$('not-attiva').onclick = () => attivaNotifiche();
+$('not-attiva').onclick = () => { (!appInstallata() && telefono()) ? installaEAttiva() : attivaNotifiche(); };
+// Reduce appena installata dal browser: l'icona la apri tu, il resto lo facciamo noi
+if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTimeout(() => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); }, 1400); }catch(e){} }
 $('not-opts').addEventListener('click', async e => {
   const b = e.target.closest('[data-not],[data-cat]'); if (!b) return;
   if (b.dataset.not){
