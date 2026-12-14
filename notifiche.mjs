@@ -383,6 +383,22 @@ function squadreDi(p) {
   if (a && b) return a + ' vs ' + b;
   return p.casa ? 'Fenice vs ' + nomeLeggibile(p.avversario) : nomeLeggibile(p.avversario) + ' vs Fenice';
 }
+/** "Under 15" = "u15" = "UNDER15 🔥" = "Under 15 Pippo Baudo": le categorie sono scritte a mano,
+    il confronto esatto perderebbe le partite. Stessa regola di normScore() dell'app. */
+export const chiaveCat = (s) => String(s == null ? '' : s)
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2')
+  .replace(/\bu (?=\d)/g, 'under ').replace(/\s+/g, '').trim();
+export function stessaCat(a, b) {
+  const x = chiaveCat(a), y = chiaveCat(b);
+  if (!x || !y) return false;
+  return x === y || (Math.min(x.length, y.length) >= 4 && (x.startsWith(y) || y.startsWith(x)));
+}
+/** pref.senza = squadre a cui non fanno capo gli avvisi (assente o vuota = tutte). */
+export function squadraEsclusa(senza, categoria) {
+  if (!Array.isArray(senza) || !senza.length || !categoria) return false;
+  return senza.some((s) => stessaCat(s, categoria));
+}
 /** payload della notifica: {tipo, titolo, corpo, url, tag, id, categoria, ts} */
 export function messaggioPUSH(ev, adesso) {
   const p = ev.p, cat = 'Fenice ' + (p.campionato || 'Roma Pallavolo'), dove = p.via || p.luogo || '';
@@ -667,7 +683,7 @@ async function main() {
 
   const silenzio = adesso.minuti >= SILENZIO_INIZIO || adesso.minuti < SILENZIO_FINE;
   const chiavi = chiaviVapid(!DRY && (iscritti.length > 0 || docsCoda.length > 0 || docsProva.length > 0));
-  const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, saltate: { preferenza: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
+  const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, saltate: { preferenza: 0, squadra: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
 
   // avvisi dell'admin (pushCoda) + prove chieste dal singolo dispositivo (pushProva, id = hash dell'iscritto)
   const daCoda = docsCoda
@@ -747,6 +763,7 @@ async function main() {
       const m = messaggioPUSH(ev, adesso);
       if (!m) continue;
       if (pref[tipo] === false) { conti.saltate.preferenza++; continue; }
+      if (ev.tipo !== 'deploy' && squadraEsclusa(pref.senza, m.categoria)) { conti.saltate.squadra++; continue; }
       if (ev.tipo !== 'deploy' && m.categoria && nascoste.includes(m.categoria)) { conti.saltate.nascosta++; continue; }
       if (silenzio) { conti.saltate.silenzio++; continue; }        // niente "visto": ci riprova al run successivo
       await manda(m, ev.tipo === 'deploy' ? 'calendario:deploy:' + adesso.giorno : (ev.impronta ? `calendario:${ev.impronta}` : m.tag));

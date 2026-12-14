@@ -2,7 +2,7 @@ name: Notifiche Fenice
 
 on:
   schedule:
-    - cron: '*/15 * * * *'      # ogni 15 minuti (GitHub non scende sotto i 5, e i cron possono ritardare qualche minuto)
+    - cron: '*/5 * * * *'       # ogni 5 minuti: e' il minimo di GitHub, e cosi "Prova una notifica" arriva subito
   workflow_dispatch:
     inputs:
       dry_run:

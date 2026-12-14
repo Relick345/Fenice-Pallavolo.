@@ -1396,6 +1396,8 @@ body.score-stage{overflow:hidden}
 #not-hint{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:4px solid var(--orange);font-size:12.5px;line-height:1.5;color:var(--text)}
 #not-hint b{display:block;margin-bottom:3px}
 #not-opts{margin-top:12px}
+.not-gruppo{display:grid;gap:3px;margin:15px 2px 5px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--text)}
+.not-gruppo span{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-soft)}
 #avviso-testo{width:100%;min-height:88px;margin:2px 0 10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;resize:vertical}
 #avviso-testo:focus{outline:2px solid var(--primary);outline-offset:1px}
 .match-card.notifica-destinata{box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 34%,transparent),0 6px 22px color-mix(in srgb,var(--orange) 22%,transparent);animation:notificaGuizzo .5s ease}
@@ -2158,7 +2160,7 @@ button.sp-status{cursor:pointer}
         <button type="button" class="btn-ghost" id="not-prova">Prova una notifica</button>
         <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
       </div>
-      <p class="cl-note">Tra le 22:30 e le 7:30 non arriva niente, tranne gli avvisi della societa'. L'avviso della societa' e' sempre attivo: non si puo' spegnere.</p>
+      <p class="cl-note">Controllo il calendario ogni 5 minuti: le novita’ e la prova arrivano entro quello. Tra le 22:30 e le 7:30 non parte niente, tranne gli avvisi della societa’. L’avviso della societa’ e’ sempre attivo: non si puo’ spegnere, e arriva anche dalle squadre spente.</p>
     </div>
   </div>
 </div>
@@ -4310,8 +4312,24 @@ const TIPI_NOTIFICA = [
   ['calendario','Gara aggiunta o tolta','Quando l’elenco cambia']
 ];
 let swReg = null, notHash = localStorage.getItem('fenice-push-id') || '', notAttiva = false, notCaricata = false;
-const notPref = { promemoria:true, spostata:true, risultato:true, calendario:true };
-try{ const p = JSON.parse(localStorage.getItem('fenice-notifiche') || 'null'); if (p) for (const k of Object.keys(notPref)) if (k in p) notPref[k] = !!p[k]; }catch(e){}
+const notPref = { promemoria:true, spostata:true, risultato:true, calendario:true, senza:[] };
+try{ const p = JSON.parse(localStorage.getItem('fenice-notifiche') || 'null');
+  if (p) for (const k of Object.keys(notPref)) if (k in p) notPref[k] = k === 'senza'
+    ? (Array.isArray(p.senza) ? p.senza.map(String).slice(0, 24) : []) : !!p[k];
+}catch(e){}
+// "senza" = le squadre a cui NON fare arrivare gli avvisi: una squadra nuova aggiunta dopo resta accesa.
+const chiaveSquadra = t => normScore(t).replace(/ /g, '');
+function combaciaSquadra(x, y){
+  const a = chiaveSquadra(x), b = chiaveSquadra(y);
+  return !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))));
+}
+function squadraSpenta(cat){ return notPref.senza.some(x => combaciaSquadra(x, cat)); }
+function squadreNotifiche(){ const c = categorieOrdinate().filter(Boolean); return c.length ? c : ORDINE_DEFAULT.slice(); }
+function contoNotificheAttive(){
+  const n = TIPI_NOTIFICA.filter(([k]) => notPref[k]).length, spente = squadreNotifiche().filter(squadraSpenta);
+  return `Attive su questo dispositivo: ${n} avvisi su ${TIPI_NOTIFICA.length}`
+    + (spente.length ? `, di tutte le squadre tranne ${spente.join(', ')}.` : ', di tutte le squadre.');
+}
 
 const base64UrlAByte = c => { const s = c.replace(/-/g,'+').replace(/_/g,'/'); const r = s + '==='.slice((s.length + 3) % 4); return Uint8Array.from(atob(r), ch => ch.charCodeAt(0)); };
 function etichettaDispositivo(){
@@ -4347,11 +4365,17 @@ function disegnaPannelloNotifiche(){
   $('not-opts').hidden = !notAttiva;
   $('not-prove').hidden = !notAttiva;
   if (notAttiva){
+    const squadre = squadreNotifiche();
     $('not-opts').innerHTML = TIPI_NOTIFICA.map(([k,t,d]) =>
-      `<button type="button" class="sp-opt" role="switch" data-not="${k}" aria-checked="${notPref[k] ? 'true' : 'false'}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('');
+      `<button type="button" class="sp-opt" role="switch" data-not="${k}" aria-checked="${notPref[k] ? 'true' : 'false'}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('')
+      + (squadre.length ? `<p class="not-gruppo">Squadre<span>Arrivano solo gli avvisi di quelle accese; l’avviso della societa’ arriva sempre.</span></p>` + squadre.map(cat => {
+          const link = fipavCollegamenti.find(x => x.cat === cat);
+          const nota = categorieNascoste.includes(cat) ? 'Nascosta nel calendario' : (link && link.label ? bellaScritta(link.label) : 'Avvisi di questa squadra');
+          return `<button type="button" class="sp-opt" role="switch" data-cat="${escapeHtml(cat)}" aria-checked="${squadraSpenta(cat) ? 'false' : 'true'}"><span><b>${escapeHtml(cat)}</b><small>${escapeHtml(nota)}</small></span><i aria-hidden="true"></i></button>`;
+        }).join('') : '');
   }
   let testoStato, stato = '';
-  if (notAttiva){ const n = TIPI_NOTIFICA.filter(([k]) => notPref[k]).length; testoStato = `Attive su questo dispositivo: ${n} avvisi su ${TIPI_NOTIFICA.length}.`; }
+  if (notAttiva) testoStato = contoNotificheAttive();
   else if (permessoNotifiche() === 'denied'){ stato = 'warn'; testoStato = 'Bloccate dal browser.'; }
   else if (!supportoNotifiche() || (!appInstallata() && telefono())){ stato = 'warn'; testoStato = 'Prima serve l’app installata.'; }
   else testoStato = 'Non ancora attive su questo dispositivo.';
@@ -4506,24 +4530,32 @@ addEventListener('message', async ev => {
 $('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); };
 $('not-attiva').onclick = () => attivaNotifiche();
 $('not-opts').addEventListener('click', async e => {
-  const b = e.target.closest('[data-not]'); if (!b) return;
-  const k = b.dataset.not;
-  notPref[k] = !notPref[k];
-  b.setAttribute('aria-checked', notPref[k] ? 'true' : 'false');
+  const b = e.target.closest('[data-not],[data-cat]'); if (!b) return;
+  if (b.dataset.not){
+    const k = b.dataset.not;
+    notPref[k] = !notPref[k];
+    b.setAttribute('aria-checked', notPref[k] ? 'true' : 'false');
+  } else {
+    const cat = b.dataset.cat, prima = b.getAttribute('aria-checked') !== 'false';   // prima acceso o spento
+    b.setAttribute('aria-checked', prima ? 'false' : 'true');
+    const righe = squadreNotifiche();
+    const altre = notPref.senza.filter(x => !righe.some(c => combaciaSquadra(x, c)));  // squadre non piu' in elenco: le lascio spende
+    notPref.senza = altre.concat(righe.filter(c => c === cat ? !prima : squadraSpenta(c)));
+  }
   await salvaPreferenze();
-  const n = TIPI_NOTIFICA.filter(([x]) => notPref[x]).length;
-  $('not-stato').querySelector('span').textContent = `Attive su questo dispositivo: ${n} avvisi su ${TIPI_NOTIFICA.length}.`;
+  $('not-stato').querySelector('span').textContent = contoNotificheAttive();
 });
 $('not-prova').onclick = async () => {
   $('not-prova').disabled = true;
   const ok = await inviaProva('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.');
-  if (ok) toast('Prova registrata: arriva al prossimo giro di controllo', { tipo:'ok' });
+  if (ok) toast('Prova registrata: la notifica arriva entro ~5 minuti', { tipo:'ok' });
   $('not-prova').disabled = false;
 };
 $('not-azzerate').onclick = async () => {
   for (const [k] of TIPI_NOTIFICA) notPref[k] = true;
+  notPref.senza = [];
   disegnaPannelloNotifiche(); await salvaPreferenze();
-  toast('Tutti gli avvisi riattivati', { tipo:'ok' });
+  toast('Tutti gli avvisi riattivati, su tutte le squadre', { tipo:'ok' });
 };
 $('menu-row-avvisi').onclick = () => { apriPannello('sheet-avvisi'); contaIscritti(); };
 $('avviso-invia').onclick = async () => {
