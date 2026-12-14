@@ -1,0 +1,53 @@
+name: Notifiche Fenice
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'      # ogni 15 minuti (GitHub non scende sotto i 5, e i cron possono ritardare qualche minuto)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Solo prova: non invia e non scrive niente'
+        type: boolean
+        default: false
+      solo_calendario:
+        description: 'Manda solo "nuovo calendario" a tutti'
+        type: boolean
+        default: false
+      prova_texto:
+        description: 'Messaggio di prova a un solo dispositivo (lascia vuoto per niente)'
+        type: string
+        default: ''
+
+concurrency:
+  group: notifiche-fenice
+  cancel-in-progress: false
+
+jobs:
+  gira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Giro di notifiche
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          SOLO_CAL: ${{ inputs.solo_calendario && '1' || '' }}
+          PROVA: ${{ inputs.prova_texto }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          if [ -n "$PROVA" ]; then
+            TEST_SUB_ONLY=1 TEST_TEXT="$PROVA" node notifiche.mjs $ARGS
+          elif [ -n "$SOLO_CAL" ]; then
+            SOLO_CALENDARIO=1 node notifiche.mjs $ARGS
+          else
+            node notifiche.mjs $ARGS
+          fi

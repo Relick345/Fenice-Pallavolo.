@@ -1390,6 +1390,17 @@ body.score-stage{overflow:hidden}
 .match-card.spostata-recente .match-bottom{background:color-mix(in srgb,var(--gold) 8%,var(--card-2))}
 .mossa-strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 14px 0;padding:8px 11px;border-radius:11px;background:color-mix(in srgb,var(--gold) 13%,var(--card));border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--border));font-size:11px;font-weight:700;color:var(--text)}
 .mossa-strip svg{width:15px;height:15px;flex:none;color:var(--warn-ink)}
+
+/* ---------- Notifiche ---------- */
+#not-attiva{margin:12px 0 2px}
+#not-hint{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:4px solid var(--orange);font-size:12.5px;line-height:1.5;color:var(--text)}
+#not-hint b{display:block;margin-bottom:3px}
+#not-opts{margin-top:12px}
+#avviso-testo{width:100%;min-height:88px;margin:2px 0 10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;resize:vertical}
+#avviso-testo:focus{outline:2px solid var(--primary);outline-offset:1px}
+.match-card.notifica-destinata{box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 34%,transparent),0 6px 22px color-mix(in srgb,var(--orange) 22%,transparent);animation:notificaGuizzo .5s ease}
+@keyframes notificaGuizzo{0%{transform:scale(.985)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.match-card.notifica-destinata{animation:none}}
 :root[data-theme="dark"] .mossa-strip svg{color:var(--gold)}
 .mossa-strip .lab{font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn-ink)}
 :root[data-theme="dark"] .mossa-strip .lab{color:var(--gold)}
@@ -2107,6 +2118,7 @@ button.sp-status{cursor:pointer}
       <div class="menu-list">
         <button type="button" class="menu-row" id="menu-row-chat"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span class="lab">Scrivimi</span><span class="conto pericolo" id="menu-chat-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="menu-row" id="menu-row-novita"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="lab" id="menu-row-novita-lab">Partite spostate e novità</span><span class="conto" id="menu-novita-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="menu-row" id="menu-row-notifiche"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/><circle cx="18.6" cy="5.4" r="2.4" fill="currentColor" stroke="none"/></svg><span class="lab">Notifiche</span><span class="conto" id="menu-notifiche-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="menu-row" id="menu-row-archivio"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/></svg><span class="lab" id="menu-row-archivio-lab">Partite segnapunti</span><span class="conto" id="menu-archivio-conto" hidden>0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="menu-scala">
           <div class="menu-sep menu-sep-inline">Grandezza scritte</div>
@@ -2128,7 +2140,38 @@ button.sp-status{cursor:pointer}
         <button type="button" class="menu-row" id="menu-row-installa" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lab">Installa l'app</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="menu-sep" id="menu-sep-admin" hidden>Amministrazione</div>
         <button type="button" class="menu-row" id="menu-row-utenti" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 4.2a3.2 3.2 0 0 1 0 6.2M20 20v-1.5a3.4 3.4 0 0 0-2.4-3.2"/></svg><span class="lab">Gestisci utenti e ruoli</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="menu-row" id="menu-row-avvisi" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4.5 3.5v-10L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span class="lab">Avvisa tutti</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="sheet-notifiche" class="sheet" role="dialog" aria-modal="true" aria-labelledby="notifiche-title" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="notifiche-title">Notifiche</h2><button data-chiudi aria-label="Chiudi le notifiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="cl-sync" id="not-stato"><i class="dot"></i><span>Controllo se l'app puo' ricevere notifiche…</span></div>
+      <button type="button" class="btn-primary btn-full-width" id="not-attiva" hidden>Attiva le notifiche</button>
+      <div id="not-hint" hidden></div>
+      <div class="sp-opts" id="not-opts" hidden></div>
+      <div class="score-actions" id="not-prove" hidden>
+        <button type="button" class="btn-ghost" id="not-prova">Prova una notifica</button>
+        <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
+      </div>
+      <p class="cl-note">Tra le 22:30 e le 7:30 non arriva niente, tranne gli avvisi della societa'. L'avviso della societa' e' sempre attivo: non si puo' spegnere.</p>
+    </div>
+  </div>
+</div>
+
+<div id="sheet-avvisi" class="sheet" role="dialog" aria-modal="true" aria-labelledby="avvisi-title" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="avvisi-title">Avvisa tutti</h2><button data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="archivio-nota">Scrivi il messaggio e invialo: arriva a tutti quelli che hanno installato l'app e accettato le notifiche, anche a chi ha spento gli avvisi automatici.</p>
+      <textarea id="avviso-testo" rows="3" maxlength="200" placeholder="Es. Stasera gara Under 15 spostata alle 19 al Palafenice" aria-label="Messaggio da inviare"></textarea>
+      <div class="score-actions"><button type="button" class="btn-primary" id="avviso-invia">Invia a tutti</button><button type="button" class="btn-ghost" id="avviso-prova">Solo a me</button></div>
+      <div class="cl-sync" id="avviso-stato"><i class="dot"></i><span>Pronto.</span></div>
+      <p class="cl-note">Partenza entro una ventina di minuti, quando il servizio di controllo gira. <span id="avviso-conta"></span></p>
     </div>
   </div>
 </div>
@@ -2151,7 +2194,7 @@ button.sp-status{cursor:pointer}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, getDocs, writeBatch, onSnapshot, query, orderBy, serverTimestamp, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, getDocs, writeBatch, onSnapshot, query, orderBy, serverTimestamp, deleteField, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAwdCnqiZ3qirg3M1nRDceq9y_VQ83ApOo",
@@ -4255,12 +4298,236 @@ document.addEventListener('change', e => {
   if (sel) updateDoc(doc(db,'utenti',sel.dataset.uid), { ruolo: sel.value }).catch(() => toastErrore('Ruolo non modificato. Riprova.'));
 });
 
+/* ======= Notifiche =======
+   L'app e' statica (GitHub Pages): a spedire gli avvisi e' il mittente su GitHub, che confronta
+   FIPAV con l'ultimo giro buono e legge le iscrizioni nella collection pushSubs. Qui si chiede il
+   permesso, si salva l'endpoint del dispositivo e si scelgono gli avvisi che si vogliono ricevere. */
+const VAPID_PUBBLICA = 'BM4FkMEBnyWZ2T37TJVwb99XzVCHStAvlj7qp6Y0OiWTfvVp3IBjf9H0PFmDg8RwyFBqOYzk3Ky6ulmVFHgOkn4';
+const TIPI_NOTIFICA = [
+  ['promemoria','Promemoria della vigilia','Il giorno prima, con ora e palestra'],
+  ['spostata','Partita spostata','Se FIPAV cambia data, ora o campo'],
+  ['risultato','Nuovo risultato','Appena il punteggio finisce in calendario'],
+  ['calendario','Gara aggiunta o tolta','Quando l’elenco cambia']
+];
+let swReg = null, notHash = localStorage.getItem('fenice-push-id') || '', notAttiva = false, notCaricata = false;
+const notPref = { promemoria:true, spostata:true, risultato:true, calendario:true };
+try{ const p = JSON.parse(localStorage.getItem('fenice-notifiche') || 'null'); if (p) for (const k of Object.keys(notPref)) if (k in p) notPref[k] = !!p[k]; }catch(e){}
+
+const base64UrlAByte = c => { const s = c.replace(/-/g,'+').replace(/_/g,'/'); const r = s + '==='.slice((s.length + 3) % 4); return Uint8Array.from(atob(r), ch => ch.charCodeAt(0)); };
+function etichettaDispositivo(){
+  const u = navigator.userAgent;
+  return /iPad|iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'altro';
+}
+const appInstallata = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const telefono = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const supportoNotifiche = () => 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
+const permessoNotifiche = () => supportoNotifiche() ? Notification.permission : 'unsupported';
+async function hashDi(testo){
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(testo));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2,'0')).join('').slice(0,40);
+}
+async function registrazioneNotifiche(){
+  if (swReg) return swReg;
+  try{ swReg = (await navigator.serviceWorker.getRegistration()) || await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); }
+  catch(e){ swReg = null; }
+  return swReg;
+}
+
+// Cosa dire quando le notifiche non partono: sono i due casi veri su telefono
+function notSpiegazione(){
+  if (!supportoNotifiche()) return '<b>Questo browser non puo’</b>Sul telefono apri Chrome (o Edge), oppure usa l’app installata: Safari senza “Aggiungi a Schermata Home” non riceve notifiche.';
+  if (!appInstallata() && telefono()) return '<b>Installa prima l’app</b>Su ' + etichettaDispositivo() + ' le notifiche arrivano solo dall’app installata: apri il menu in basso e tocca <b>Installa l’app</b> (su iPhone: Safari → Condividi → Aggiungi a Schermata Home). Poi riapri Fenice da lì.';
+  if (permessoNotifiche() === 'denied') return '<b>Permesso negato</b>Il browser blocca le notifiche per Fenice. Su Android: impostazioni dell’app → Notifiche → consenti. Su iPhone: Impostazioni → Notifiche → Safari (o Fenice) → consenti, poi riprova da qui.';
+  return '';
+}
+function disegnaPannelloNotifiche(){
+  const hint = $('not-hint'), spieg = notSpiegazione();
+  hint.innerHTML = spieg; hint.hidden = !spieg;
+  $('not-attiva').hidden = notAttiva || !supportoNotifiche();
+  $('not-opts').hidden = !notAttiva;
+  $('not-prove').hidden = !notAttiva;
+  if (notAttiva){
+    $('not-opts').innerHTML = TIPI_NOTIFICA.map(([k,t,d]) =>
+      `<button type="button" class="sp-opt" role="switch" data-not="${k}" aria-checked="${notPref[k] ? 'true' : 'false'}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('');
+  }
+  let testoStato, stato = '';
+  if (notAttiva){ const n = TIPI_NOTIFICA.filter(([k]) => notPref[k]).length; testoStato = `Attive su questo dispositivo: ${n} avvisi su ${TIPI_NOTIFICA.length}.`; }
+  else if (permessoNotifiche() === 'denied'){ stato = 'warn'; testoStato = 'Bloccate dal browser.'; }
+  else if (!supportoNotifiche() || (!appInstallata() && telefono())){ stato = 'warn'; testoStato = 'Prima serve l’app installata.'; }
+  else testoStato = 'Non ancora attive su questo dispositivo.';
+  const riga = $('not-stato'); riga.className = 'cl-sync ' + stato; riga.querySelector('span').textContent = testoStato;
+  const c = $('menu-notifiche-conto'); if (c){ c.hidden = notAttiva; c.textContent = 'off'; }
+}
+async function aggiornaStatoNotifiche(){
+  if (!supportoNotifiche()){ notAttiva = false; notCaricata = true; disegnaPannelloNotifiche(); return; }
+  const reg = await registrazioneNotifiche();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  notAttiva = !!sub && permessoNotifiche() === 'granted';
+  if (sub){
+    const h = await hashDi(sub.endpoint);
+    if (h !== notHash){ notHash = h; localStorage.setItem('fenice-push-id', h); }
+  }
+  notCaricata = true;
+  disegnaPannelloNotifiche();
+  aggiornaBadgeApp();
+}
+async function salvaIscrizione(sub){
+  const corpo = sub.toJSON(), h = await hashDi(sub.endpoint);
+  notHash = h; localStorage.setItem('fenice-push-id', h);
+  await setDoc(doc(db,'pushSubs',h), {
+    endpoint: sub.endpoint,
+    p256dh: corpo.keys.p256dh,
+    auth: corpo.keys.auth,
+    uid: utente?.uid || null,
+    email: emailCorrente || null,
+    dispositivo: etichettaDispositivo(),
+    installata: appInstallata(),
+    pref: Object.assign({}, notPref),
+    creatoAt: serverTimestamp(),
+    aggiornatoAt: serverTimestamp()
+  }, { merge: true });
+}
+async function attivaNotifiche(){
+  const reg = await registrazioneNotifiche();
+  if (!reg){ toastErrore('Il servizio in background non parte: chiudi l’app e riaprila.'); return; }
+  let permesso = Notification.permission;
+  if (permesso === 'default'){
+    try{ permesso = await Notification.requestPermission(); }catch(e){ permesso = 'denied'; }
+  }
+  if (permesso !== 'granted'){ await aggiornaStatoNotifiche(); return; }
+  try{
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlAByte(VAPID_PUBBLICA) });
+    notAttiva = true;
+    try{ await salvaIscrizione(sub); toast('Notifiche attivate: ti avviseremo qui', { tipo:'ok' }); }
+    catch(err2){ toastErrore('Il telefono risulta iscritto ma l’elenco non e’ stato salvato: pubblica le regole Firebase di pushSubs.'); }
+  }catch(e){
+    toastErrore(e && e.name === 'NotAllowedError' ? 'Permesso non concesso: riprova dal menu.' : 'Il telefono non ha dato un indirizzo di consegna. Riprova.');
+  }
+  disegnaPannelloNotifiche();
+}
+async function spegniNotifiche(){
+  const reg = await registrazioneNotifiche();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  try{ if (sub) await sub.unsubscribe(); }catch(e){}
+  if (notHash){ try{ await deleteDoc(doc(db,'pushSubs',notHash)); }catch(e){} }
+  notHash = ''; notAttiva = false;
+  localStorage.removeItem('fenice-push-id');
+  navigator.clearAppBadge?.().catch(() => {});
+  toast('Notifiche spente su questo dispositivo', { tipo:'ok' });
+  disegnaPannelloNotifiche();
+}
+async function salvaPreferenze(){
+  try{ localStorage.setItem('fenice-notifiche', JSON.stringify(notPref)); }catch(e){}
+  if (!notHash) return;
+  try{ await setDoc(doc(db,'pushSubs',notHash), { pref: Object.assign({}, notPref), aggiornatoAt: serverTimestamp() }, { merge: true }); }
+  catch(e){ toastErrore('Preferenze non salvate: le regole Firebase di pushSubs devono essere pubblicate.'); }
+}
+
+// L'avviso della societa' non si puo' spegnere: finisce in pushCoda e il mittente lo smista a tutti
+async function inviaAvviso(testo, soloPer){
+  if (testo.trim().length < 4){ toastErrore('Scrivi almeno poche parole.'); return false; }
+  const corpo = { testo: testo.trim(), mittente: emailCorrente || '', creatoAt: serverTimestamp() };
+  if (soloPer) corpo.soloPer = soloPer;
+  try{
+    await addDoc(collection(db,'pushCoda'), corpo);
+    return true;
+  }catch(e){
+    toastErrore('Invio rifiutato: le regole Firebase di pushCoda devono permettere la scrittura agli admin.');
+    return false;
+  }
+}
+async function contaIscritti(){
+  const riga = $('avviso-conta');
+  try{
+    const sn = await getDocs(collection(db,'pushSubs'));
+    riga.textContent = sn.size ? `Dispositivi iscritti: ${sn.size}.` : 'Nessun dispositivo iscritto, per ora.';
+  }catch(e){ riga.textContent = ''; }
+}
+function aggiornaBadgeApp(){
+  if (!notAttiva || !('setAppBadge' in navigator)) return;
+  const ora = Date.now(), setteGiorni = ora + 7 * 864e5;
+  const n = (partiteCache || []).filter(p => {
+    const ts = p.fipav ? (+p.fipav.ts || 0) * 1000 : 0;
+    return ts > ora && ts < setteGiorni;
+  }).length;
+  navigator.setAppBadge(n).catch(() => {});
+}
+function notVaAlla(url, tentativo = 0){
+  const m = /^#gara\/(.+)$/.exec(url || '');
+  if (!m){ if (url) location.hash = url; return; }
+  const sel = `.match-card[data-match="${CSS.escape(m[1])}"]`;
+  let card = document.querySelector(sel);
+  if (!card && !tentativo){
+    tutteAttivo = true; categorieSelezionate.clear(); testoRicerca = '';
+    const box = $('search-box'); if (box) box.value = '';
+    disegnaTutto();
+    card = document.querySelector(sel);
+  }
+  // l'app aperta da fredda disegna il calendario dopo qualche secondo: riprova prima di dire che non c'e'
+  if (!card){
+    if (tentativo < 24){ setTimeout(() => notVaAlla(url, tentativo + 1), 700); return; }
+    toastErrore('Questa partita non sta piu’ nel calendario.'); return;
+  }
+  for (const p of [...pilaPannelli].reverse()) chiudiPannello(document.getElementById(p));
+  card.scrollIntoView({ behavior:'smooth', block:'center' });
+  card.classList.add('notifica-destinata');
+  setTimeout(() => card.classList.remove('notifica-destinata'), 2600);
+}
+
+// Aggiorna lo stato all'avvio e quando il browser cambia idea sulla sottoscrizione
+addEventListener('message', async ev => {
+  const d = ev.data;
+  if (!d || d.fonte !== 'notifica') return;
+  if (d.azione === 'ri-iscrivi'){ notHash = ''; await aggiornaStatoNotifiche(); if (appInstallata() && permessoNotifiche() === 'granted') await attivaNotifiche(); return; }
+  if (d.url) notVaAlla(d.url);
+});
+$('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); };
+$('not-attiva').onclick = () => attivaNotifiche();
+$('not-opts').addEventListener('click', async e => {
+  const b = e.target.closest('[data-not]'); if (!b) return;
+  const k = b.dataset.not;
+  notPref[k] = !notPref[k];
+  b.setAttribute('aria-checked', notPref[k] ? 'true' : 'false');
+  await salvaPreferenze();
+  const n = TIPI_NOTIFICA.filter(([x]) => notPref[x]).length;
+  $('not-stato').querySelector('span').textContent = `Attive su questo dispositivo: ${n} avvisi su ${TIPI_NOTIFICA.length}.`;
+});
+$('not-prova').onclick = async () => {
+  $('not-prova').disabled = true;
+  const ok = await inviaAvviso('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.', notHash);
+  if (ok) toast('Prova inviata: arriva entro una ventina di minuti', { tipo:'ok' });
+  $('not-prova').disabled = false;
+};
+$('not-azzerate').onclick = async () => {
+  for (const [k] of TIPI_NOTIFICA) notPref[k] = true;
+  disegnaPannelloNotifiche(); await salvaPreferenze();
+  toast('Tutti gli avvisi riattivati', { tipo:'ok' });
+};
+$('menu-row-avvisi').onclick = () => { apriPannello('sheet-avvisi'); contaIscritti(); };
+$('avviso-invia').onclick = async () => {
+  const b = $('avviso-invia'); b.disabled = true;
+  const ok = await inviaAvviso($('avviso-testo').value, null);
+  $('avviso-stato').className = 'cl-sync ' + (ok ? '' : 'warn');
+  $('avviso-stato').querySelector('span').textContent = ok ? 'In coda: parte al prossimo giro di controllo (~15 minuti).' : 'Non inviato.';
+  if (ok){ $('avviso-testo').value = ''; toast('Avviso in coda per tutti', { tipo:'ok' }); }
+  b.disabled = false;
+};
+$('avviso-prova').onclick = async () => { if (await inviaAvviso($('avviso-testo').value, notHash)) toast('Prova inviata solo a te', { tipo:'ok' }); };
+
+// Se la notifica ha aperto l'app da fredda, la partita da mostrare arriva con l'indirizzo
+addEventListener('load', () => {
+  const m = /^#gara\/(.+)$/.exec(location.hash || '');
+  if (m) setTimeout(() => notVaAlla(location.hash), 900);
+});
+
 // Aggiornamento automatico Service Worker e pulizia vecchia cache HTML per evitare che il telefono mostri versioni vecchie
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
       reg.update();
+      swReg = reg;
+      if (permessoNotifiche() === 'granted') aggiornaStatoNotifiche();
     } catch(e) {}
   });
 }
@@ -4826,7 +5093,8 @@ $('btn-spostate').onclick = apriNovitaFipav;
 function aggiornaMenu(){
   const rI = $('menu-row-installa'); if (rI) rI.hidden = $('btn-installa').hidden;
   const rU = $('menu-row-utenti'); if (rU) rU.hidden = $('btn-utenti').hidden;
-  const sep = $('menu-sep-admin'); if (sep) sep.hidden = !rU || rU.hidden;
+  const rA = $('menu-row-avvisi'); if (rA) rA.hidden = !rU || rU.hidden;
+  const sep = $('menu-sep-admin'); if (sep) sep.hidden = (!rU || rU.hidden) && (!rA || rA.hidden);
   const rN = $('menu-row-novita-lab'); if (rN) rN.textContent = 'Partite spostate e novità';
   const cA = $('menu-archivio-conto'); if (cA){ const n = (archivioPartite || []).length; cA.hidden = !n; cA.textContent = n > 9 ? '9+' : String(n); }
 }
