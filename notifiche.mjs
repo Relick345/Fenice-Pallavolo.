@@ -602,7 +602,9 @@ async function invia(sub, payload, chiavi) {
     'Content-Encoding': 'aes128gcm',
     TTL: String(TTL)
   };
-  if (payload.tipo === 'admin') headers.Urgency = 'high';
+  // Urgency high: Android in doze tiene a freno gli invii normali, e un avviso di calendario vuole
+  // comparire subito. Sono poche notifiche al giorno, non una raffica: il canale non si intasa.
+  headers.Urgency = 'high';
   try {
     const r = await fetch(sub.endpoint, { method: 'POST', headers, body, signal: AbortSignal.timeout(20000) });
     return { stato: r.status, errore: r.ok ? '' : (await r.text().catch(() => '')).slice(0, 180) };
