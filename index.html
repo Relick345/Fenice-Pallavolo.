@@ -2154,7 +2154,7 @@ button.sp-status{cursor:pointer}
     <div class="sheet-body">
       <div class="cl-sync" id="not-stato"><i class="dot"></i><span>Controllo se l'app puo' ricevere notifiche…</span></div>
       <button type="button" class="btn-primary btn-full-width" id="not-attiva" hidden>Attiva le notifiche</button>
-      <button type="button" class="btn-ghost btn-full-width" id="not-gia-installata" hidden>L’ho gia’ installata: va’ avanti</button>
+      <button type="button" class="btn-ghost btn-full-width" id="not-gia-installata" hidden>Installa Fenice sul telefono (facoltativo)</button>
       <div id="not-hint" hidden></div>
       <div class="sp-opts" id="not-opts" hidden></div>
       <div class="score-actions" id="not-prove" hidden>
@@ -4353,10 +4353,8 @@ function etichettaDispositivo(){
 }
 const appInstallata = () => modalitaFinestra() !== 'browser';
 const telefono = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-// Il "collegamento" messo in schermata Home da Chrome non risulta standalone: se l'app ce l'ha gia',
-// non giriamo in tondo a chiedere di reinstallare.
-const giaDichiarata = () => { try{ return localStorage.getItem('fenice-non-installata') === '1'; }catch(e){ return false; } };
-const gateInstallazione = () => !appInstallata() && telefono() && !giaDichiarata();
+// L'installazione e' un consiglio, non un requisito: le notifiche si attivano anche dalla scheda.
+const nudgeInstallazione = () => !appInstallata() && telefono();
 const supportoNotifiche = () => 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
 const permessoNotifiche = () => supportoNotifiche() ? Notification.permission : 'unsupported';
 async function hashDi(testo){
@@ -4373,7 +4371,7 @@ async function registrazioneNotifiche(){
 // Cosa dire quando le notifiche non partono: sono i due casi veri su telefono
 function notSpiegazione(){
   if (!supportoNotifiche()) return '<b>Questo browser non puo’</b>Sul telefono apri Chrome (o Edge), oppure usa l’app installata: Safari senza “Aggiungi a Schermata Home” non riceve notifiche.';
-  if (gateInstallazione()) return '<b>Un tocco, poi ci pensiamo noi</b>Premi il pulsante qui sotto: Fenice si installa come un’app. Quando la riapri dall’icona ti chiede solo “Consenti” ed e’ finita.';
+  if (nudgeInstallazione()) return '<b>Consiglio, non un obbligo</b>Da qui le notifiche arrivano gia’. Se installi anche l’app (il pulsante qui sotto) arrivano pure quando Chrome e’ chiuso.';
   if (permessoNotifiche() === 'denied') return '<b>Hai detto “non ora”</b>Il telefono ha rifiutato le notifiche per Fenice e senza quel “Consenti” non passa niente. Tocca il lucchetto (o i ⋮ della barra) → <b>Notifiche</b> → Consenti, poi premi di nuovo qui. Su iPhone: Impostazioni → Notifiche → Safari → Consenti.';
   return '';
 }
@@ -4382,13 +4380,13 @@ function disegnaPannelloNotifiche(){
   hint.innerHTML = spieg; hint.hidden = !spieg;
   const bottone = $('not-attiva');
   bottone.hidden = notAttiva || !supportoNotifiche();
-  // Da telefono la iscrizione fatta nel browser muore li: prima si installa, poi si attiva dall'app
-  const nonInstallata = gateInstallazione();
-  bottone.textContent = nonInstallata ? 'Installa Fenice e attiva le notifiche' : 'Attiva le notifiche';
-  // Il collegamento sulla schermata Home non e' standalone: chi ha l'app vera non deve reinstallarla
+  // L'attivazione non dipende dall'installazione: su telefono l'installazione e' solo un consiglio
+  const nonInstallata = nudgeInstallazione();
+  bottone.textContent = 'Attiva le notifiche';
   const gia = $('not-gia-installata');
-  gia.hidden = notAttiva || !nonInstallata;
-  gia.onclick = () => { try{ localStorage.setItem('fenice-non-installata', '1'); }catch(e){} disegnaPannelloNotifiche(); attivaNotifiche(); };
+  gia.hidden = !nonInstallata;
+  gia.textContent = 'Installa Fenice sul telefono (facoltativo)';
+  gia.onclick = () => installaEAttiva();
   $('not-opts').hidden = !notAttiva;
   $('not-prove').hidden = !notAttiva;
   if (notAttiva){
@@ -4404,7 +4402,7 @@ function disegnaPannelloNotifiche(){
   let testoStato, stato = '';
   if (notAttiva) testoStato = contoNotificheAttive();
   else if (permessoNotifiche() === 'denied'){ stato = 'warn'; testoStato = 'Bloccate dal browser.'; }
-  else if (!supportoNotifiche() || gateInstallazione()){ stato = 'warn'; testoStato = 'Prima serve l’app installata.'; }
+  else if (!supportoNotifiche()){ stato = 'warn'; testoStato = 'Questo browser non le puo’ dare.'; }
   else testoStato = 'Non ancora attive su questo dispositivo.';
   if (!notAttiva) testoStato += ' · permesso: ' + permessoNotifiche() + ' · finestra: ' + modalitaFinestra();
   const riga = $('not-stato'); riga.className = 'cl-sync ' + stato; riga.querySelector('span').textContent = testoStato;
@@ -4557,7 +4555,7 @@ addEventListener('message', async ev => {
   if (d.url) notVaAlla(d.url);
 });
 $('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); };
-$('not-attiva').onclick = () => { gateInstallazione() ? installaEAttiva() : attivaNotifiche(); };
+$('not-attiva').onclick = () => attivaNotifiche();
 // Reduce appena installata dal browser: l'icona la apri tu, il resto lo facciamo noi
 if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTimeout(() => {
   if ((emailCorrente || '').toLowerCase() !== EMAIL_PROPRIETARIO) return;   // l'account arriva dopo, il flag no
