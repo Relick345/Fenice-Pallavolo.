@@ -4373,6 +4373,9 @@ async function aggiornaStatoNotifiche(){
 }
 async function salvaIscrizione(sub){
   const corpo = sub.toJSON(), h = await hashDi(sub.endpoint);
+  const vecchio = localStorage.getItem('fenice-push-id');
+  //-browser: quando il browser cambia indirizzo di consegna il vecchio resta vivo e "spegni" non lo tocca
+  if (vecchio && vecchio !== h && /^[0-9a-f]{40}$/.test(vecchio)){ try{ await deleteDoc(doc(db,'pushSubs',vecchio)); }catch(e){} }
   notHash = h; localStorage.setItem('fenice-push-id', h);
   await setDoc(doc(db,'pushSubs',h), {
     endpoint: sub.endpoint,
