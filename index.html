@@ -4214,7 +4214,14 @@ const UA = navigator.userAgent;
 const IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/.test(UA);
 const BR = IN_APP ? 'inapp' : /EdgiOS|EdgA|Edg\//.test(UA) ? 'edge' : /OPR|OPiOS|OPT\//.test(UA) ? 'opera' : /SamsungBrowser/.test(UA) ? 'samsung' : /FxiOS|Firefox/.test(UA) ? 'firefox' : /CriOS|Chrome\//.test(UA) ? 'chrome' : 'safari';
-const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// "standalone" da solo non basta: Chrome puo' aprire l'app in fullscreen o minimal-ui, e in quei casi
+// la query display-mode: standalone e' falsa. Si guarda quale modalita' ha preso davvero la finestra.
+const modalitaFinestra = () => {
+  const presa = ['window-controls-overlay','fullscreen','standalone','minimal-ui','tabbed'].find(m => matchMedia('(display-mode: ' + m + ')').matches);
+  if (presa) return presa;
+  return navigator.standalone === true ? 'standalone' : 'browser';
+};
+const STANDALONE = modalitaFinestra() !== 'browser';
 const NOMI_BR = {inapp:'browser integrato in un’altra app', edge:'Edge', opera:'Opera', samsung:'Samsung Internet', firefox:'Firefox', chrome:'Chrome', safari:'Safari'};
 const DISPOSITIVO = IOS ? (/iPad/.test(UA) ? 'iPad' : 'iPhone') : ANDROID ? 'Android' : 'computer';
 let promptInstall = null;
@@ -4344,7 +4351,7 @@ function etichettaDispositivo(){
   const u = navigator.userAgent;
   return /iPad|iPhone|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'altro';
 }
-const appInstallata = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const appInstallata = () => modalitaFinestra() !== 'browser';
 const telefono = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // Il "collegamento" messo in schermata Home da Chrome non risulta standalone: se l'app ce l'ha gia',
 // non giriamo in tondo a chiedere di reinstallare.
@@ -4399,7 +4406,7 @@ function disegnaPannelloNotifiche(){
   else if (permessoNotifiche() === 'denied'){ stato = 'warn'; testoStato = 'Bloccate dal browser.'; }
   else if (!supportoNotifiche() || gateInstallazione()){ stato = 'warn'; testoStato = 'Prima serve l’app installata.'; }
   else testoStato = 'Non ancora attive su questo dispositivo.';
-  if (!notAttiva) testoStato += ' · permesso: ' + permessoNotifiche() + (telefono() ? (appInstallata() ? ' · finestra a schermo intero: si’' : ' · finestra a schermo intero: no') : '');
+  if (!notAttiva) testoStato += ' · permesso: ' + permessoNotifiche() + ' · finestra: ' + modalitaFinestra();
   const riga = $('not-stato'); riga.className = 'cl-sync ' + stato; riga.querySelector('span').textContent = testoStato;
   const c = $('menu-notifiche-conto'); if (c){ c.hidden = notAttiva; c.textContent = 'off'; }
 }
