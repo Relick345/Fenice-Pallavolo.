@@ -691,23 +691,25 @@ async function main() {
   const daCoda = docsCoda
     .map(d => ({
       doc: d.id, col: COL_CODA, creato: N(d.data.creatoAt, adesso.epoch), soloPer: S(d.data.soloPer).trim(), mittente: S(d.data.mittente).trim(),
-      payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'admin', id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
+      payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'avviso-' + d.id, id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
     })).filter(a => a.payload.corpo);
   const daProva = docsProva
     .map(d => ({
       doc: d.id, col: COL_PROVA, creato: N(d.data.creatoAt, adesso.epoch), soloPer: S(d.id).trim(), mittente: 'prova',
-      payload: { tipo: 'admin', titolo: 'Fenice · Prova', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'prova', id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
+      payload: { tipo: 'admin', titolo: 'Fenice · Prova', corpo: S(d.data.testo).trim(), url: '#calendario', tag: 'prova-' + N(d.data.creatoAt, adesso.epoch), id: d.id, categoria: '', ts: N(d.data.creatoAt, adesso.epoch) }
     })).filter(a => /^[0-9a-f]{40}$/.test(a.soloPer) && a.payload.corpo);
   const avvisi = daCoda.concat(daProva).sort((a, b) => a.creato - b.creato);
   if (PROVA) {
-    const hash = S(env.TEST_ENDPOINT_HASH).trim();
+    const hashRichiesto = S(env.TEST_ENDPOINT_HASH).trim();
+    const telefonoDi = (s) => /android|iphone|ipad/i.test(S(s.data.dispositivo));
+    const scelta = iscritti.find(telefonoDi) || iscritti[0];
+    const primo = scelta ? hashEndpoint(scelta.data.endpoint) : '';
+    const indirizzata = iscritti.some(s => hashEndpoint(s.data.endpoint) === hashRichiesto) ? hashRichiesto : primo;
+    if (hashRichiesto && !indirizzata) log(`nessun iscritto con hash ${hashRichiesto.slice(0, 12)}… e la collezione ${COL_SUBS} è vuota: niente da inviare`);
+    else if (hashRichiesto && indirizzata !== hashRichiesto) log(`nessun iscritto con hash ${hashRichiesto.slice(0, 12)}…: la prova va al primo disponibile`);
     avvisi.length = 0;
-    avvisi.push(...daProva, { doc: '', col: '', creato: adesso.epoch, soloPer: hash, mittente: 'prova',
-      payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(env.TEST_TEXT).trim() || 'Notifiche Fenice: se leggi questo, il canale funziona.', url: '#calendario', tag: 'admin', id: 'prova', categoria: '', ts: adesso.epoch } });
-    if (hash && !iscritti.some(s => hashEndpoint(s.data.endpoint) === hash)) {
-      if (iscritti.length) { log(`nessun iscritto con hash ${hash.slice(0, 12)}…: la prova va al primo disponibile`); avvisi[avvisi.length - 1].soloPer = hashEndpoint(iscritti[0].data.endpoint); }
-      else log(`nessun iscritto con hash ${hash.slice(0, 12)}… e la collezione ${COL_SUBS} è vuota: niente da inviare`);
-    }
+    avvisi.push(...daProva, { doc: '', col: '', creato: adesso.epoch, soloPer: indirizzata, mittente: 'prova',
+      payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(env.TEST_TEXT).trim() || 'Notifiche Fenice: se leggi questo, il canale funziona.', url: '#calendario', tag: 'avviso-' + adesso.epoch, id: 'prova', categoria: '', ts: adesso.epoch } });
   }
   const raggiunti = new Set();
 
