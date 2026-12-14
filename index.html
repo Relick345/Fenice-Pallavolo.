@@ -4541,7 +4541,10 @@ addEventListener('message', async ev => {
 $('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); };
 $('not-attiva').onclick = () => { (!appInstallata() && telefono()) ? installaEAttiva() : attivaNotifiche(); };
 // Reduce appena installata dal browser: l'icona la apri tu, il resto lo facciamo noi
-if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTimeout(() => { disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche(); }, 1400); }catch(e){} }
+if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTimeout(() => {
+  if ((emailCorrente || '').toLowerCase() !== EMAIL_PROPRIETARIO) return;   // l'account arriva dopo, il flag no
+  disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche();
+}, 1400); }catch(e){} }
 $('not-opts').addEventListener('click', async e => {
   const b = e.target.closest('[data-not],[data-cat]'); if (!b) return;
   if (b.dataset.not){
@@ -5181,6 +5184,9 @@ function aggiornaMenu(){
   const rI = $('menu-row-installa'); if (rI) rI.hidden = $('btn-installa').hidden;
   const rU = $('menu-row-utenti'); if (rU) rU.hidden = $('btn-utenti').hidden;
   const rA = $('menu-row-avvisi'); if (rA) rA.hidden = !rU || rU.hidden;
+  // Le notifiche sono sperimentali e il canale regge solo sul dispositivo del proprietario:
+  // agli altri il pulsante non lo mostriamo proprio, cosi nessuno resta ad aspettare un avviso muto.
+  const rNo = $('menu-row-notifiche'); if (rNo) rNo.hidden = (emailCorrente || '').toLowerCase() !== EMAIL_PROPRIETARIO;
   const sep = $('menu-sep-admin'); if (sep) sep.hidden = (!rU || rU.hidden) && (!rA || rA.hidden);
   const rN = $('menu-row-novita-lab'); if (rN) rN.textContent = 'Partite spostate e novità';
   const cA = $('menu-archivio-conto'); if (cA){ const n = (archivioPartite || []).length; cA.hidden = !n; cA.textContent = n > 9 ? '9+' : String(n); }
