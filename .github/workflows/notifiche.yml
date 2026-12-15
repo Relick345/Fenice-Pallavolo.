@@ -2,8 +2,10 @@ name: Notifiche Fenice
 
 on:
   schedule:
-    - cron: '*/5 * * * *'       # ogni 5 minuti: e' il minimo di GitHub, e cosi "Prova una notifica" arriva subito
-    - cron: '2-59/5 * * * *'    # GitHub salta spesso le esecuzioni schedulate: una seconda fase sfalsata raddoppia i tentativi
+    # Solo riserva: GitHub non garantisce gli schedule (dal 14/12 al 15/12: 1 esecuzione su ~570 attese).
+    # Il battito vero arriva da Google Apps Script (cron-google.gs) via workflow_dispatch ogni 5 minuti.
+    # Minuti "strani" apposta: allo scoccare di :00 e dei multipli di 5 GitHub e' piu' intasato.
+    - cron: '7,23,41,53 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:

@@ -4592,6 +4592,7 @@ async function disegnaDestinatari(){
       pref: (s.pref && typeof s.pref === 'object') ? s.pref : {},
       aggiornato: (s.aggiornatoAt && s.aggiornatoAt.toDate) ? s.aggiornatoAt.toDate() : null,
       inviato: visti.length ? Math.max(...visti) : 0,
+      diag: (s.diag && typeof s.diag === 'object') ? s.diag : null,
       ricevuto: ric ? (+ric.ultimo || 0) : 0,
       quanti: ric ? (+ric.quanti || 0) : 0
       };
@@ -4620,7 +4621,15 @@ async function disegnaDestinatari(){
             : ms(r.inviato) > 0
               ? 'BLOCCATO: il server ha inviato ' + quando(r.inviato) + ', sul dispositivo non e’ arrivato niente'
               : 'Nessun avviso inviato finora a questo dispositivo';
-          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}</small><small>${escapeHtml(consegna)}</small></span><small>${escapeHtml(note)}</small></div>`;
+          // Cosa ha risposto Chrome sull'ultimo push (scritto dal service worker del dispositivo)
+          const g = r.diag;
+          const schermo = !g ? ''
+            : g.mostrata === 'rifiutata'
+              ? 'Schermo: Chrome ha RIFIUTATO la notifica (' + (g.errore || 'senza motivo') + ') · permesso pagina: ' + g.permessoPagina
+              : g.mostrata === 'ok'
+                ? 'Schermo: Chrome l’ha passata ad Android il ' + quando(g.arrivatoAt) + (g.archivio > 0 ? '' : ' (ma non e’ rimasta nel suo archivio)') + '. Se non si e’ vista, la nasconde Android: dal web non si vede ne’ si cambia.'
+                : 'Schermo: esito sconosciuto';
+          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}${g && g.modo ? ' · ' + escapeHtml(g.modo) : ''}</small><small>${escapeHtml(consegna)}</small>${schermo ? `<small>${escapeHtml(schermo)}</small>` : ''}</span><small>${escapeHtml(note)}</small></div>`;
         }).join('');
   }catch(e){
     if (box) box.innerHTML = '<p class="cl-note">Elenco non leggibile: le regole di pushSubs ne danno la lettura solo al proprietario.</p>';
@@ -4649,15 +4658,31 @@ function tutteNotificheLocali(){
 let ricevutaScritta = localStorage.getItem('fenice-ricevuta') || '';
 async function inviaRicevuta(){
   if (!notHash) return;
-  const lista = await tutteNotificheLocali();
+  // Contano SOLO le voci scritte dal service worker su un push vero. Quelle scaricate dal piano B
+  // (daServer) non provano niente sul push: prima finivano nella ricevuta e la falsavano.
+  const lista = (await tutteNotificheLocali()).filter(n => n.viaPush || !n.daServer);
   const tempi = lista.map(n => +n.ts || 0).filter(Boolean);
   if (!tempi.length) return;
-  const ultimo = Math.max(...tempi), quanti = tempi.length, firma = ultimo + ':' + quanti;
+  const ultimo = Math.max(...tempi), quanti = tempi.length;
+  const ultimaVoce = lista.filter(n => n.viaPush).sort((a,b) => (+b.arrivatoAt||0) - (+a.arrivatoAt||0))[0] || null;
+  const diag = ultimaVoce ? {
+    arrivatoAt: +ultimaVoce.arrivatoAt || 0,
+    mostrata: String(ultimaVoce.mostrata || '?'),
+    errore: String(ultimaVoce.errore || ''),
+    archivio: +ultimaVoce.archivio || 0,
+    permessoWorker: String(ultimaVoce.permesso || '?'),
+    permessoPagina: permessoNotifiche(),
+    modo: ['standalone','fullscreen','minimal-ui','window-controls-overlay'].find(m => matchMedia('(display-mode: ' + m + ')').matches) || (navigator.standalone ? 'standalone-ios' : 'browser')
+  } : null;
+  const firma = ultimo + ':' + quanti + ':' + (diag ? diag.arrivatoAt + diag.mostrata + diag.permessoPagina : '');
   if (firma === ricevutaScritta) return;
   try{
+    // Schema invariato ({ultimo, quanti}): passa con le regole gia' pubblicate.
     await setDoc(doc(db,'pushSubs',notHash), { ricevuto: { ultimo, quanti }, aggiornatoAt: serverTimestamp() }, { merge: true });
     ricevutaScritta = firma; localStorage.setItem('fenice-ricevuta', firma);
   }catch(e){}
+  // Scrittura separata: se le regole non ammettono ancora il campo diag, la ricevuta resta comunque valida.
+  if (diag){ try{ await setDoc(doc(db,'pushSubs',notHash), { diag }, { merge: true }); }catch(e){} }
 }
 /* Piano B del push: il mittente lascia su pushStoria una copia di ogni avviso partito. L'app la
    tira giu' e completa il centro notifiche anche sui telefoni dove il push non passa (Chrome
@@ -4796,20 +4821,25 @@ $('not-prova-schermo').onclick = async () => {
   if (Notification.permission !== 'granted'){ toastErrore('Il browser non ha il permesso: riattiva le notifiche da qui.'); b.disabled = false; return; }
   // Guardiamo due volte: subito (e' comparsa?) e dopo qualche secondo (e' ancora li'?).
   // "Permesso concesso" non vuol dire che il sistema la mostri, e le due cose si distinguono solo cosi'.
-  const viva = async () => (await reg.getNotifications({ tag: 'prova-schermo' })).length > 0;
+  // Tag NUOVO a ogni prova: con il tag fisso 'prova-schermo' Android sostituiva in silenzio la
+  // prova precedente ancora in tendina, senza banner ne' suono. Sembrava "non compare piu'".
+  const tagProva = 'prova-schermo-' + Date.now();
+  const viva = async () => (await reg.getNotifications({ tag: tagProva })).length > 0;
   try{
     await reg.showNotification('Fenice · Prova schermo', {
       body: 'Fatta dall’app adesso, senza server. Se la vedi, permessi e sistema sono a posto.',
-      tag: 'prova-schermo', icon: new URL('icon-192.png', location.href).href, badge: new URL('badge-96.png', location.href).href, timestamp: Date.now(),
+      tag: tagProva, icon: new URL('icon-192.png', location.href).href, badge: new URL('badge-96.png', location.href).href, timestamp: Date.now(),
       data: { url: '#calendario', tipo: 'admin', id: '' }
     });
     await new Promise(r => setTimeout(r, 400));
     const subito = await viva();
     await new Promise(r => setTimeout(r, 2600));
     const ancora = await viva();
+    // Onesta': su Android getNotifications legge l'archivio di Chrome, non la tendina di Android.
+    // Possiamo sapere se Chrome l'ha accettata, NON se Android l'ha mostrata.
     const testo = subito
-      ? (ancora ? 'Il telefono la mostra e la tiene: permesso e canale a posto.' : 'Il telefono la mostra, ma la chiude da solo dopo pochi secondi.')
-      : 'Il telefono non la mostra per niente, anche se il permesso risulta concesso: il blocco e’ nel sistema, non nel codice.';
+      ? 'Chrome l’ha accettata e passata ad Android. Se non l’hai vista (banner o tendina), la nasconde Android: dal web non si puo’ sapere ne’ forzare.' + (ancora ? '' : ' Chrome l’ha gia’ tolta dal suo archivio.')
+      : 'Chrome l’ha accettata ma non risulta nel suo archivio: Chrome l’ha scartata prima di passarla ad Android.';
     if (esito){ esito.hidden = false; esito.textContent = testo; }
     toast(testo, { tipo: subito ? 'ok' : 'error' });
   } catch(e){ toastErrore('Il browser ha rifiutato la notifica: ' + ((e && e.message) || e)); }
