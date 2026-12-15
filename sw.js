@@ -30,27 +30,57 @@ self.addEventListener('fetch',e=>{
 
 /* Notifiche: il payload arriva dal mittente (.github/workflows/notifiche.yml) ed e' JSON
    { tipo, titolo, corpo, url, tag, id, ts }. "url" e' l'àncora della partita, es. #gara/63671-978 */
+
+/* Cronologia locale: ogni avviso che arriva finisce in IndexedDB, cosi l'app puo' mostrare
+   il centro notifiche anche dopo che il banner di sistema e' sparito. Massimo 200 voci. */
+const DB='fenice-notifiche', STORE='ricevute', LIMITE=200;
+const apriDB=()=>new Promise((ok,no)=>{
+  const r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>{ const b=r.result; if(!b.objectStoreNames.contains(STORE)) b.createObjectStore(STORE,{keyPath:'k',autoIncrement:true}); };
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);
+});
+const salvaNotifica=v=>apriDB().then(b=>new Promise(ok=>{
+  const t=b.transaction(STORE,'readwrite');
+  t.objectStore(STORE).add(v);
+  const chiavi=t.objectStore(STORE).getAllKeys();
+  chiavi.onsuccess=()=>{ const k=chiavi.result||[]; if(k.length>LIMITE) k.slice(0,k.length-LIMITE).forEach(x=>t.objectStore(STORE).delete(x)); };
+  t.oncomplete=()=>ok(); t.onerror=()=>ok(); t.onabort=()=>ok();
+})).catch(()=>{});
+const marcaLetta=tag=>apriDB().then(b=>new Promise(ok=>{
+  const t=b.transaction(STORE,'readwrite'), s=t.objectStore(STORE);
+  s.openCursor().onsuccess=ev=>{
+    const c=ev.target.result; if(!c){ t.oncomplete=()=>ok(); return; }
+    if(c.value.tag===tag && !c.value.letta){ c.update(Object.assign(c.value,{letta:true})); }
+    c.continue();
+  };
+  t.onerror=()=>ok();
+})).catch(()=>{});
+
 self.addEventListener('push',e=>{
   let d={};
   try{ d = e.data ? e.data.json() : {}; }catch(err){ d = { tipo:'admin', titolo:'Fenice', corpo:(e.data&&e.data.text())||'' }; }
   if(d.tipo==='pulisci'){ e.waitUntil(self.registration.getNotifications({tag:d.tag}).then(n=>n.forEach(x=>x.close()))); return; }
+  const tag=d.tag||(d.tipo+'-'+(d.id||''));
   const opzioni={
     body:d.corpo||'',
-    tag:d.tag||(d.tipo+'-'+(d.id||'')),
+    tag,
     icon:'icon-192.png',
     badge:'icon-512.png',
-    data:{ url:d.url||'#calendario', tipo:d.tipo, id:d.id||'' },
+    data:{ url:d.url||'#calendario', tipo:d.tipo, id:d.id||'', tag },
     silent:false
   };
   if(d.ts) opzioni.timestamp = (d.ts<2e9 ? d.ts*1000 : d.ts);
   if(d.tipo==='admin') opzioni.requireInteraction=true;
-  e.waitUntil(self.registration.showNotification(d.titolo||'Fenice',opzioni));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.titolo||'Fenice',opzioni),
+    salvaNotifica({ titolo:d.titolo||'Fenice', corpo:d.corpo||'', url:d.url||'#calendario', tipo:d.tipo||'admin', tag, ts:(d.ts<2e9 ? d.ts*1000 : d.ts)||Date.now(), letta:false }).then(()=>self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>{ try{ c.postMessage({fonte:'notifica',azione:'centro'}); }catch(e){} })))
+  ]));
 });
 
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const uri=e.notification.data?.url||'#calendario';
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(lista=>{
+  e.waitUntil(marcaLetta(e.notification.data?.tag).then(()=>self.clients.matchAll({type:'window',includeUncontrolled:true})).then(lista=>{
     const fin=lista.find(c=>'focus' in c);
     if(fin){
       fin.postMessage({fonte:'notifica',url:uri,tipo:e.notification.data?.tipo,id:e.notification.data?.id});

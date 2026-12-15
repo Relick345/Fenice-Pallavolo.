@@ -1396,6 +1396,10 @@ body.score-stage{overflow:hidden}
 #not-hint{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:4px solid var(--orange);font-size:12.5px;line-height:1.5;color:var(--text)}
 #not-hint b{display:block;margin-bottom:3px}
 #not-opts{margin-top:12px}
+.centro-item{display:grid;gap:2px;padding:11px 2px;border-bottom:1px solid var(--border);text-align:left}
+.centro-item b{font-size:.82rem}
+.centro-item small{color:var(--text-soft);font-size:.7rem}
+.centro-item[data-letta="0"] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:1px}
 .not-gruppo{display:grid;gap:3px;margin:15px 2px 5px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--text)}
 .not-gruppo span{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-soft)}
 #avviso-testo{width:100%;min-height:88px;margin:2px 0 10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;resize:vertical}
@@ -2155,6 +2159,7 @@ button.sp-status{cursor:pointer}
       <div class="cl-sync" id="not-stato"><i class="dot"></i><span>Controllo se l'app puo' ricevere notifiche…</span></div>
       <button type="button" class="btn-primary btn-full-width" id="not-attiva" hidden>Attiva le notifiche</button>
       <button type="button" class="btn-ghost btn-full-width" id="not-gia-installata" hidden>Installa Fenice sul telefono (facoltativo)</button>
+      <button type="button" class="btn-ghost btn-full-width" id="not-centro">Centro notifiche<span id="not-centro-conto" hidden></span></button>
       <div id="not-hint" hidden></div>
       <div class="sp-opts" id="not-opts" hidden></div>
       <div class="score-actions" id="not-prove" hidden>
@@ -2168,6 +2173,17 @@ button.sp-status{cursor:pointer}
   </div>
 </div>
 
+<div id="sheet-centro" class="sheet" role="dialog" aria-modal="true" aria-labelledby="centro-title" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="centro-title">Centro notifiche</h2><button data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="score-actions"><button type="button" class="btn-ghost" id="centro-leggi">Segna tutto come letto</button><button type="button" class="btn-ghost" id="centro-svuota">Svuota</button></div>
+      <div id="centro-lista"></div>
+      <p class="cl-note">Qui restano gli ultimi 200 avvisi arrivati su questo dispositivo, anche dopo che il banner e' sparito. Tocca una riga per aprire la partita.</p>
+    </div>
+  </div>
+</div>
+
 <div id="sheet-avvisi" class="sheet" role="dialog" aria-modal="true" aria-labelledby="avvisi-title" hidden>
   <div class="sheet-card">
     <div class="sheet-head"><h2 id="avvisi-title">Avvisa tutti</h2><button data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -2176,6 +2192,7 @@ button.sp-status{cursor:pointer}
       <textarea id="avviso-testo" rows="3" maxlength="200" placeholder="Es. Stasera gara Under 15 spostata alle 19 al Palafenice" aria-label="Messaggio da inviare"></textarea>
       <div class="score-actions"><button type="button" class="btn-primary" id="avviso-invia">Invia a tutti</button><button type="button" class="btn-ghost" id="avviso-prova">Solo a me</button></div>
       <div class="cl-sync" id="avviso-stato"><i class="dot"></i><span>Pronto.</span></div>
+      <div id="avviso-destinatari"></div>
       <p class="cl-note">Partenza entro una ventina di minuti, quando il servizio di controllo gira. <span id="avviso-conta"></span></p>
     </div>
   </div>
@@ -4509,13 +4526,82 @@ async function inviaProva(testo){
     return false;
   }
 }
-async function contaIscritti(){
-  const riga = $('avviso-conta');
+/* Chi riceve l'avviso della societa': l'elenco dei dispositivi iscritti, con quello che ognuno ha spento */
+async function disegnaDestinatari(){
+  const box = $('avviso-destinatari'), conta = $('avviso-conta');
+  if (box) box.innerHTML = '<div class="cl-sync"><i class="dot"></i><span>Sto contando i dispositivi…</span></div>';
   try{
     const sn = await getDocs(collection(db,'pushSubs'));
-    riga.textContent = sn.size ? `Dispositivi iscritti: ${sn.size}.` : 'Nessun dispositivo iscritto, per ora.';
-  }catch(e){ riga.textContent = ''; }
+    const righe = sn.docs.map(d => d.data()).map(s => ({
+      dispositivo: s.dispositivo || 'dispositivo',
+      installata: !!s.installata,
+      email: s.email || null,
+      pref: (s.pref && typeof s.pref === 'object') ? s.pref : {},
+      aggiornato: (s.aggiornatoAt && s.aggiornatoAt.toDate) ? s.aggiornatoAt.toDate() : null
+    }));
+    if (!righe.length){
+      if (box) box.innerHTML = '<p class="cl-note">Nessun dispositivo iscritto: il messaggio non arriva a nessuno.</p>';
+      if (conta) conta.textContent = '';
+      return;
+    }
+    const installate = righe.filter(r => r.installata).length;
+    if (conta) conta.textContent = `${righe.length} dispositivi iscritti.`;
+    if (box) box.innerHTML = `<p class="cl-note"><b>Arrivera’ a ${righe.length} dispositivi</b> · ${installate} con l’app installata · ${righe.length - installate} solo dal browser. L’avviso della societa’ ignora le preferenze, quindi li raggiunge tutti.</p>`
+      + righe.map(r => {
+          const spente = Object.keys(r.pref).filter(k => k !== 'senza' && r.pref[k] === false);
+          const senza = Array.isArray(r.pref.senza) ? r.pref.senza : [];
+          const note = spente.length || senza.length
+            ? 'Non vuole: ' + [spente.join(', '), senza.join(', ')].filter(Boolean).join(' · ')
+            : 'Vuole tutti gli avvisi';
+          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}</small></span><small>${escapeHtml(note)}</small></div>`;
+        }).join('');
+  }catch(e){
+    if (box) box.innerHTML = '<p class="cl-note">Elenco non leggibile: le regole di pushSubs ne danno la lettura solo al proprietario.</p>';
+    if (conta) conta.textContent = '';
+  }
 }
+
+/* ======= Centro notifiche: la cronologia locale scritta dal service worker ======= */
+const DB_NOTIFICHE = 'fenice-notifiche', STORE_NOTIFICHE = 'ricevute';
+function apriDbNotifiche(){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(DB_NOTIFICHE, 1);
+    r.onupgradeneeded = () => { const b = r.result; if (!b.objectStoreNames.contains(STORE_NOTIFICHE)) b.createObjectStore(STORE_NOTIFICHE, { keyPath: 'k', autoIncrement: true }); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+function tutteNotificheLocali(){
+  return apriDbNotifiche().then(b => new Promise(ok => {
+    const q = b.transaction(STORE_NOTIFICHE, 'readonly').objectStore(STORE_NOTIFICHE).getAll();
+    q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]);
+  })).catch(() => []);
+}
+function scriviNotificaLocale(fn){
+  return apriDbNotifiche().then(b => new Promise(ok => {
+    const t = b.transaction(STORE_NOTIFICHE, 'readwrite'); fn(t.objectStore(STORE_NOTIFICHE));
+    t.oncomplete = () => ok(true); t.onerror = () => ok(false);
+  })).catch(() => false);
+}
+const etichettaTipo = t => ({ admin:'Avviso della societa’', prova:'Prova', promemoria:'Promemoria', spostata:'Partita spostata', risultato:'Punteggio', calendario:'Nuovo calendario' }[t] || t || 'avviso');
+function aggiornaContoCentro(n){ const c = $('not-centro-conto'); if (!c) return; c.hidden = !n; c.textContent = n > 9 ? '9+' : String(n); }
+async function disegnaCentroNotifiche(){
+  const box = $('centro-lista'); if (!box) return;
+  const lista = (await tutteNotificheLocali()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (!lista.length){ box.innerHTML = '<p class="cl-note">Nessun avviso arrivato su questo dispositivo, per ora.</p>'; aggiornaContoCentro(0); return; }
+  box.innerHTML = lista.map(n => `<button type="button" class="centro-item" data-letta="${n.letta ? 1 : 0}" data-k="${n.k || ''}" data-url="${escapeHtml(n.url || '#calendario')}"><span><b>${escapeHtml(n.titolo)}</b><small>${escapeHtml(etichettaTipo(n.tipo))} · ${new Date(n.ts || Date.now()).toLocaleString('it-IT')}</small></span><small>${escapeHtml(n.corpo || '')}</small></button>`).join('');
+  aggiornaContoCentro(lista.filter(n => !n.letta).length);
+}
+$('not-centro').onclick = async () => { await disegnaCentroNotifiche(); apriPannello('sheet-centro'); };
+$('centro-lista').addEventListener('click', async e => {
+  const b = e.target.closest('[data-url]'); if (!b) return;
+  const k = +b.dataset.k;
+  if (k) await scriviNotificaLocale(s => { const g = s.get(k); g.onsuccess = () => { if (g.result) s.put(Object.assign(g.result, { letta: true })); }; });
+  chiudiPannello($('sheet-centro'));
+  notVaAlla(b.dataset.url);
+});
+$('centro-leggi').onclick = async () => { await scriviNotificaLocale(s => { s.openCursor().onsuccess = ev => { const c = ev.target.result; if (!c) return; if (!c.value.letta) c.update(Object.assign(c.value, { letta: true })); c.continue(); }; }); await disegnaCentroNotifiche(); };
+$('centro-svuota').onclick = async () => { await scriviNotificaLocale(s => s.clear()); await disegnaCentroNotifiche(); toast('Centro notifiche svuotato', { tipo:'ok' }); };
+disegnaCentroNotifiche();
 function aggiornaBadgeApp(){
   if (!notAttiva || !('setAppBadge' in navigator)) return;
   const ora = Date.now(), setteGiorni = ora + 7 * 864e5;
@@ -4551,6 +4637,7 @@ function notVaAlla(url, tentativo = 0){
 addEventListener('message', async ev => {
   const d = ev.data;
   if (!d || d.fonte !== 'notifica') return;
+  if (d.azione === 'centro'){ await disegnaCentroNotifiche(); return; }
   if (d.azione === 'ri-iscrivi'){ notHash = ''; await aggiornaStatoNotifiche(); if (appInstallata() && permessoNotifiche() === 'granted') await attivaNotifiche(); return; }
   if (d.url) notVaAlla(d.url);
 });
@@ -4609,7 +4696,7 @@ $('not-azzerate').onclick = async () => {
   disegnaPannelloNotifiche(); await salvaPreferenze();
   toast('Tutti gli avvisi riattivati, su tutte le squadre', { tipo:'ok' });
 };
-$('menu-row-avvisi').onclick = () => { apriPannello('sheet-avvisi'); contaIscritti(); };
+$('menu-row-avvisi').onclick = () => { apriPannello('sheet-avvisi'); disegnaDestinatari(); };
 $('avviso-invia').onclick = async () => {
   const b = $('avviso-invia'); b.disabled = true;
   const ok = await inviaAvviso($('avviso-testo').value, null);
