@@ -53,6 +53,7 @@ const MAX_SEND = +env.MAX_SEND || 400;
 const MAX_PER_SUB = +env.MAX_PER_SUB || 6;
 const GIORNI_VISTO = 45, VISTO_MAX = 120;
 const SILENZIO_INIZIO = 22 * 60 + 30, SILENZIO_FINE = 7 * 60 + 30;   // 22:30 -> 07:30
+const SILENZIO_ATTIVO = false;   // spento per i test: rimettere true per riattivare la fascia notturna
 const SOLO_CAL = env.SOLO_CALENDARIO === '1';
 const PROVA = env.TEST_SUB_ONLY === '1';
 const PRIORITA = { admin: 0, spostata: 1, risultato: 2, promemoria: 3, calendario: 4 };
@@ -683,7 +684,7 @@ async function main() {
     if (eventi.length > 20) riga(`  … e altre ${eventi.length - 20}`);
   } else riga('Novità: nessuna, il calendario coincide con lo snapshot.');
 
-  const silenzio = adesso.minuti >= SILENZIO_INIZIO || adesso.minuti < SILENZIO_FINE;
+  const silenzio = SILENZIO_ATTIVO && (adesso.minuti >= SILENZIO_INIZIO || adesso.minuti < SILENZIO_FINE);
   const chiavi = chiaviVapid(!DRY && (iscritti.length > 0 || docsCoda.length > 0 || docsProva.length > 0));
   const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, saltate: { preferenza: 0, squadra: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
 
