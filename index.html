@@ -4428,11 +4428,13 @@ function disegnaPannelloNotifiche(){
   const cons = $('not-consegna');
   if (cons){
     if (notAttiva && statoIscrizione){
-      const u = statoIscrizione.ultimoAvviso;
+      const u = statoIscrizione.ultimoAvviso, r = statoIscrizione.ultimoRicevuto;
+      const um = u && u < 2e9 ? u * 1000 : u || 0;
       cons.hidden = false;
-      cons.innerHTML = 'Il server ti ha iscritto ' + (statoIscrizione.installata ? 'dall’app installata' : 'dal browser')
-        + (u ? ': ultimo avviso consegnato ' + new Date(u < 2e9 ? u * 1000 : u).toLocaleString('it-IT') : ': nessun avviso consegnato finora')
-        + '. Se il server dice consegnato e tu non vedi niente, il blocco e’ sul dispositivo.';
+      cons.innerHTML = 'Il server ti ha iscritto ' + (statoIscrizione.installata ? 'dall’app installata' : 'dal browser') + '. '
+        + (!um ? 'Nessun avviso inviato finora.'
+          : r >= um ? 'Ultimo avviso arrivato su questo dispositivo: ' + new Date(r).toLocaleString('it-IT') + '. Il canale funziona.'
+          : 'Il server ha inviato l’ultimo avviso ' + new Date(um).toLocaleString('it-IT') + ' ma questo dispositivo non l’ha ricevuto: il blocco e’ nelle notifiche del telefono, non nell’app.');
     } else cons.hidden = true;
   }
   const riga = $('not-stato'); riga.className = 'cl-sync ' + stato; riga.querySelector('span').textContent = testoStato;
@@ -4460,7 +4462,7 @@ async function leggiStatoIscrizione(){
     if (!d.exists()){ statoIscrizione = null; return; }
     const s = d.data(), visto = (s.visto && typeof s.visto === 'object') ? s.visto : {};
     const tempi = Object.values(visto).map(v => +v || 0).filter(Boolean);
-    statoIscrizione = { installata: !!s.installata, ultimoAvviso: tempi.length ? Math.max(...tempi) : 0 };
+    statoIscrizione = { installata: !!s.installata, ultimoAvviso: tempi.length ? Math.max(...tempi) : 0, ultimoRicevuto: (s.ricevuto && +s.ricevuto.ultimo) || 0 };
   }catch(e){ statoIscrizione = null; }
 }
 async function salvaIscrizione(sub){
@@ -4557,28 +4559,45 @@ async function disegnaDestinatari(){
   if (box) box.innerHTML = '<div class="cl-sync"><i class="dot"></i><span>Sto contando i dispositivi…</span></div>';
   try{
     const sn = await getDocs(collection(db,'pushSubs'));
-    const righe = sn.docs.map(d => d.data()).map(s => ({
+    const righe = sn.docs.map(d => d.data()).map(s => {
+      const visti = Object.values((s.visto && typeof s.visto === 'object') ? s.visto : {}).map(v => +v || 0).filter(Boolean);
+      const ric = (s.ricevuto && typeof s.ricevuto === 'object') ? s.ricevuto : null;
+      return {
       dispositivo: s.dispositivo || 'dispositivo',
       installata: !!s.installata,
       email: s.email || null,
       pref: (s.pref && typeof s.pref === 'object') ? s.pref : {},
-      aggiornato: (s.aggiornatoAt && s.aggiornatoAt.toDate) ? s.aggiornatoAt.toDate() : null
-    }));
+      aggiornato: (s.aggiornatoAt && s.aggiornatoAt.toDate) ? s.aggiornatoAt.toDate() : null,
+      inviato: visti.length ? Math.max(...visti) : 0,
+      ricevuto: ric ? (+ric.ultimo || 0) : 0,
+      quanti: ric ? (+ric.quanti || 0) : 0
+      };
+    });
     if (!righe.length){
       if (box) box.innerHTML = '<p class="cl-note">Nessun dispositivo iscritto: il messaggio non arriva a nessuno.</p>';
       if (conta) conta.textContent = '';
       return;
     }
     const installate = righe.filter(r => r.installata).length;
+    const ms = v => (v && v < 2e9 ? v * 1000 : v || 0);
+    const muti = righe.filter(r => ms(r.inviato) > 0 && r.ricevuto < ms(r.inviato)).length;
+    const quando = v => v ? new Date(ms(v)).toLocaleString('it-IT') : '';
     if (conta) conta.textContent = `${righe.length} dispositivi iscritti.`;
-    if (box) box.innerHTML = `<p class="cl-note"><b>Arrivera’ a ${righe.length} dispositivi</b> · ${installate} con l’app installata · ${righe.length - installate} solo dal browser. L’avviso della societa’ ignora le preferenze, quindi li raggiunge tutti.</p>`
+    if (box) box.innerHTML = `<p class="cl-note"><b>Arrivera’ a ${righe.length} dispositivi</b> · ${installate} con l’app installata · ${righe.length - installate} solo dal browser. L’avviso della societa’ ignora le preferenze, quindi li raggiunge tutti.`
+      + (muti ? ` <b>Attenzione: ${muti} dispositiv${muti === 1 ? 'o ha' : 'i hanno'} il canale bloccato</b> (il server invia, il telefono non riceve): li’ sotto c’e’ scritto quale.` : '')
+      + `</p>`
       + righe.map(r => {
           const spente = Object.keys(r.pref).filter(k => k !== 'senza' && r.pref[k] === false);
           const senza = Array.isArray(r.pref.senza) ? r.pref.senza : [];
           const note = spente.length || senza.length
             ? 'Non vuole: ' + [spente.join(', '), senza.join(', ')].filter(Boolean).join(' · ')
             : 'Vuole tutti gli avvisi';
-          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}</small></span><small>${escapeHtml(note)}</small></div>`;
+          const consegna = r.ricevuto >= ms(r.inviato) && r.ricevuto > 0
+            ? 'Riceve: ultimo avviso arrivato ' + quando(r.ricevuto) + (r.quanti ? ' · ' + r.quanti + ' in tutto' : '')
+            : ms(r.inviato) > 0
+              ? 'BLOCCATO: il server ha inviato ' + quando(r.inviato) + ', sul dispositivo non e’ arrivato niente'
+              : 'Nessun avviso inviato finora a questo dispositivo';
+          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}</small><small>${escapeHtml(consegna)}</small></span><small>${escapeHtml(note)}</small></div>`;
         }).join('');
   }catch(e){
     if (box) box.innerHTML = '<p class="cl-note">Elenco non leggibile: le regole di pushSubs ne danno la lettura solo al proprietario.</p>';
@@ -4601,6 +4620,22 @@ function tutteNotificheLocali(){
     q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]);
   })).catch(() => []);
 }
+/* Ricevuta: il service worker salva in IndexedDB ogni push che apre davvero. Qui il dispositivo
+   lo racconta al server, cosi l'elenco dei destinatari distingue "il server ha inviato"
+   da "questo telefono ha ricevuto". Senza questa il mittente vede solo l'ok di FCM. */
+let ricevutaScritta = localStorage.getItem('fenice-ricevuta') || '';
+async function inviaRicevuta(){
+  if (!notHash) return;
+  const lista = await tutteNotificheLocali();
+  const tempi = lista.map(n => +n.ts || 0).filter(Boolean);
+  if (!tempi.length) return;
+  const ultimo = Math.max(...tempi), quanti = tempi.length, firma = ultimo + ':' + quanti;
+  if (firma === ricevutaScritta) return;
+  try{
+    await setDoc(doc(db,'pushSubs',notHash), { ricevuto: { ultimo, quanti }, aggiornatoAt: serverTimestamp() }, { merge: true });
+    ricevutaScritta = firma; localStorage.setItem('fenice-ricevuta', firma);
+  }catch(e){}
+}
 function scriviNotificaLocale(fn){
   return apriDbNotifiche().then(b => new Promise(ok => {
     const t = b.transaction(STORE_NOTIFICHE, 'readwrite'); fn(t.objectStore(STORE_NOTIFICHE));
@@ -4616,7 +4651,7 @@ async function disegnaCentroNotifiche(){
   box.innerHTML = lista.map(n => `<button type="button" class="centro-item" data-letta="${n.letta ? 1 : 0}" data-k="${n.k || ''}" data-url="${escapeHtml(n.url || '#calendario')}"><span><b>${escapeHtml(n.titolo)}</b><small>${escapeHtml(etichettaTipo(n.tipo))} · ${new Date(n.ts || Date.now()).toLocaleString('it-IT')}</small></span><small>${escapeHtml(n.corpo || '')}</small></button>`).join('');
   aggiornaContoCentro(lista.filter(n => !n.letta).length);
 }
-$('not-centro').onclick = async () => { await disegnaCentroNotifiche(); apriPannello('sheet-centro'); };
+$('not-centro').onclick = async () => { await disegnaCentroNotifiche(); inviaRicevuta(); apriPannello('sheet-centro'); };
 $('centro-lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-url]'); if (!b) return;
   const k = +b.dataset.k;
@@ -4662,7 +4697,7 @@ function notVaAlla(url, tentativo = 0){
 addEventListener('message', async ev => {
   const d = ev.data;
   if (!d || d.fonte !== 'notifica') return;
-  if (d.azione === 'centro'){ await disegnaCentroNotifiche(); return; }
+  if (d.azione === 'centro'){ await disegnaCentroNotifiche(); await inviaRicevuta(); return; }
   if (d.azione === 'ri-iscrivi'){ notHash = ''; await aggiornaStatoNotifiche(); if (appInstallata() && permessoNotifiche() === 'granted') await attivaNotifiche(); return; }
   if (d.url) notVaAlla(d.url);
 });
