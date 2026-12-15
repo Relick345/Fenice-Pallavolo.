@@ -4686,9 +4686,12 @@ async function tiraStoriaNotifiche(){
       });
     }
     inviaRicevuta();
-  }catch(e){}
+    return nuovi.length;
+  }catch(e){ return 0; }
 }
 function avviaGiroStoria(){ if (giroStoria) return; giroStoria = setInterval(tiraStoriaNotifiche, 45000); tiraStoriaNotifiche(); }
+// Tornando sull'app dalle app recenti, il centro si aggiorna subito invece di aspettare il giro
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tiraStoriaNotifiche(); });
 function scriviNotificaLocale(fn){
   return apriDbNotifiche().then(b => new Promise(ok => {
     const t = b.transaction(STORE_NOTIFICHE, 'readwrite'); fn(t.objectStore(STORE_NOTIFICHE));
@@ -4815,9 +4818,31 @@ $('not-prova-schermo').onclick = async () => {
 $('not-prova').onclick = async () => {
   $('not-prova').disabled = true;
   const ok = await inviaProva('Notifiche di Fenice: funziona tutto. Tocca qui per aprire il calendario.');
-  if (ok) toast('Prova registrata: la notifica arriva entro ~5 minuti', { tipo:'ok' });
+  if (ok){
+    toast('Prova registrata: resto in ascolto del server', { tipo: 'ok' });
+    await aspettaProva();
+  }
   $('not-prova').disabled = false;
 };
+/* Dopo "Prova vera" l'app resta in ascolto: appena il mittente scrive la storia, l'avviso compare
+   qui (centro notifiche + banner) anche se il push sul telefono non passa. La prova ha un esito
+   invece del silenzio, e si vede senza dover indovinare. */
+async function aspettaProva(){
+  const esito = $('not-esito'), prima = Date.now();
+  for (let i = 0; i < 40; i++){
+    await new Promise(r => setTimeout(r, 8000));
+    if (await tiraStoriaNotifiche()){
+      const t = 'Il server ha spedito la prova: la trovi nel centro notifiche' + (Notification.permission === 'granted' ? ' e come banner.' : '.');
+      if (esito){ esito.hidden = false; esito.textContent = t; }
+      toast(t, { tipo: 'ok' });
+      return;
+    }
+    if (Date.now() - prima > 300000) break;
+  }
+  const t = 'Il server non ha ancora fatto un giro (il cron di GitHub salta spesso). La prova resta in coda: al primo giro utile arriva e il centro notifiche la mostra da solo.';
+  if (esito){ esito.hidden = false; esito.textContent = t; }
+  toast(t, { tipo: 'warn' });
+}
 $('not-azzerate').onclick = async () => {
   for (const [k] of TIPI_NOTIFICA) notPref[k] = true;
   notPref.senza = [];
