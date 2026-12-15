@@ -44,7 +44,7 @@ const FILE_DUMP = scava('--dump-snapshot'), ADESSO_FINTO = scava('--now');
 const PROGETTO = env.FIREBASE_PROJECT_ID || 'calendario-fenice';
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROGETTO}/databases/(default)/documents`;
 const FIPAV_API = 'https://data.fipavonline.it/api/v2';
-const COL_SUBS = 'pushSubs', COL_PARTITE = 'partite', COL_CODA = 'pushCoda', COL_PROVA = 'pushProva';
+const COL_SUBS = 'pushSubs', COL_PARTITE = 'partite', COL_CODA = 'pushCoda', COL_PROVA = 'pushProva', COL_STORIA = 'pushStoria';
 const DOC_STATO = 'pushStato/calcio', DOC_VISTA = 'config/vista';
 
 const SUBJECT = env.VAPID_SUBJECT || 'mailto:riccardonicchi27@gmail.com';
@@ -712,6 +712,9 @@ async function main() {
       payload: { tipo: 'admin', titolo: 'Fenice · Avviso', corpo: S(env.TEST_TEXT).trim() || 'Notifiche Fenice: se leggi questo, il canale funziona.', url: '#calendario', tag: 'avviso-' + adesso.epoch, id: 'prova', categoria: '', ts: adesso.epoch } });
   }
   const raggiunti = new Set();
+  // Storia degli avvisi partiti: la legge l'app per completare il centro notifiche anche
+  // quando il push non passa (telefono con Chrome limitato, iOS senza Home Screen, ecc.)
+  const storiaVista = new Map();
 
   for (const doc of iscritti) {
     const sub = doc.data, hash = hashEndpoint(sub.endpoint);
@@ -736,13 +739,13 @@ async function main() {
       if (!urgente && quota >= MAX_PER_SUB) { conti.saltate.quota++; return false; }
       quota++;
       const r = await invia(sub, payload, chiavi);
-      if (r.dry) { conti.inviate++; log(`dry → ${hash.slice(0, 8)} ${payload.tipo} «${payload.titolo}» · ${payload.corpo} · ${payload.url} · tag ${payload.tag}`); marcate.push(chiave); return true; }
+      if (r.dry) { conti.inviate++; log(`dry → ${hash.slice(0, 8)} ${payload.tipo} «${payload.titolo}» · ${payload.corpo} · ${payload.url} · tag ${payload.tag}`); marcate.push(chiave); storiaVista.set(payload.tag, payload); return true; }
       if (r.stato === 404 || r.stato === 410) {
         morta = true; conti.cancellate++; cronometro.morti++;
         log(`subscription ${hash.slice(0, 8)} non più valida (${r.stato}): documento eliminato`);
         return false;
       }
-      if (r.stato >= 200 && r.stato < 300) { cronometro.ok++; conti.inviate++; marcate.push(chiave); return true; }
+      if (r.stato >= 200 && r.stato < 300) { cronometro.ok++; conti.inviate++; marcate.push(chiave); storiaVista.set(payload.tag, payload); return true; }
       cronometro.ko++; conti.fallite++;
       log(`invio fallito (${r.stato || 'rete'}) ${hash.slice(0, 8)} ${payload.tipo}: ${r.errore}`);
       return false;
@@ -775,6 +778,23 @@ async function main() {
     }
     if (morta) { if (!DRY && token) await fsElimina(`${COL_SUBS}/${doc.id}`).catch(() => {}); continue; }
     await salvaVisto();
+  }
+
+  // Storia sul server: un documento per avviso partito (id = tag). L'app la legge e completa il
+  // centro notifiche anche sui telefoni dove il push non passa (Chrome limitato, iOS senza Home
+  // Screen). Se ne tengono 60, le piu' vecchie si cancellano da sole.
+  if (!DRY && token && storiaVista.size) {
+    for (const [tag, p] of storiaVista) {
+      try {
+        await fsScrivi(`${COL_STORIA}/${tag}`, { titolo: p.titolo, corpo: p.corpo, url: p.url, tipo: p.tipo, tag, ts: p.ts || adesso.epoch });
+      } catch (e) { log(`storia non scritta (${tag.slice(0, 16)}): ${e.message}`); }
+    }
+    try {
+      const sn = await fsColl(COL_STORIA);
+      const vecchi = sn.slice().sort((a, b) => N(b.data.ts, 0) - N(a.data.ts, 0)).slice(60);
+      for (const v of vecchi) await fsElimina(`${COL_STORIA}/${v.id}`);
+      if (vecchi.length) log(`storia: tolte ${vecchi.length} voci vecchie`);
+    } catch (e) { log('storia: pulizia non riuscita: ' + e.message); }
   }
 
   // coda: un documento si scarica quando è stato consegnato (o se era per tutti e di iscritti non ce ne sono)

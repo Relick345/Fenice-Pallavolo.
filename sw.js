@@ -3,9 +3,12 @@
    - l'ultimo calendario scaricato resta disponibile anche senza rete
    - librerie salvate per aprire l'app più in fretta
    - gestisce le notifiche push e apre la partita toccandone una */
-const V='fenice-v2',SHELL=['./','icon-192.png','icon-512.png'];
+const V='fenice-v3',SHELL=['./','icon-192.png','icon-512.png','badge-96.png'];
 const LIBS=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'];
 const SHEET=['script.google.com','script.googleusercontent.com'];
+/* URL assoluti: quando il push sveglia il worker in background, un percorso relativo puo'
+   non risolversi e Android mostra un quadrato bianco al posto dell'icona. */
+const ass=p=>new URL(p,self.location).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -64,8 +67,8 @@ self.addEventListener('push',e=>{
   const opzioni={
     body:d.corpo||'',
     tag,
-    icon:'icon-192.png',
-    badge:'icon-512.png',
+    icon:ass('icon-192.png'),
+    badge:ass('badge-96.png'),
     data:{ url:d.url||'#calendario', tipo:d.tipo, id:d.id||'', tag },
     silent:false
   };

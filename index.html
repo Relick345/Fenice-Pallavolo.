@@ -2219,7 +2219,7 @@ button.sp-status{cursor:pointer}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, getDocs, writeBatch, onSnapshot, query, orderBy, serverTimestamp, deleteField, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { getFirestore, doc, collection, setDoc, updateDoc, getDoc, getDocs, writeBatch, onSnapshot, query, orderBy, limit, serverTimestamp, deleteField, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAwdCnqiZ3qirg3M1nRDceq9y_VQ83ApOo",
@@ -4314,6 +4314,7 @@ onAuthStateChanged(auth, async u => {
   }catch(e){ console.error(e); }
   unsubRuolo = onSnapshot(ref, sn => applicaRuolo((sn.data() || {}).ruolo), () => {});
   if ((u.email || '').toLowerCase() === EMAIL_PROPRIETARIO) $('btn-utenti').hidden = false;
+  avviaGiroStoria();
 });
 $('btn-utenti').onclick = () => {
   apriPannello('sheet-utenti');
@@ -4636,6 +4637,36 @@ async function inviaRicevuta(){
     ricevutaScritta = firma; localStorage.setItem('fenice-ricevuta', firma);
   }catch(e){}
 }
+/* Piano B del push: il mittente lascia su pushStoria una copia di ogni avviso partito. L'app la
+   tira giu' e completa il centro notifiche anche sui telefoni dove il push non passa (Chrome
+   limitato dal risparmio batteria, iOS senza icona in Home). Se l'app e' aperta mostra pure il
+   banner, con lo stesso tag del push: se il push arriva dopo, lo sostituisce invece di raddoppiare. */
+let giroStoria = 0;
+async function tiraStoriaNotifiche(){
+  if (!utente) return;
+  try{
+    const sn = await getDocs(query(collection(db,'pushStoria'), orderBy('ts','desc'), limit(20)));
+    if (sn.empty) return;
+    const gia = new Set((await tutteNotificheLocali()).map(n => n.tag));
+    const nuovi = sn.docs.map(d => d.data()).filter(v => v && v.tag && !gia.has(v.tag)).sort((a,b) => (+a.ts||0) - (+b.ts||0));
+    if (!nuovi.length) return;
+    await scriviNotificaLocale(s => nuovi.forEach(v => s.add({
+      titolo: v.titolo || 'Fenice', corpo: v.corpo || '', url: v.url || '#calendario',
+      tipo: v.tipo || 'admin', tag: v.tag, ts: +v.ts || Date.now(), letta: false, daServer: true })));
+    await disegnaCentroNotifiche();
+    const reg = swReg || await navigator.serviceWorker.getRegistration();
+    if (reg && Notification.permission === 'granted'){
+      const v = nuovi[nuovi.length - 1];
+      reg.showNotification(v.titolo || 'Fenice', {
+        body: v.corpo || '', tag: v.tag,
+        icon: new URL('icon-192.png', location.href).href, badge: new URL('badge-96.png', location.href).href,
+        timestamp: +v.ts || Date.now(), data: { url: v.url || '#calendario', tipo: v.tipo || 'admin', id: '', tag: v.tag }
+      });
+    }
+    inviaRicevuta();
+  }catch(e){}
+}
+function avviaGiroStoria(){ if (giroStoria) return; giroStoria = setInterval(tiraStoriaNotifiche, 45000); tiraStoriaNotifiche(); }
 function scriviNotificaLocale(fn){
   return apriDbNotifiche().then(b => new Promise(ok => {
     const t = b.transaction(STORE_NOTIFICHE, 'readwrite'); fn(t.objectStore(STORE_NOTIFICHE));
@@ -4738,7 +4769,7 @@ $('not-prova-schermo').onclick = async () => {
   try{
     await reg.showNotification('Fenice · Prova schermo', {
       body: 'Fatta dall’app adesso, senza server. Se la vedi, permessi e sistema sono a posto.',
-      tag: 'prova-schermo', icon: 'icon-192.png', badge: 'icon-512.png', timestamp: Date.now(),
+      tag: 'prova-schermo', icon: new URL('icon-192.png', location.href).href, badge: new URL('badge-96.png', location.href).href, timestamp: Date.now(),
       data: { url: '#calendario', tipo: 'admin', id: '' }
     });
     await new Promise(r => setTimeout(r, 400));
