@@ -2160,6 +2160,7 @@ button.sp-status{cursor:pointer}
       <button type="button" class="btn-primary btn-full-width" id="not-attiva" hidden>Attiva le notifiche</button>
       <button type="button" class="btn-ghost btn-full-width" id="not-gia-installata" hidden>Installa Fenice sul telefono (facoltativo)</button>
       <button type="button" class="btn-ghost btn-full-width" id="not-centro">Centro notifiche<span id="not-centro-conto" hidden></span></button>
+      <p class="cl-note" id="not-consegna" hidden></p>
       <div id="not-hint" hidden></div>
       <div class="sp-opts" id="not-opts" hidden></div>
       <div class="score-actions" id="not-prove" hidden>
@@ -2168,7 +2169,7 @@ button.sp-status{cursor:pointer}
         <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
       </div>
       <p class="cl-note">“Prova subito” la fa il telefono/PC in un secondo: serve a capire se le notifiche il dispositivo le mostra. “Prova vera” passa dal server e arriva entro ~5 minuti. Tra le 22:30 e le 7:30 non parte niente, tranne gli avvisi della societa’, che arrivano sempre: non si possono spegnere e ignorano le squadre spente.</p>
-      <p class="cl-note">Non c’e’ niente da impostare da qualche parte: installata Fenice, l’avviso arriva come quello di un’app di messaggistica, anche con la scheda chiusa. Se il dispositivo e’ spento l’avviso resta in attesa 24 ore e arriva quando si riaccende.</p>
+      <p class="cl-note">Non c’e’ niente da impostare da qualche parte: installata Fenice, l’avviso arriva come quello di un’app di messaggistica, anche con la scheda chiusa. Se il dispositivo e’ spento l’avviso resta in attesa 24 ore e arriva quando si riaccende. Su iPhone funziona solo da Safari con Fenice aggiunta alla schermata Home (iOS 16.4 o piu’ recente): li’ Chrome e Firefox non possono ricevere notifiche da un sito, e’ Apple che lo vieta.</p>
     </div>
   </div>
 </div>
@@ -4343,7 +4344,7 @@ const TIPI_NOTIFICA = [
   ['risultato','Nuovo risultato','Appena il punteggio finisce in calendario'],
   ['calendario','Gara aggiunta o tolta','Quando l’elenco cambia']
 ];
-let swReg = null, notHash = localStorage.getItem('fenice-push-id') || '', notAttiva = false, notCaricata = false;
+let swReg = null, notHash = localStorage.getItem('fenice-push-id') || '', notAttiva = false, notCaricata = false, statoIscrizione = null;
 const notPref = { promemoria:true, spostata:true, risultato:true, calendario:true, senza:[] };
 try{ const p = JSON.parse(localStorage.getItem('fenice-notifiche') || 'null');
   if (p) for (const k of Object.keys(notPref)) if (k in p) notPref[k] = k === 'senza'
@@ -4422,6 +4423,16 @@ function disegnaPannelloNotifiche(){
   else if (!supportoNotifiche()){ stato = 'warn'; testoStato = 'Questo browser non le puo’ dare.'; }
   else testoStato = 'Non ancora attive su questo dispositivo.';
   if (!notAttiva) testoStato += ' · permesso: ' + permessoNotifiche() + ' · finestra: ' + modalitaFinestra();
+  const cons = $('not-consegna');
+  if (cons){
+    if (notAttiva && statoIscrizione){
+      const u = statoIscrizione.ultimoAvviso;
+      cons.hidden = false;
+      cons.innerHTML = 'Il server ti ha iscritto ' + (statoIscrizione.installata ? 'dall’app installata' : 'dal browser')
+        + (u ? ': ultimo avviso consegnato ' + new Date(u < 2e9 ? u * 1000 : u).toLocaleString('it-IT') : ': nessun avviso consegnato finora')
+        + '. Se il server dice consegnato e tu non vedi niente, il blocco e’ sul dispositivo.';
+    } else cons.hidden = true;
+  }
   const riga = $('not-stato'); riga.className = 'cl-sync ' + stato; riga.querySelector('span').textContent = testoStato;
   const c = $('menu-notifiche-conto'); if (c){ c.hidden = notAttiva; c.textContent = 'off'; }
 }
@@ -4434,9 +4445,21 @@ async function aggiornaStatoNotifiche(){
     const h = await hashDi(sub.endpoint);
     if (h !== notHash){ notHash = h; localStorage.setItem('fenice-push-id', h); }
   }
+  await leggiStatoIscrizione();
   notCaricata = true;
   disegnaPannelloNotifiche();
   aggiornaBadgeApp();
+}
+// Cosa ne pensa il server di questo dispositivo: lo legge solo il proprietario (le regole lo permettono a lui)
+async function leggiStatoIscrizione(){
+  if (!notHash){ statoIscrizione = null; return; }
+  try{
+    const d = await getDoc(doc(db,'pushSubs',notHash));
+    if (!d.exists()){ statoIscrizione = null; return; }
+    const s = d.data(), visto = (s.visto && typeof s.visto === 'object') ? s.visto : {};
+    const tempi = Object.values(visto).map(v => +v || 0).filter(Boolean);
+    statoIscrizione = { installata: !!s.installata, ultimoAvviso: tempi.length ? Math.max(...tempi) : 0 };
+  }catch(e){ statoIscrizione = null; }
 }
 async function salvaIscrizione(sub){
   const corpo = sub.toJSON(), h = await hashDi(sub.endpoint);
