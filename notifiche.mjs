@@ -53,7 +53,7 @@ const MAX_SEND = +env.MAX_SEND || 400;
 const MAX_PER_SUB = +env.MAX_PER_SUB || 6;
 const GIORNI_VISTO = 45, VISTO_MAX = 120;
 const SILENZIO_INIZIO = 22 * 60 + 30, SILENZIO_FINE = 7 * 60 + 30;   // 22:30 -> 07:30
-const SILENZIO_ATTIVO = false;   // spento per i test: rimettere true per riattivare la fascia notturna
+const SILENZIO_ATTIVO = env.SILENZIO !== '0';   // il workflow passa SILENZIO=0 durante i test; senza, la fascia notturna e' attiva
 const SOLO_CAL = env.SOLO_CALENDARIO === '1';
 const PROVA = env.TEST_SUB_ONLY === '1';
 const PRIORITA = { admin: 0, spostata: 1, risultato: 2, promemoria: 3, calendario: 4 };

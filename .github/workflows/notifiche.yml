@@ -25,6 +25,12 @@ concurrency:
   group: notifiche-fenice
   cancel-in-progress: false
 
+# Serve actions:write per il passo "catena": il GITHUB_TOKEN puo' rilanciare workflow_dispatch
+# (e' una delle due eccezioni alla regola che gli eventi da GITHUB_TOKEN non avviano run).
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   gira:
     runs-on: ubuntu-latest
@@ -44,6 +50,7 @@ jobs:
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           SOLO_CAL: ${{ inputs.solo_calendario && '1' || '' }}
           PROVA: ${{ inputs.prova_texto }}
+          SILENZIO: '0'   # fascia notturna sospesa per i test: togli questa riga per riattivarla
         run: |
           ARGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
@@ -54,3 +61,22 @@ jobs:
           else
             node notifiche.mjs $ARGS
           fi
+
+      # Battito senza account nuovi e senza impostazioni: ogni giro manuale o da Apps Script,
+      # finendo, aspetta ~4 minuti e rilancia se stesso. Se un altro giro e' partito da poco
+      # (cron o Apps Script) non rilancia, cosi' le catene non si moltiplicano.
+      - name: Catena del giro successivo
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 250
+          GAP=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/notifiche.yml/runs?per_page=5" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=(JSON.parse(s).workflow_runs||[]).find(x=>String(x.id)!=="${{ github.run_id }}");console.log(r?Math.floor((Date.now()-new Date(r.created_at).getTime())/1000):99999)})')
+          echo "secondi dal giro precedente: $GAP"
+          if [ "$GAP" -lt 240 ]; then echo "un altro battito e' gia' attivo: non rilancio"; exit 0; fi
+          curl -s -o /dev/null -w "catena rilanciata: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/notifiche.yml/dispatches" \
+            -d '{"ref":"main"}'

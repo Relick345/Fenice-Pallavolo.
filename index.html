@@ -1399,6 +1399,10 @@ body.score-stage{overflow:hidden}
 .centro-item{display:grid;gap:2px;padding:11px 2px;border-bottom:1px solid var(--border);text-align:left}
 .ios-passi{display:grid;gap:9px;margin:12px 0;padding-left:20px}
 .ios-passi li{line-height:1.45}
+#banner-app{position:fixed;top:10px;left:10px;right:10px;z-index:9999;display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:#17171c;color:#fff;border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
+#banner-app b{font-size:14px}
+#banner-app span{font-size:12px;opacity:.85}
+#banner-app[hidden]{display:none}
 .centro-item b{font-size:.82rem}
 .centro-item small{color:var(--text-soft);font-size:.7rem}
 .centro-item[data-letta="0"] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:1px}
@@ -4681,8 +4685,9 @@ async function inviaRicevuta(){
     await setDoc(doc(db,'pushSubs',notHash), { ricevuto: { ultimo, quanti }, aggiornatoAt: serverTimestamp() }, { merge: true });
     ricevutaScritta = firma; localStorage.setItem('fenice-ricevuta', firma);
   }catch(e){}
-  // Scrittura separata: se le regole non ammettono ancora il campo diag, la ricevuta resta comunque valida.
-  if (diag){ try{ await setDoc(doc(db,'pushSubs',notHash), { diag }, { merge: true }); }catch(e){} }
+  // Scrittura separata ma con aggiornatoAt: le regole lo pretendono a ogni update, senza di lui
+  // il diag verrebbe rifiutato e la diagnostica non arriverebbe mai al server.
+  if (diag){ try{ await setDoc(doc(db,'pushSubs',notHash), { diag, aggiornatoAt: serverTimestamp() }, { merge: true }); }catch(e){} }
 }
 /* Piano B del push: il mittente lascia su pushStoria una copia di ogni avviso partito. L'app la
    tira giu' e completa il centro notifiche anche sui telefoni dove il push non passa (Chrome
@@ -4701,6 +4706,7 @@ async function tiraStoriaNotifiche(){
       titolo: v.titolo || 'Fenice', corpo: v.corpo || '', url: v.url || '#calendario',
       tipo: v.tipo || 'admin', tag: v.tag, ts: +v.ts || Date.now(), letta: false, daServer: true })));
     await disegnaCentroNotifiche();
+    await segnalaNuove();
     const reg = swReg || await navigator.serviceWorker.getRegistration();
     if (reg && Notification.permission === 'granted'){
       const v = nuovi[nuovi.length - 1];
@@ -4717,6 +4723,32 @@ async function tiraStoriaNotifiche(){
 function avviaGiroStoria(){ if (giroStoria) return; giroStoria = setInterval(tiraStoriaNotifiche, 45000); tiraStoriaNotifiche(); }
 // Tornando sull'app dalle app recenti, il centro si aggiorna subito invece di aspettare il giro
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tiraStoriaNotifiche(); });
+/* Segnale che non dipende da Android: pallino sull'icona in Home (Badge API: PWA installata su
+   Android e iOS 16.4+) piu' una striscia dentro l'app, toccabile. Se il sistema nasconde i banner,
+   l'avviso si vede comunque qui e sull'icona, senza aprire nessuna impostazione. */
+function badgeApp(n){ try{ if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }catch(e){} }
+function bannerInApp(v){
+  if (!v) return;
+  let b = $('banner-app');
+  if (!b){ b = document.createElement('div'); b.id = 'banner-app'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = '<b></b><span></span>';
+  b.querySelector('b').textContent = v.titolo || 'Fenice';
+  b.querySelector('span').textContent = v.corpo || '';
+  b.dataset.url = v.url || '#calendario';
+  b.hidden = false;
+  clearTimeout(b._t); b._t = setTimeout(() => { b.hidden = true; }, 12000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#banner-app');
+  if (!b) return;
+  b.hidden = true;
+  location.hash = b.dataset.url || '#calendario';
+});
+async function segnalaNuove(){
+  const l = await tutteNotificheLocali();
+  badgeApp(l.filter(n => !n.letta).length);
+  if (l.length) bannerInApp(l.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0]);
+}
 function scriviNotificaLocale(fn){
   return apriDbNotifiche().then(b => new Promise(ok => {
     const t = b.transaction(STORE_NOTIFICHE, 'readwrite'); fn(t.objectStore(STORE_NOTIFICHE));
@@ -4732,7 +4764,7 @@ async function disegnaCentroNotifiche(){
   box.innerHTML = lista.map(n => `<button type="button" class="centro-item" data-letta="${n.letta ? 1 : 0}" data-k="${n.k || ''}" data-url="${escapeHtml(n.url || '#calendario')}"><span><b>${escapeHtml(n.titolo)}</b><small>${escapeHtml(etichettaTipo(n.tipo))} · ${new Date(n.ts || Date.now()).toLocaleString('it-IT')}</small></span><small>${escapeHtml(n.corpo || '')}</small></button>`).join('');
   aggiornaContoCentro(lista.filter(n => !n.letta).length);
 }
-$('not-centro').onclick = async () => { await disegnaCentroNotifiche(); inviaRicevuta(); apriPannello('sheet-centro'); };
+$('not-centro').onclick = async () => { await disegnaCentroNotifiche(); inviaRicevuta(); const l = await tutteNotificheLocali(); badgeApp(l.filter(n => !n.letta).length); apriPannello('sheet-centro'); };
 $('ios-fatto').onclick = () => { chiudiPannello($('sheet-ios')); toast('Ora chiudi questa scheda e riapri Fenice dall’icona nuova: lì premi Attiva le notifiche.', { tipo: 'ok' }); };
 // Su iPhone la guida si propone da sola la prima volta: senza icona in Home le notifiche non esistono
 if (IOS && modalitaFinestra() === 'browser' && !localStorage.getItem('fenice-ios-guida')){
@@ -4746,7 +4778,7 @@ $('centro-lista').addEventListener('click', async e => {
   chiudiPannello($('sheet-centro'));
   notVaAlla(b.dataset.url);
 });
-$('centro-leggi').onclick = async () => { await scriviNotificaLocale(s => { s.openCursor().onsuccess = ev => { const c = ev.target.result; if (!c) return; if (!c.value.letta) c.update(Object.assign(c.value, { letta: true })); c.continue(); }; }); await disegnaCentroNotifiche(); };
+$('centro-leggi').onclick = async () => { await scriviNotificaLocale(s => { s.openCursor().onsuccess = ev => { const c = ev.target.result; if (!c) return; if (!c.value.letta) c.update(Object.assign(c.value, { letta: true })); c.continue(); }; }); await disegnaCentroNotifiche(); badgeApp(0); };
 $('centro-svuota').onclick = async () => { await scriviNotificaLocale(s => s.clear()); await disegnaCentroNotifiche(); toast('Centro notifiche svuotato', { tipo:'ok' }); };
 disegnaCentroNotifiche();
 function aggiornaBadgeApp(){
@@ -4784,7 +4816,7 @@ function notVaAlla(url, tentativo = 0){
 addEventListener('message', async ev => {
   const d = ev.data;
   if (!d || d.fonte !== 'notifica') return;
-  if (d.azione === 'centro'){ await disegnaCentroNotifiche(); await inviaRicevuta(); return; }
+  if (d.azione === 'centro'){ await disegnaCentroNotifiche(); await inviaRicevuta(); await segnalaNuove(); return; }
   if (d.azione === 'ri-iscrivi'){ notHash = ''; await aggiornaStatoNotifiche(); if (appInstallata() && permessoNotifiche() === 'granted') await attivaNotifiche(); return; }
   if (d.url) notVaAlla(d.url);
 });
