@@ -648,12 +648,17 @@ async function main() {
   const nascoste = Array.isArray(cfg.nascoste) ? cfg.nascoste.map(String) : [];
 
   const stato = { gironi: [], errori: [], ignorati: [], sorgente: '' };
-  const calendario = await costruisciCalendario(cfg, correzioni, stato);
   const snapshot = FILE_SNAPSHOT
     ? { id: 'calcio', data: JSON.parse(leggiFile(FILE_SNAPSHOT)) }
     : await fsDoc(DOC_STATO);
   if (FILE_SNAPSHOT) log(`snapshot precedente letto da ${FILE_SNAPSHOT} (invece di ${DOC_STATO})`);
   const primaVolta = !snapshot || !snapshot.data || !snapshot.data.gare || !Object.keys(snapshot.data.gare).length;
+  // Giro veloce: il battito ora passa ogni ~30 s per far arrivare le prove in fretta. Interrogare
+  // FIPAV a ogni giro lo farebbe arrabbiare: se lo snapshot ha meno di 4 minuti si salta il download
+  // e si guardano solo coda e prove. Il calendario pieno resta ogni ~4 minuti.
+  const giroVeloce = !SOLO_CAL && !FILE_SNAPSHOT && !primaVolta && !!snapshot && !!snapshot.data && (adesso.epoch - N(snapshot.data.syncedAt, 0)) < 240;
+  const calendario = giroVeloce ? [] : await costruisciCalendario(cfg, correzioni, stato);
+  if (giroVeloce) stato.sorgente = 'giro veloce (FIPAV non interrogato)';
 
   riga(`Gironi da ${stato.sorgente}: ${stato.gironi.map(g => `${g.cat} #${g.key} (${g.gare} gare${g.tabella && g.calendario ? '' : ', dati parziali'})`).join(' · ') || 'nessuno'}`);
   for (const e of stato.errori) riga('  ! FIPAV ' + e);
@@ -668,9 +673,11 @@ async function main() {
   riga(`Iscritti ${COL_SUBS}: ${iscritti.length} · coda ${COL_CODA}: ${docsCoda.length} · prove ${COL_PROVA}: ${docsProva.length} · snapshot ${DOC_STATO}: ${primaVolta ? 'ASSENTE' : 'del ' + (vistoStato ? vistoStato.giorno + ' ' + vistoStato.orario : '?')}`);
 
   const diff = confronta(snapshot && snapshot.data, calendario, adesso);
-  const eventi = primaVolta ? [] : diff.eventi;
+  const eventi = (primaVolta || giroVeloce) ? [] : diff.eventi;
   if (primaVolta) {
     riga(`Prima esecuzione: ${diff.nuove.length} partite senza storico. NON mando niente (altrimenti ${diff.nuove.length} avvisi tutti insieme), scrivo solo lo snapshot con ${Object.keys(diff.gare).length} partite.`);
+  } else if (giroVeloce) {
+    riga('Giro veloce: guardo solo coda e prove, il calendario pieno torna al giro successivo.');
   } else if (eventi.length) {
     const c = {};
     for (const e of eventi) c[e.tipo] = (c[e.tipo] || 0) + 1;
@@ -816,7 +823,14 @@ async function main() {
   if (DRY) log(`dry-run: ${DOC_STATO} NON scritto (in memoria ${Object.keys(diff.gare).length} partite)`);
   else if (PROVA) log(`prova: ${DOC_STATO} non toccato`);
   else if (!token) log('ATTENZIONE: snapshot non scritto, manca FIREBASE_SA_JSON');
+  else if (giroVeloce) log(`giro veloce: ${DOC_STATO} non toccato`);
   else { await fsScrivi(DOC_STATO, { gare: diff.gare, syncedAt: adesso.epoch }); log(`${DOC_STATO} aggiornato: ${Object.keys(diff.gare).length} partite`); }
+
+  // Battito: l'app lo legge per dire, quando una prova non arriva, se il server ha girato o no.
+  if (!DRY && token) {
+    try { await fsScrivi('pushStato/battito', { ts: adesso.epoch, inviate: conti.inviate, ok: cronometro.ok, ko: cronometro.ko, veloce: giroVeloce }); }
+    catch (e) { log('battito non scritto: ' + e.message); }
+  }
 
   const salta = Object.entries(conti.saltate).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
   riga('─'.repeat(68));

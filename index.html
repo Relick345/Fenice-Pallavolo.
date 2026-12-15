@@ -2175,7 +2175,7 @@ button.sp-status{cursor:pointer}
         <button type="button" class="btn-ghost" id="not-azzerate">Riaccendi tutto</button>
       </div>
       <p class="cl-note" id="not-esito" hidden></p>
-      <p class="cl-note">“Prova subito” la fa il telefono/PC in un secondo: serve a capire se le notifiche il dispositivo le mostra. “Prova vera” passa dal server e arriva entro ~5 minuti. (Fascia notturna 22:30-7:30 sospesa per i test.) Normalmente di notte non parte niente, tranne gli avvisi della societa’, che arrivano sempre: non si possono spegnere e ignorano le squadre spente.</p>
+      <p class="cl-note">“Prova subito” la fa il telefono/PC in un secondo: serve a capire se le notifiche il dispositivo le mostra. “Prova vera” passa dal server e arriva entro ~30 secondi; se non arriva, l’app ti dice se si e’ fermato il server o se e’ il telefono a nascondere la notifica. (Fascia notturna 22:30-7:30 sospesa per i test.) Normalmente di notte non parte niente, tranne gli avvisi della societa’, che arrivano sempre: non si possono spegnere e ignorano le squadre spente.</p>
       <p class="cl-note"><b>Come si prova ad app chiusa</b> — premi “Prova vera (dal server)”, poi chiudi subito Fenice dall’elenco delle app recenti e blocca il telefono. Se il canale regge, il banner arriva da solo entro un paio di minuti: e’ l’unica prova che conta, perche’ un avviso che arriva mentre l’app e’ aperta non dimostra niente.</p>
       <p class="cl-note">Non c’e’ niente da impostare da qualche parte: installata Fenice, l’avviso arriva come quello di un’app di messaggistica, anche con la scheda chiusa. Se il dispositivo e’ spento l’avviso resta in attesa 24 ore e arriva quando si riaccende. Su iPhone funziona solo da Safari con Fenice aggiunta alla schermata Home (iOS 16.4 o piu’ recente): li’ Chrome e Firefox non possono ricevere notifiche da un sito, e’ Apple che lo vieta.</p>
     </div>
@@ -4891,17 +4891,27 @@ $('not-prova').onclick = async () => {
    invece del silenzio, e si vede senza dover indovinare. */
 async function aspettaProva(){
   const esito = $('not-esito'), prima = Date.now();
-  for (let i = 0; i < 40; i++){
-    await new Promise(r => setTimeout(r, 8000));
+  for (let i = 0; i < 18; i++){
+    await new Promise(r => setTimeout(r, 5000));
     if (await tiraStoriaNotifiche()){
       const t = 'Il server ha spedito la prova: la trovi nel centro notifiche' + (Notification.permission === 'granted' ? ' e come banner.' : '.');
       if (esito){ esito.hidden = false; esito.textContent = t; }
       toast(t, { tipo: 'ok' });
       return;
     }
-    if (Date.now() - prima > 300000) break;
+    if (Date.now() - prima > 90000) break;
   }
-  const t = 'Il server non ha ancora fatto un giro (il cron di GitHub salta spesso). La prova resta in coda: al primo giro utile arriva e il centro notifiche la mostra da solo.';
+  // Niente dopo 90 s: distinguiamo server fermo da telefono che nasconde, leggendo il battito.
+  let t = 'Il server non ha fatto giri nell’ultimo minuto e mezzo: la catena del mittente si e’ fermata (problema di infrastruttura, non del telefono). Riprova tra poco.';
+  try{
+    const b = await getDoc(doc(db,'pushStato','battito'));
+    if (b.exists()){
+      const s = b.data(), eta = Math.round(Date.now() / 1000 - (+s.ts || 0));
+      t = eta <= 90
+        ? 'Il server ha girato ' + eta + ' s fa (inviate ' + (+s.inviate || 0) + '): la prova e’ partita ma questo dispositivo non l’ha mostrata. Il blocco e’ nella visualizzazione di Android, non nell’app: l’avviso resta nel centro notifiche e come pallino sull’icona.'
+        : 'L’ultimo giro del server e’ di ' + eta + ' s fa: la catena del mittente si e’ fermata (problema di infrastruttura, non del telefono).';
+    }
+  }catch(e){}
   if (esito){ esito.hidden = false; esito.textContent = t; }
   toast(t, { tipo: 'warn' });
 }
