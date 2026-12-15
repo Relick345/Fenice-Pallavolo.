@@ -1397,6 +1397,8 @@ body.score-stage{overflow:hidden}
 #not-hint b{display:block;margin-bottom:3px}
 #not-opts{margin-top:12px}
 .centro-item{display:grid;gap:2px;padding:11px 2px;border-bottom:1px solid var(--border);text-align:left}
+.ios-passi{display:grid;gap:9px;margin:12px 0;padding-left:20px}
+.ios-passi li{line-height:1.45}
 .centro-item b{font-size:.82rem}
 .centro-item small{color:var(--text-soft);font-size:.7rem}
 .centro-item[data-letta="0"] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:1px}
@@ -2183,6 +2185,23 @@ button.sp-status{cursor:pointer}
       <div class="score-actions"><button type="button" class="btn-ghost" id="centro-leggi">Segna tutto come letto</button><button type="button" class="btn-ghost" id="centro-svuota">Svuota</button></div>
       <div id="centro-lista"></div>
       <p class="cl-note">Qui restano gli ultimi 200 avvisi arrivati su questo dispositivo, anche dopo che il banner e' sparito. Tocca una riga per aprire la partita.</p>
+    </div>
+  </div>
+</div>
+
+<div id="sheet-ios" class="sheet" role="dialog" aria-modal="true" aria-labelledby="ios-title" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="ios-title">Notifiche su iPhone</h2><button data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="cl-note">Apple fa arrivare le notifiche di un sito <b>solo dall’icona nella schermata Home</b>, mai da una scheda aperta. Sono due tocchi, una volta sola:</p>
+      <ol class="ios-passi">
+        <li>Tocca <b>Condividi</b> (il quadrato con la freccia verso l’alto) nella barra di Safari.</li>
+        <li>Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li>
+        <li>Chiudi questa scheda e riapri Fenice <b>dall’icona nuova</b>.</li>
+        <li>Lì premi di nuovo <b>Attiva le notifiche</b> e rispondi <b>Consenti</b>: da quel momento arrivano anche ad app chiusa.</li>
+      </ol>
+      <button type="button" class="btn-primary btn-full-width" id="ios-fatto">Ho aggiunto l’icona: chiudo e riapro da lì</button>
+      <p class="cl-note">Serve iOS 16.4 o più recente. Su Chrome o Firefox per iPhone le notifiche di un sito non esistono: è Apple che lo vieta, nessun codice lo aggira.</p>
     </div>
   </div>
 </div>
@@ -4393,7 +4412,7 @@ async function registrazioneNotifiche(){
 function notSpiegazione(){
   if (!supportoNotifiche()) return '<b>Questo browser non puo’</b>Sul telefono apri Chrome (o Edge), oppure usa l’app installata: Safari senza “Aggiungi a Schermata Home” non riceve notifiche.';
   if (nudgeInstallazione()) return '<b>Consiglio, non un obbligo</b>Da qui le notifiche arrivano gia’. Se installi anche l’app (il pulsante qui sotto) arrivano pure quando Chrome e’ chiuso.';
-  if (permessoNotifiche() === 'denied') return '<b>Hai detto “non ora”</b>Il telefono ha rifiutato le notifiche per Fenice e senza quel “Consenti” non passa niente. Tocca il lucchetto (o i ⋮ della barra) → <b>Notifiche</b> → Consenti, poi premi di nuovo qui. Su iPhone: Impostazioni → Notifiche → Safari → Consenti.';
+  if (permessoNotifiche() === 'denied') return '<b>Hai detto “non ora”</b>Il telefono ha rifiutato le notifiche per Fenice e senza quel “Consenti” non passa niente. Tocca il lucchetto (o i ⋮ della barra) → <b>Notifiche</b> → Consenti, poi premi di nuovo qui. Su iPhone il “Consenti” si chiede solo dentro l’icona in Home: riapri Fenice da lì e premi di nuovo Attiva.';
   return '';
 }
 function disegnaPannelloNotifiche(){
@@ -4407,7 +4426,7 @@ function disegnaPannelloNotifiche(){
   const gia = $('not-gia-installata');
   gia.hidden = !nonInstallata;
   gia.textContent = 'Installa Fenice sul telefono (facoltativo)';
-  gia.onclick = () => installaEAttiva();
+  gia.onclick = () => { if (IOS) apriPannello('sheet-ios'); else installaEAttiva(); };
   $('not-opts').hidden = !notAttiva;
   $('not-prove').hidden = !notAttiva;
   if (notAttiva){
@@ -4494,6 +4513,9 @@ async function attivaNotifiche(){
 async function attivaNotificheDentro(){
   const reg = await registrazioneNotifiche();
   if (!reg){ toastErrore('Il servizio in background non parte: chiudi l’app e riaprila.'); return; }
+  // Su iOS il permesso e la subscription esistono SOLO dentro l'icona in Home: chiederli da una
+  // scheda non serve a niente, quindi prima si guida all'icona e poi si chiede il permesso da li'.
+  if (IOS && modalitaFinestra() === 'browser'){ apriPannello('sheet-ios'); return; }
   let permesso = Notification.permission;
   if (permesso === 'default'){
     try{ permesso = await Notification.requestPermission(); }catch(e){ permesso = 'denied'; }
@@ -4683,6 +4705,12 @@ async function disegnaCentroNotifiche(){
   aggiornaContoCentro(lista.filter(n => !n.letta).length);
 }
 $('not-centro').onclick = async () => { await disegnaCentroNotifiche(); inviaRicevuta(); apriPannello('sheet-centro'); };
+$('ios-fatto').onclick = () => { chiudiPannello($('sheet-ios')); toast('Ora chiudi questa scheda e riapri Fenice dall’icona nuova: lì premi Attiva le notifiche.', { tipo: 'ok' }); };
+// Su iPhone la guida si propone da sola la prima volta: senza icona in Home le notifiche non esistono
+if (IOS && modalitaFinestra() === 'browser' && !localStorage.getItem('fenice-ios-guida')){
+  localStorage.setItem('fenice-ios-guida', '1');
+  setTimeout(() => apriPannello('sheet-ios'), 800);
+}
 $('centro-lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-url]'); if (!b) return;
   const k = +b.dataset.k;
