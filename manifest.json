@@ -37,5 +37,21 @@
   ],
   "categories": [
     "sports"
+  ],
+  "shortcuts": [
+    {
+      "name": "Segnapunti",
+      "short_name": "Segnapunti",
+      "description": "Apri subito il segnapunti per la partita",
+      "url": "./#segnapunti",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Classifiche",
+      "short_name": "Classifiche",
+      "description": "Apri le classifiche FIPAV",
+      "url": "./#classifiche",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

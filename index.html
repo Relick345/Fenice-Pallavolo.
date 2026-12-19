@@ -1853,6 +1853,12 @@ button.sp-status{cursor:pointer}
 .sp-serve{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:19px;z-index:2;min-height:44px;padding:0 16px;border:1.5px solid color-mix(in srgb,var(--t) 45%,transparent);border-radius:99px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7;-webkit-tap-highlight-color:transparent}
 .sp-serve[aria-pressed="true"]{border-color:var(--t);background:var(--t);color:var(--c);opacity:1}
 .sp-mini:disabled{opacity:.32}
+.sp-timeout{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:2;display:flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border:1px solid color-mix(in srgb,var(--t) 35%,transparent);border-radius:99px;background:transparent;color:inherit;-webkit-tap-highlight-color:transparent;opacity:.75}
+.sp-timeout:active{opacity:1}
+.sp-to-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
+.sp-to-dot.on{background:currentColor;opacity:1}
+.sp-streak{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:2;min-height:26px;padding:0 10px;display:inline-flex;align-items:center;border-radius:99px;background:rgba(0,0,0,.3);color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap;pointer-events:none;animation:spStreakIn .25s ease-out}
+@keyframes spStreakIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 .sp-mid{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;height:62px;padding:0 12px;background:#0b1016}
 .sp-round{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;-webkit-tap-highlight-color:transparent}
 .sp-round:disabled{opacity:.3}
@@ -1940,7 +1946,7 @@ button.sp-status{cursor:pointer}
 .sp-set-banner b{font-family:var(--font-display);font-size:30px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
 .sp-set-banner span{font-family:var(--font-display);font-size:26px;font-weight:700}
 @keyframes spBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
-@media (prefers-reduced-motion:reduce){.sp-num.bump,.sp-setpill.bump b,.sp-ripple,.sp-status.ok,.sp-status.point,.sp-act.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.sp-num.bump,.sp-setpill.bump b,.sp-ripple,.sp-status.ok,.sp-status.point,.sp-act.pulse,.sp-streak{animation:none}}
 </style>
 </head>
 <body>
@@ -2438,7 +2444,7 @@ const SCORE_EMOJI = ['🐮','🐄','🔥','⚡','🦁','🐯','🦅','🐺','�
 const scoreDialog = document.getElementById('score-dialog');
 const scoreHeadLogo = document.getElementById('score-head-logo');
 scoreHeadLogo.src = document.getElementById('logo-img').currentSrc || document.getElementById('logo-img').src;
-let scoreState = {fase:'setup',squadra:SCORE_NOME_DEFAULT,categoria:'',avversario:'',target:25,colori:[SCORE_COLORI[0],SCORE_COLORI[2]],emoji:['',''],autoScambio:false,vibra:true,punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false};
+let scoreState = {fase:'setup',squadra:SCORE_NOME_DEFAULT,categoria:'',avversario:'',target:25,colori:[SCORE_COLORI[0],SCORE_COLORI[2]],emoji:['',''],autoScambio:false,vibra:true,punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,timeout:[0,0],strisciaChi:null,strisciaN:0};
 let stageAttivo = false;
 let scoreUndo = [], scoreDialogCallback = null, scoreSwipedUntil = 0, scoreGesturePointer = null;
 let scoreSetAnim = false, scoreVista = 'home', scoreCatRilevata = null, scoreUltimo = -1, scoreWake = null, scoreOppList = [];
@@ -2517,6 +2523,9 @@ function caricaScore(){
       vibra:s.vibra !== false,
       punti:[intero(s.punti?.[0],9999),intero(s.punti?.[1],9999)],
       set:[intero(s.set?.[0],999),intero(s.set?.[1],999)],
+      timeout:[intero(s.timeout?.[0],2),intero(s.timeout?.[1],2)],
+      strisciaChi:s.strisciaChi === 1 ? 1 : s.strisciaChi === 0 ? 0 : null,
+      strisciaN:intero(s.strisciaN,99),
       storico:Array.isArray(s.storico) ? s.storico.slice(-99).filter(x => x && Array.isArray(x.punti)).map(x => ({set:intero(x.set,999),punti:[intero(x.punti[0],9999),intero(x.punti[1],9999)],vincitore:x.vincitore === 1 ? 1 : 0})) : [],
       setCorrente:Math.max(1,intero(s.setCorrente,999)),
       servizio:s.servizio === 1 ? 1 : 0,
@@ -2611,6 +2620,10 @@ function cambiaPuntoScore(indice,delta){
   ricordaScore();
   scoreState.punti[indice] = Math.max(0,scoreState.punti[indice]+delta);
   if (delta > 0) scoreState.servizio = indice;
+  if (delta > 0){
+    if (scoreState.strisciaChi === indice) scoreState.strisciaN++;
+    else { scoreState.strisciaChi = indice; scoreState.strisciaN = 1; }
+  } else { scoreState.strisciaChi = null; scoreState.strisciaN = 0; }
   scoreState.messaggio = '';
   scoreUltimo = delta > 0 ? indice : -1;
   vibraScore(delta > 0 ? 9 : 16);
@@ -2620,6 +2633,14 @@ function cambiaPuntoScore(indice,delta){
       festeggiaScore();
     }
   } else scoreState.festeggiato = [false,false];
+  salvaScore(); disegnaScoreboard();
+}
+function cambiaTimeoutScore(indice){
+  if (scoreState.fase !== 'live') return;
+  if (scoreState.timeout[indice] >= 2){ vibraScore(30); return; }
+  ricordaScore();
+  scoreState.timeout[indice]++;
+  vibraScore(20);
   salvaScore(); disegnaScoreboard();
 }
 function annullaScore(){
@@ -2637,6 +2658,8 @@ function registraSetScore(vincitore){
   scoreState.setCorrente++;
   scoreState.punti = [0,0];
   scoreState.festeggiato = [false,false];
+  scoreState.timeout = [0,0];
+  scoreState.strisciaChi = null; scoreState.strisciaN = 0;
   scoreState.vincitore = null;
   scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}`;
   scoreUltimo = -1; scoreSetAnim = true;
@@ -2697,7 +2720,7 @@ function finePartitaScore(){
   apriScoreDialog('Fine partita', testo, 'Fine partita', () => finalizzaPartitaScore(vincitore));
 }
 function nuovaPartitaScore(){
-  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:''});
+  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:'',timeout:[0,0],strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2705,7 +2728,7 @@ function avviaPartitaScore(){
   const mio = document.getElementById('score-name-0'), loro = document.getElementById('score-name-1');
   scoreState.squadra = ((mio && mio.value) || '').trim().slice(0,40) || SCORE_NOME_DEFAULT;
   scoreState.avversario = ((loro && loro.value) || '').trim().slice(0,40);
-  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1'});
+  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1',timeout:[0,0],strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2774,9 +2797,12 @@ function htmlLive(){
   const lati = ordine.map(i => {
     const nome = squadraScore(i), c = scoreState.colori[i], serve = scoreState.servizio === i;
     const pips = scoreState.storico.map(s => `<i class="sp-pip${s.vincitore === i ? ' w' : ''}"></i>`).join('');
+    const striscia = scoreState.strisciaChi === i && scoreState.strisciaN >= 3;
     return `<section class="sp-side${serve ? ' serving' : ''}" style="--c:${c};--t:${coloreTesto(c)}" aria-label="${escapeHtml(nome)}${serve ? ', al servizio' : ''}">
       ${scoreState.emoji[i] ? `<span class="sp-wm" aria-hidden="true">${scoreState.emoji[i]}</span>` : ''}
       ${scoreUltimo === i ? '<span class="sp-ripple" aria-hidden="true"></span>' : ''}
+      <button type="button" class="sp-timeout" data-score-timeout="${i}" aria-label="Time-out di ${escapeHtml(nome)}: ${scoreState.timeout[i]} di 2 chiamati"><span class="sp-to-dot${scoreState.timeout[i] >= 1 ? ' on' : ''}"></span><span class="sp-to-dot${scoreState.timeout[i] >= 2 ? ' on' : ''}"></span></button>
+      ${striscia ? `<span class="sp-streak" role="status">🔥 ${scoreState.strisciaN} di fila</span>` : ''}
       <button type="button" class="sp-tap" data-score-side="${i}" aria-label="Aggiungi un punto a ${escapeHtml(nome)}. Punteggio ${scoreState.punti[i]}">
         <span class="sp-name">${escapeHtml(nomeEmoji(i))}</span>
         <span class="sp-num${scoreUltimo === i ? ' bump' : ''}">${scoreState.punti[i]}</span>
@@ -2959,6 +2985,8 @@ scoreContenuto.addEventListener('click', e => {
   if (minus){ cambiaPuntoScore(Number(minus.dataset.scoreMinus),-1); return; }
   const serve = e.target.closest('[data-score-serve]');
   if (serve){ ricordaScore(); scoreState.servizio = Number(serve.dataset.scoreServe); salvaScore(); disegnaScoreboard(); return; }
+  const to = e.target.closest('[data-score-timeout]');
+  if (to){ cambiaTimeoutScore(Number(to.dataset.scoreTimeout)); return; }
   const act = e.target.closest('[data-score-act]');
   if (act){
     const a = act.dataset.scoreAct;
@@ -4935,7 +4963,10 @@ $('avviso-prova').onclick = async () => { if (await inviaProva($('avviso-testo')
 // Se la notifica ha aperto l'app da fredda, la partita da mostrare arriva con l'indirizzo
 addEventListener('load', () => {
   const m = /^#gara\/(.+)$/.exec(location.hash || '');
-  if (m) setTimeout(() => notVaAlla(location.hash), 900);
+  if (m){ setTimeout(() => notVaAlla(location.hash), 900); return; }
+  // Scorciatoie dell'app installata (home screen, tasto destro sull'icona): aprono subito la vista giusta
+  if (location.hash === '#segnapunti'){ history.replaceState(null,'',location.pathname+location.search); apriScoreboard(); }
+  else if (location.hash === '#classifiche'){ history.replaceState(null,'',location.pathname+location.search); apriClassifiche(); }
 });
 
 // Aggiornamento automatico Service Worker e pulizia vecchia cache HTML per evitare che il telefono mostri versioni vecchie
