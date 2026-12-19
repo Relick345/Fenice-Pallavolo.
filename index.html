@@ -5543,9 +5543,6 @@ function aggiornaMenu(){
   const rI = $('menu-row-installa'); if (rI) rI.hidden = $('btn-installa').hidden;
   const rU = $('menu-row-utenti'); if (rU) rU.hidden = $('btn-utenti').hidden;
   const rA = $('menu-row-avvisi'); if (rA) rA.hidden = !rU || rU.hidden;
-  // Le notifiche sono sperimentali e il canale regge solo sul dispositivo del proprietario:
-  // agli altri il pulsante non lo mostriamo proprio, cosi nessuno resta ad aspettare un avviso muto.
-  const rNo = $('menu-row-notifiche'); if (rNo) rNo.hidden = (emailCorrente || '').toLowerCase() !== EMAIL_PROPRIETARIO;
   const sep = $('menu-sep-admin'); if (sep) sep.hidden = (!rU || rU.hidden) && (!rA || rA.hidden);
   const rN = $('menu-row-novita-lab'); if (rN) rN.textContent = 'Partite spostate e novità';
   const cA = $('menu-archivio-conto'); if (cA){ const n = (archivioPartite || []).length; cA.hidden = !n; cA.textContent = n > 9 ? '9+' : String(n); }
