@@ -672,6 +672,20 @@ async function main() {
   const vistoStato = snapshot && snapshot.data && snapshot.data.syncedAt ? oraRoma(snapshot.data.syncedAt * 1000) : null;
   riga(`Iscritti ${COL_SUBS}: ${iscritti.length} · coda ${COL_CODA}: ${docsCoda.length} · prove ${COL_PROVA}: ${docsProva.length} · snapshot ${DOC_STATO}: ${primaVolta ? 'ASSENTE' : 'del ' + (vistoStato ? vistoStato.giorno + ' ' + vistoStato.orario : '?')}`);
 
+  // Solo nei giri a secco (--dry-run, lanciati a mano): stato di ogni dispositivo senza dati personali
+  // (niente endpoint, chiavi, email): serve a capire se il telefono ha ricevuto o se l'avviso si perde dopo FCM.
+  if (DRY) {
+    for (const d of iscritti) {
+      const s = d.data || {}, visti = Object.values(s.visto || {}).map(N).filter(Boolean);
+      log('DIAG ' + JSON.stringify({
+        hash: hashEndpoint(s.endpoint).slice(0, 8), dispositivo: s.dispositivo, installata: s.installata,
+        creato: s.creatoAt, aggiornato: s.aggiornatoAt, ultimoInviato: visti.length ? Math.max(...visti) : 0,
+        ricevuto: s.ricevuto, diag: s.diag, pref: s.pref
+      }));
+    }
+    for (const p of docsProva) log('DIAG prova in coda per ' + p.id.slice(0, 8) + ' creata ' + JSON.stringify(p.data.creatoAt));
+  }
+
   const diff = confronta(snapshot && snapshot.data, calendario, adesso);
   const eventi = (primaVolta || giroVeloce) ? [] : diff.eventi;
   if (primaVolta) {
