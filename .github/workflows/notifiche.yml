@@ -2,10 +2,9 @@ name: Notifiche Fenice
 
 on:
   schedule:
-    # Solo riserva: GitHub non garantisce gli schedule (dal 14/12 al 15/12: 1 esecuzione su ~570 attese).
-    # Il battito vero arriva da Google Apps Script (cron-google.gs) via workflow_dispatch ogni 5 minuti.
+    # Riserva: se per qualunque motivo nessun giro e' attivo, uno di questi lo fa ripartire.
     # Minuti "strani" apposta: allo scoccare di :00 e dei multipli di 5 GitHub e' piu' intasato.
-    - cron: '7,23,41,53 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -20,13 +19,18 @@ on:
         description: 'Messaggio di prova a un solo dispositivo (lascia vuoto per niente)'
         type: string
         default: ''
+      minuti:
+        description: 'Quanti minuti resta acceso a controllare ogni ~30 secondi (massimo 50)'
+        type: string
+        default: '50'
 
+# Un solo giro alla volta. Chi arriva mentre uno e' in corso aspetta il suo turno: ne resta
+# sempre al massimo uno in attesa, quindi i lanci doppi non si moltiplicano.
 concurrency:
   group: notifiche-fenice
   cancel-in-progress: false
 
-# Serve actions:write per il passo "catena": il GITHUB_TOKEN puo' rilanciare workflow_dispatch
-# (e' una delle due eccezioni alla regola che gli eventi da GITHUB_TOKEN non avviano run).
+# actions:write serve al passo finale, che mette in coda il turno successivo.
 permissions:
   contents: read
   actions: write
@@ -34,7 +38,7 @@ permissions:
 jobs:
   gira:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +46,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Giro di notifiche
+      # Il processo resta acceso ~50 minuti e controlla ogni ~30 secondi: una prova chiesta dall'app
+      # parte entro mezzo minuto, senza dipendere da una catena di lanci che puo' spezzarsi.
+      # Un errore passeggero (rete, Firestore) salta quel controllo e si riprova al successivo.
+      - name: Controlli di notifiche
         env:
           FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
@@ -50,37 +57,50 @@ jobs:
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           SOLO_CAL: ${{ inputs.solo_calendario && '1' || '' }}
           PROVA: ${{ inputs.prova_texto }}
+          DRY: ${{ inputs.dry_run && '1' || '' }}
+          MINUTI: ${{ inputs.minuti || '50' }}
           SILENZIO: '0'   # fascia notturna sospesa per i test: togli questa riga per riattivarla
         run: |
           ARGS=""
-          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
-          if [ -n "$PROVA" ]; then
-            TEST_SUB_ONLY=1 TEST_TEXT="$PROVA" node notifiche.mjs $ARGS
-          elif [ -n "$SOLO_CAL" ]; then
-            SOLO_CALENDARIO=1 node notifiche.mjs $ARGS
-          else
-            node notifiche.mjs $ARGS
-          fi
+          if [ -n "$DRY" ]; then ARGS="--dry-run"; fi
+          giro() {
+            if [ -n "$PROVA" ]; then
+              TEST_SUB_ONLY=1 TEST_TEXT="$PROVA" node notifiche.mjs $ARGS
+            elif [ -n "$SOLO_CAL" ]; then
+              SOLO_CALENDARIO=1 node notifiche.mjs $ARGS
+            else
+              node notifiche.mjs $ARGS
+            fi
+          }
+          # prove, "nuovo calendario" e dry-run sono a giro singolo
+          if [ -n "$DRY" ] || [ -n "$PROVA" ] || [ -n "$SOLO_CAL" ]; then MINUTI=0; fi
+          case "$MINUTI" in ''|*[!0-9]*) MINUTI=50;; esac
+          if [ "$MINUTI" -gt 50 ]; then MINUTI=50; fi
+          FINE=$(( $(date +%s) + MINUTI * 60 ))
+          OK=0; KO=0
+          while true; do
+            if giro; then OK=$((OK+1)); else KO=$((KO+1)); echo "::warning::giro fallito (errore passeggero?): riprovo al prossimo"; fi
+            [ "$MINUTI" -gt 0 ] || break
+            [ $(( $(date +%s) + 30 )) -lt "$FINE" ] || break
+            sleep 25
+          done
+          echo "giri riusciti: $OK · falliti: $KO"
+          if [ "$OK" -eq 0 ]; then exit 1; fi
 
-      # Battito senza account nuovi e senza impostazioni: ogni giro, finendo, aspetta ~30 s e
-      # rilancia se stesso, cosi' una prova chiesta dall'app parte entro mezzo minuto. Se un altro
-      # giro e' partito da poco (cron o Apps Script) non rilancia, cosi' le catene non si moltiplicano.
-      # I giri veloci non interrogano FIPAV (lo fa il mittente solo ogni ~4 minuti): costo quasi zero.
-      # always(): un errore passeggero (es. Firestore che risponde male una volta su mille) non deve
-      # fermare la catena per ore/giorni in attesa del prossimo giro sporadico di "schedule" - il 16/12
-      # un singolo "fetch failed" l'ha spezzata per 4 giorni, finche' non e' stata rilanciata a mano.
-      - name: Catena del giro successivo
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.dry_run != true
+      # Mette in coda il turno successivo (parte appena questo finisce). Solo da main e solo per i
+      # giri normali: prove, dry-run e lanci da altri rami non devono accendere la catena.
+      - name: Turno successivo
+        if: always() && github.ref_name == 'main' && inputs.dry_run != true && inputs.prova_texto == '' && inputs.solo_calendario != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 20
-          GAP=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/notifiche.yml/runs?per_page=5" \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=(JSON.parse(s).workflow_runs||[]).find(x=>String(x.id)!=="${{ github.run_id }}");console.log(r?Math.floor((Date.now()-new Date(r.created_at).getTime())/1000):99999)})')
-          echo "secondi dal giro precedente: $GAP"
-          if [ "$GAP" -lt 15 ]; then echo "un altro battito e' gia' attivo: non rilancio"; exit 0; fi
-          curl -s -o /dev/null -w "catena rilanciata: %{http_code}\n" -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/notifiche.yml/dispatches" \
-            -d '{"ref":"main"}'
+          for i in 1 2 3 4; do
+            CODICE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/notifiche.yml/dispatches" \
+              -d '{"ref":"main"}')
+            echo "turno successivo in coda: $CODICE (tentativo $i)"
+            [ "$CODICE" = "204" ] && exit 0
+            sleep 5
+          done
+          exit 1
