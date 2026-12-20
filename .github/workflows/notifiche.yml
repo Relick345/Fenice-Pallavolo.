@@ -66,8 +66,11 @@ jobs:
       # rilancia se stesso, cosi' una prova chiesta dall'app parte entro mezzo minuto. Se un altro
       # giro e' partito da poco (cron o Apps Script) non rilancia, cosi' le catene non si moltiplicano.
       # I giri veloci non interrogano FIPAV (lo fa il mittente solo ogni ~4 minuti): costo quasi zero.
+      # always(): un errore passeggero (es. Firestore che risponde male una volta su mille) non deve
+      # fermare la catena per ore/giorni in attesa del prossimo giro sporadico di "schedule" - il 16/12
+      # un singolo "fetch failed" l'ha spezzata per 4 giorni, finche' non e' stata rilanciata a mano.
       - name: Catena del giro successivo
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run != true
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
