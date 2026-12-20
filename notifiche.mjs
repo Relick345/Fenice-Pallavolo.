@@ -51,6 +51,11 @@ const SUBJECT = env.VAPID_SUBJECT || 'mailto:riccardonicchi27@gmail.com';
 const TTL = +env.TTL || 86400;
 const MAX_SEND = +env.MAX_SEND || 400;
 const MAX_PER_SUB = +env.MAX_PER_SUB || 6;
+// Canale email (opzionale): lo script Google mail-google.gs spedisce da Gmail. Senza MAIL_URL/MAIL_TOKEN e' spento.
+const MAIL_URL = String(env.MAIL_URL || '').trim(), MAIL_TOKEN = String(env.MAIL_TOKEN || '').trim();
+const SITO = String(env.SITO_URL || '').trim() || 'https://relick345.github.io/Fenice-Pallavolo./';
+const SENTINELLA_POSTA = '@posta';   // dentro pref.senza: cosi' le regole Firebase di pushSubs restano quelle gia' pubblicate
+const MAX_POSTA_PER_SUB = 4;
 const GIORNI_VISTO = 45, VISTO_MAX = 120;
 const SILENZIO_INIZIO = 22 * 60 + 30, SILENZIO_FINE = 7 * 60 + 30;   // 22:30 -> 07:30
 const SILENZIO_ATTIVO = env.SILENZIO !== '0';   // il workflow passa SILENZIO=0 durante i test; senza, la fascia notturna e' attiva
@@ -612,6 +617,28 @@ async function invia(sub, payload, chiavi) {
   } catch (e) { return { stato: -1, errore: e.message }; }
 }
 
+/* ─────────────────────────── 9b. email (Apps Script) ─────────────────────────── */
+
+export function corpoMail(p) {
+  const link = SITO + (S(p.url).startsWith('#') ? p.url : '#calendario');
+  return `${S(p.corpo)}\n\nApri il calendario: ${link}\n\n—\nFenice Roma Pallavolo. Ricevi questa email perche' hai attivato "Ricevi anche l'email" nelle Notifiche dell'app: per smettere, Menu → Notifiche → spegni quell'interruttore.`;
+}
+/** POST allo script Google (web app). Apps Script risponde con un 302: fetch lo segue e l'esecuzione e' gia' avvenuta. */
+export async function inviaMail(a, oggetto, corpo, { url = MAIL_URL, token = MAIL_TOKEN, f = fetch } = {}) {
+  if (!url || !token) return { ok: false, errore: 'canale email non configurato' };
+  try {
+    const r = await f(url, {
+      method: 'POST', redirect: 'follow', signal: AbortSignal.timeout(25000),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token, a, oggetto, corpo })
+    });
+    const t = await r.text();
+    let j = null; try { j = JSON.parse(t); } catch { /* risposta non JSON */ }
+    if (j && j.ok) return { ok: true };
+    return { ok: false, errore: (j && j.errore) || `HTTP ${r.status} ${t.slice(0, 100).replace(/\s+/g, ' ')}` };
+  } catch (e) { return { ok: false, errore: e.message }; }
+}
+
 /* ─────────────────────────── 10. run ─────────────────────────── */
 
 async function main() {
@@ -707,7 +734,7 @@ async function main() {
 
   const silenzio = SILENZIO_ATTIVO && (adesso.minuti >= SILENZIO_INIZIO || adesso.minuti < SILENZIO_FINE);
   const chiavi = chiaviVapid(!DRY && (iscritti.length > 0 || docsCoda.length > 0 || docsProva.length > 0));
-  const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, saltate: { preferenza: 0, squadra: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
+  const conti = { inviate: 0, fallite: 0, cancellate: 0, codaScaricata: 0, posta: 0, postaKo: 0, postaSpenta: 0, saltate: { preferenza: 0, squadra: 0, nascosta: 0, silenzio: 0, giaVista: 0, quota: 0, limite: 0 } };
 
   // avvisi dell'admin (pushCoda) + prove chieste dal singolo dispositivo (pushProva, id = hash dell'iscritto)
   const daCoda = docsCoda
@@ -755,7 +782,7 @@ async function main() {
       try { await fsScrivi(`${COL_SUBS}/${doc.id}`, { visto: Object.fromEntries(ripuliti) }, ['visto']); }
       catch (e) { log('visto non salvato per ' + hash.slice(0, 8) + ': ' + e.message); }
     };
-    const manda = async (payload, chiave, urgente) => {
+    const mandaPush = async (payload, chiave, urgente) => {
       if (visto[chiave] !== undefined) { conti.saltate.giaVista++; return false; }
       if (!urgente && cronometro.invii >= MAX_SEND) { conti.saltate.limite++; return false; }
       if (!urgente && quota >= MAX_PER_SUB) { conti.saltate.quota++; return false; }
@@ -771,6 +798,25 @@ async function main() {
       cronometro.ko++; conti.fallite++;
       log(`invio fallito (${r.stato || 'rete'}) ${hash.slice(0, 8)} ${payload.tipo}: ${r.errore}`);
       return false;
+    };
+
+    // Email: chi l'ha chiesta (interruttore nell'app, con accesso Google) la riceve in piu' del push, anche se il
+    // telefono nasconde le notifiche del sito. Dedupe suo (posta:<chiave>): non dipende dall'esito del push.
+    const vuolePosta = !!S(sub.email).trim() && Array.isArray(pref.senza) && pref.senza.includes(SENTINELLA_POSTA);
+    let postaN = 0;
+    const mandaPosta = async (payload, chiave) => {
+      const k = 'posta:' + chiave;
+      if (visto[k] !== undefined || postaN >= MAX_POSTA_PER_SUB) return;
+      if (!DRY && (!MAIL_URL || !MAIL_TOKEN)) { conti.postaSpenta++; return; }
+      postaN++;
+      if (DRY) { log(`dry → posta ${hash.slice(0, 8)} «${payload.titolo}» · ${payload.corpo}`); return; }
+      const r = await inviaMail(sub.email, payload.titolo, corpoMail(payload));
+      if (r.ok) { conti.posta++; marcate.push(k); } else { conti.postaKo++; log(`posta non inviata (${hash.slice(0, 8)}): ${r.errore}`); }
+    };
+    const manda = async (payload, chiave, urgente) => {
+      const esito = await mandaPush(payload, chiave, urgente);
+      if (vuolePosta) await mandaPosta(payload, chiave);
+      return esito;
     };
 
     // a) avvisi dell'admin: arrivano a tutti, ignorano preferenze e fasce di silenzio
@@ -849,7 +895,7 @@ async function main() {
   const salta = Object.entries(conti.saltate).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
   riga('─'.repeat(68));
   riga(`Riepilogo · ${((Date.now() - t0) / 1000).toFixed(1)}s · ${iscritti.length} iscritt${iscritti.length === 1 ? 'o' : 'i'}`);
-  riga(`  ${DRY ? 'partirebbero' : 'inviate'} ${conti.inviate}${DRY ? '' : ` (ok ${cronometro.ok} · fallite ${conti.fallite})`}${conti.cancellate ? ` · ${conti.cancellate} subscription cancellate` : ''}${avvisi.length ? ` · avvisi admin ${avvisi.length} (scaricati ${conti.codaScaricata})` : ''}`);
+  riga(`  ${DRY ? 'partirebbero' : 'inviate'} ${conti.inviate}${DRY ? '' : ` (ok ${cronometro.ok} · fallite ${conti.fallite})`}${conti.cancellate ? ` · ${conti.cancellate} subscription cancellate` : ''}${avvisi.length ? ` · avvisi admin ${avvisi.length} (scaricati ${conti.codaScaricata})` : ''}${conti.posta || conti.postaKo ? ` · email ${conti.posta} (fallite ${conti.postaKo})` : ''}${conti.postaSpenta ? ` · ${conti.postaSpenta} email non inviate: canale non configurato (MAIL_URL/MAIL_TOKEN)` : ''}`);
   if (salta) riga('  saltate per: ' + salta);
   if (silenzio && !primaVolta) riga('  fascia di silenzio 22:30-07:30 attiva: le novità restano per il prossimo run utile');
   if (stato.errori.length) riga(`  da controllare: ${stato.errori.length} risposte FIPAV mancanti`);

@@ -26,8 +26,9 @@ on:
 
 # Un solo giro alla volta. Chi arriva mentre uno e' in corso aspetta il suo turno: ne resta
 # sempre al massimo uno in attesa, quindi i lanci doppi non si moltiplicano.
+# I giri a secco (solo lettura) hanno una coda a parte: non devono aspettare i 50 minuti del controllo continuo.
 concurrency:
-  group: notifiche-fenice
+  group: notifiche-fenice${{ inputs.dry_run && '-secco' || '' }}
   cancel-in-progress: false
 
 # actions:write serve al passo finale, che mette in coda il turno successivo.
@@ -55,6 +56,8 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          MAIL_URL: ${{ secrets.MAIL_URL }}
+          MAIL_TOKEN: ${{ secrets.MAIL_TOKEN }}
           SOLO_CAL: ${{ inputs.solo_calendario && '1' || '' }}
           PROVA: ${{ inputs.prova_texto }}
           DRY: ${{ inputs.dry_run && '1' || '' }}
