@@ -4852,7 +4852,6 @@ $('menu-row-notifiche').onclick = () => { disegnaPannelloNotifiche(); apriPannel
 $('not-attiva').onclick = () => attivaNotifiche();
 // Reduce appena installata dal browser: l'icona la apri tu, il resto lo facciamo noi
 if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTimeout(() => {
-  if ((emailCorrente || '').toLowerCase() !== EMAIL_PROPRIETARIO) return;   // l'account arriva dopo, il flag no
   disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche();
 }, 1400); }catch(e){} }
 $('not-opts').addEventListener('click', async e => {
