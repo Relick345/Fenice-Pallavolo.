@@ -4278,6 +4278,8 @@ onAuthStateChanged(auth, u => {
     });
   } else archivioStatoNube = 'nessuno';
   if (!sheetChat.hidden) schermata();
+  // l'interruttore dell'email dipende dall'accesso: se il pannello e' aperto si aggiorna subito
+  try{ if (!document.getElementById('sheet-notifiche').hidden) disegnaPannelloNotifiche(); }catch(e){}
 });
 
 /* ======= Installazione come app: rileva dispositivo e browser, mostra i passaggi giusti ======= */
@@ -4410,7 +4412,10 @@ function combaciaSquadra(x, y){
   const a = chiaveSquadra(x), b = chiaveSquadra(y);
   return !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))));
 }
-function squadraSpenta(cat){ return notPref.senza.some(x => combaciaSquadra(x, cat)); }
+// L'email e' un interruttore dentro "senza" (voce speciale, non e' una squadra): cosi' non cambia lo schema salvato.
+const SENTINELLA_POSTA = '@posta';
+const postaAccesa = () => notPref.senza.includes(SENTINELLA_POSTA);
+function squadraSpenta(cat){ return notPref.senza.some(x => x !== SENTINELLA_POSTA && combaciaSquadra(x, cat)); }
 function squadreNotifiche(){ const c = categorieOrdinate().filter(Boolean); return c.length ? c : ORDINE_DEFAULT.slice(); }
 function contoNotificheAttive(){
   const n = TIPI_NOTIFICA.filter(([k]) => notPref[k]).length, spente = squadreNotifiche().filter(squadraSpenta);
@@ -4463,7 +4468,11 @@ function disegnaPannelloNotifiche(){
   $('not-prove').hidden = !notAttiva;
   if (notAttiva){
     const squadre = squadreNotifiche();
-    $('not-opts').innerHTML = TIPI_NOTIFICA.map(([k,t,d]) =>
+    const bloccoPosta = `<p class="not-gruppo">Anche per email<span>Se il telefono nasconde le notifiche del sito, l’email arriva comunque su Gmail: niente da installare.</span></p>`
+      + (emailCorrente
+        ? `<button type="button" class="sp-opt" role="switch" data-posta="1" aria-checked="${postaAccesa() ? 'true' : 'false'}"><span><b>Ricevi anche l’email</b><small>${escapeHtml(emailCorrente)}</small></span><i aria-hidden="true"></i></button>`
+        : `<button type="button" class="btn-ghost btn-full-width" data-posta-login="1">Accedi con Google per ricevere anche l’email</button>`);
+    $('not-opts').innerHTML = bloccoPosta + TIPI_NOTIFICA.map(([k,t,d]) =>
       `<button type="button" class="sp-opt" role="switch" data-not="${k}" aria-checked="${notPref[k] ? 'true' : 'false'}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('')
       + (squadre.length ? `<p class="not-gruppo">Squadre<span>Arrivano solo gli avvisi di quelle accese; l’avviso della societa’ arriva sempre.</span></p>` + squadre.map(cat => {
           const link = fipavCollegamenti.find(x => x.cat === cat);
@@ -4575,10 +4584,12 @@ async function spegniNotifiche(){
   toast('Notifiche spente su questo dispositivo', { tipo:'ok' });
   disegnaPannelloNotifiche();
 }
-async function salvaPreferenze(){
+async function salvaPreferenze(conEmail){
   try{ localStorage.setItem('fenice-notifiche', JSON.stringify(notPref)); }catch(e){}
   if (!notHash) return;
-  try{ await setDoc(doc(db,'pushSubs',notHash), { pref: Object.assign({}, notPref), aggiornatoAt: serverTimestamp() }, { merge: true }); }
+  const dati = { pref: Object.assign({}, notPref), aggiornatoAt: serverTimestamp() };
+  if (conEmail && emailCorrente) dati.email = emailCorrente;   // l'indirizzo a cui il server spedisce l'email
+  try{ await setDoc(doc(db,'pushSubs',notHash), dati, { merge: true }); }
   catch(e){ toastErrore('Preferenze non salvate: le regole Firebase di pushSubs devono essere pubblicate.'); }
 }
 
@@ -4644,10 +4655,12 @@ async function disegnaDestinatari(){
       + `</p>`
       + righe.map(r => {
           const spente = Object.keys(r.pref).filter(k => k !== 'senza' && r.pref[k] === false);
-          const senza = Array.isArray(r.pref.senza) ? r.pref.senza : [];
+          const senza = Array.isArray(r.pref.senza) ? r.pref.senza.filter(x => x !== '@posta') : [];
+          const conPosta = Array.isArray(r.pref.senza) && r.pref.senza.includes('@posta');
           const note = spente.length || senza.length
             ? 'Non vuole: ' + [spente.join(', '), senza.join(', ')].filter(Boolean).join(' · ')
             : 'Vuole tutti gli avvisi';
+          const notaPosta = conPosta ? ' · anche email' : '';
           const consegna = r.ricevuto >= ms(r.inviato) && r.ricevuto > 0
             ? 'Riceve: ultimo avviso arrivato ' + quando(r.ricevuto) + (r.quanti ? ' · ' + r.quanti + ' in tutto' : '')
             : ms(r.inviato) > 0
@@ -4661,7 +4674,7 @@ async function disegnaDestinatari(){
               : g.mostrata === 'ok'
                 ? 'Schermo: Chrome l’ha passata ad Android il ' + quando(g.arrivatoAt) + (g.archivio > 0 ? '' : ' (ma non e’ rimasta nel suo archivio)') + '. Se non si e’ vista, la nasconde Android: dal web non si vede ne’ si cambia.'
                 : 'Schermo: esito sconosciuto';
-          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}${g && g.modo ? ' · ' + escapeHtml(g.modo) : ''}</small><small>${escapeHtml(consegna)}</small>${schermo ? `<small>${escapeHtml(schermo)}</small>` : ''}</span><small>${escapeHtml(note)}</small></div>`;
+          return `<div class="centro-item" data-letta="1"><span><b>${escapeHtml(r.dispositivo)}</b><small>${r.installata ? 'app installata' : 'solo browser'}${r.email ? ' · ' + escapeHtml(r.email) : ''}${r.aggiornato ? ' · visto il ' + r.aggiornato.toLocaleDateString('it-IT') : ''}${g && g.modo ? ' · ' + escapeHtml(g.modo) : ''}</small><small>${escapeHtml(consegna)}</small>${schermo ? `<small>${escapeHtml(schermo)}</small>` : ''}</span><small>${escapeHtml(note + notaPosta)}</small></div>`;
         }).join('');
   }catch(e){
     if (box) box.innerHTML = '<p class="cl-note">Elenco non leggibile: le regole di pushSubs ne danno la lettura solo al proprietario.</p>';
@@ -4855,6 +4868,17 @@ if (STANDALONE){ try{ if (localStorage.getItem(CHIAVE_DOPO_INST) === '1') setTim
   disegnaPannelloNotifiche(); apriPannello('sheet-notifiche'); aggiornaStatoNotifiche();
 }, 1400); }catch(e){} }
 $('not-opts').addEventListener('click', async e => {
+  const lg = e.target.closest('[data-posta-login]');
+  if (lg){ accedi(); return; }
+  const pt = e.target.closest('[data-posta]');
+  if (pt){
+    const accesa = postaAccesa();
+    notPref.senza = accesa ? notPref.senza.filter(x => x !== SENTINELLA_POSTA) : notPref.senza.concat(SENTINELLA_POSTA);
+    pt.setAttribute('aria-checked', accesa ? 'false' : 'true');
+    await salvaPreferenze(true);
+    toast(accesa ? 'Email spente: restano le notifiche' : 'Fatto: ti scriviamo anche per email a ' + emailCorrente, { tipo:'ok' });
+    return;
+  }
   const b = e.target.closest('[data-not],[data-cat]'); if (!b) return;
   if (b.dataset.not){
     const k = b.dataset.not;
@@ -4864,7 +4888,7 @@ $('not-opts').addEventListener('click', async e => {
     const cat = b.dataset.cat, prima = b.getAttribute('aria-checked') !== 'false';   // prima acceso o spento
     b.setAttribute('aria-checked', prima ? 'false' : 'true');
     const righe = squadreNotifiche();
-    const altre = notPref.senza.filter(x => !righe.some(c => combaciaSquadra(x, c)));  // squadre non piu' in elenco: le lascio spente
+    const altre = notPref.senza.filter(x => x === SENTINELLA_POSTA || !righe.some(c => combaciaSquadra(x, c)));  // squadre non piu' in elenco: le lascio spente
     notPref.senza = altre.concat(righe.filter(c => c === cat ? prima : squadraSpenta(c)));   // prima acceso -> adesso e' spento
   }
   await salvaPreferenze();
@@ -4944,7 +4968,7 @@ async function aspettaProva(){
 }
 $('not-azzerate').onclick = async () => {
   for (const [k] of TIPI_NOTIFICA) notPref[k] = true;
-  notPref.senza = [];
+  notPref.senza = notPref.senza.filter(x => x === SENTINELLA_POSTA);
   disegnaPannelloNotifiche(); await salvaPreferenze();
   toast('Tutti gli avvisi riattivati, su tutte le squadre', { tipo:'ok' });
 };
