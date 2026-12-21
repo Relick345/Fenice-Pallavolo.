@@ -2064,41 +2064,9 @@ body{background:var(--bg);font-size:16px}
   .day-head b{min-height:20px;padding:0 8px;border-radius:var(--r-pill);background:var(--oro);color:var(--su-fiamma);font-size:10px}
   .section-head{color:var(--text);font-size:16px}
 
-  /* ---------- scheda partita: squadre una sopra l'altra ---------- */
-  .matches{gap:12px}
-  .match-card{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:none}
-  .match-card.next{border-color:color-mix(in srgb,var(--oro) 70%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--oro) 22%,transparent)}
-  .match-card.giocata{background:var(--card)}
-  .match-top{align-items:center;gap:8px;padding:14px 16px 0}
-  .camp-tag{min-height:24px;padding:0 10px;border:0;border-radius:var(--r-xs);background:var(--card-2);color:var(--text);font-size:calc(11px*var(--scala));letter-spacing:.06em}
-  .next-tag{min-height:24px;padding:0 10px;border-radius:var(--r-xs);background:var(--oro);color:var(--su-fiamma);font-size:calc(11px*var(--scala))}
-  .when{color:var(--text)}
-  .when .ora{font-family:var(--font-display);font-size:calc(24px*var(--scala));font-weight:800;line-height:1;letter-spacing:.02em}
-  .when .ora svg{display:none}
-  .match-body{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"casa punti" "ospiti punti";align-items:center;gap:6px 14px;min-height:0;padding:12px 16px 14px}
-  .match-body>.team:first-child{grid-area:casa}
-  .match-body>.score{grid-area:punti;justify-items:end}
-  .match-body>.team:last-child{grid-area:ospiti}
-  .team{display:flex;align-items:center;gap:10px;font-size:calc(21px*var(--scala));line-height:1.05;text-align:left;color:var(--text)}
-  .team::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--border)}
-  .team.noi{color:var(--fiamma-ink)}
-  .team.noi::before{background:var(--fiamma);box-shadow:0 0 0 3px color-mix(in srgb,var(--fiamma) 22%,transparent)}
-  :root[data-theme="dark"] .team.noi{color:var(--ember)}
-  .vs{width:auto;height:auto;padding:6px 10px;border:0;border-radius:var(--r-sm);background:var(--card-2);color:var(--text-soft);font-size:15px;letter-spacing:.08em}
-  .score .ris{font-size:calc(34px*var(--scala))}
-  .tag-passata{min-height:22px;margin-top:6px;padding:0 8px;border-radius:var(--r-xs);font-size:calc(10.5px*var(--scala))}
-  .match-bottom{margin:0;padding:12px 16px 14px;border-top:1px solid var(--border);border-radius:0;background:transparent;gap:10px}
-  .pill,.esito,.tag-turno{min-height:24px;padding:0 9px;border-radius:var(--r-xs);font-size:calc(11px*var(--scala));letter-spacing:.05em}
-  .pill.casa{border-color:transparent;background:color-mix(in srgb,var(--fiamma) 14%,var(--card));color:var(--fiamma-ink)}
-  .pill.fuori{border-color:transparent;background:var(--card-2);color:var(--text)}
-  :root[data-theme="dark"] .pill.casa{color:var(--ember-ink)}
-  :root[data-theme="dark"] .pill.fuori{color:var(--text)}
-  .tag-turno{border-color:var(--border)!important;color:var(--text-soft)!important}
-  .mb-info .mb-gara{font-size:calc(12px*var(--scala))}
-  .mini-grp{justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
-  .mini{justify-content:center;height:40px;border-radius:var(--r-sm);border-color:var(--border);background:var(--card);color:var(--text);font-size:calc(13px*var(--scala));font-weight:700}
-  .mini svg{width:16px;height:16px;color:var(--text-soft)}
-  a.via{min-height:40px;padding-top:10px;color:var(--text);font-size:calc(13px*var(--scala));font-weight:600}
+  /* ---------- scheda partita: disegno e misure di prima, solo i colori nuovi ---------- */
+  .match-card.next{box-shadow:0 0 0 2px color-mix(in srgb,var(--oro) 65%,transparent)}
+  .next-tag{background:var(--oro);color:var(--su-fiamma)}
   a.via svg{color:var(--fiamma)}
 
   /* ---------- dock di navigazione ---------- */
@@ -2153,6 +2121,17 @@ body{background:var(--bg);font-size:16px}
 .sp-bar{background:var(--notte-950);border-top-color:rgba(255,255,255,.08)}
 .sp-act{border-radius:var(--r-md);background:var(--notte-800);border-color:transparent}
 .sp-act.primary{background:var(--fiamma);border-color:var(--fiamma);color:var(--su-fiamma)}
+
+/* ---------- segnapunti: novita' ---------- */
+.sp-mid{height:auto;min-height:62px;padding-top:6px;padding-bottom:6px}
+.sp-prev{margin-top:4px;color:var(--grigio-300);font-size:11px;font-style:normal;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-to-overlay{position:fixed;inset:0;z-index:270;display:grid;place-content:center;justify-items:center;gap:10px;width:100%;border:0;padding:24px;background:color-mix(in srgb,var(--notte-950) 94%,transparent);color:#fff;font:inherit;text-align:center;-webkit-tap-highlight-color:transparent;animation:fadeIn .16s ease}
+.sp-to-overlay small{color:var(--grigio-300);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sp-to-overlay b{max-width:86vw;font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-to-ring{display:grid;place-items:center;width:min(58vw,240px);aspect-ratio:1;margin:10px 0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 360deg),rgba(255,255,255,.1) 0)}
+.sp-to-ring::before{content:"";grid-area:1/1;width:84%;height:84%;border-radius:50%;background:var(--notte-950)}
+.sp-to-sec{grid-area:1/1;position:relative;font-family:var(--font-display);font-size:clamp(72px,24vw,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sp-to-overlay em{color:var(--grigio-300);font-size:13px;font-style:normal;font-weight:700}
 </style>
 </head>
 <body>
@@ -2739,7 +2718,8 @@ function caricaScore(){
       festeggiato:[!!s.festeggiato?.[0],!!s.festeggiato?.[1]],
       messaggio:String(s.messaggio || '').slice(0,300),
       vincitore:s.vincitore === 1 ? 1 : s.vincitore === 0 ? 0 : null,
-      salvata:!!s.salvata
+      salvata:!!s.salvata,
+      cambio8:!!s.cambio8
     };
   }catch(e){}
 }
@@ -2795,9 +2775,12 @@ function vibraScore(p){ if (scoreState.vibra) try{ navigator.vibrate?.(p); }catc
 function squadraScore(indice){ return indice === 0 ? (scoreState.squadra || SCORE_NOME_DEFAULT) : (scoreState.avversario || 'Avversario'); }
 
 /* ---------- regole del set ---------- */
+// 5° set sul 2-2 di una partita a 25: per regolamento si gioca a 15 (tie-break)
+function tieBreakScore(){ return scoreState.target === 25 && scoreState.setCorrente === 5 && scoreState.set[0] === 2 && scoreState.set[1] === 2; }
+function targetScore(){ return tieBreakScore() ? 15 : scoreState.target; }
 function setValidoScore(){
   const [a,b] = scoreState.punti;
-  return Math.max(a,b) >= scoreState.target && Math.abs(a-b) >= 2;
+  return Math.max(a,b) >= targetScore() && Math.abs(a-b) >= 2;
 }
 function vincitoreSetScore(){
   if (!setValidoScore()) return null;
@@ -2822,6 +2805,7 @@ function festeggiaScore(){
 }
 function cambiaPuntoScore(indice,delta){
   if (scoreState.fase !== 'live') return;
+  chiudiTimeoutScore();
   if (delta < 0 && scoreState.punti[indice] === 0) return;
   ricordaScore();
   scoreState.punti[indice] = Math.max(0,scoreState.punti[indice]+delta);
@@ -2831,6 +2815,12 @@ function cambiaPuntoScore(indice,delta){
     else { scoreState.strisciaChi = indice; scoreState.strisciaN = 1; }
   } else { scoreState.strisciaChi = null; scoreState.strisciaN = 0; }
   scoreState.messaggio = '';
+  if (delta > 0 && tieBreakScore() && !scoreState.cambio8 && scoreState.punti[indice] === 8){
+    scoreState.cambio8 = true;
+    if (scoreState.autoScambio) scoreState.scambiato = !scoreState.scambiato;
+    scoreState.messaggio = scoreState.autoScambio ? 'Cambio campo fatto' : 'Cambio campo!';
+    vibraScore([0,40,60,40]);
+  }
   scoreUltimo = delta > 0 ? indice : -1;
   vibraScore(delta > 0 ? 9 : 16);
   if (setValidoScore()){
@@ -2848,9 +2838,34 @@ function cambiaTimeoutScore(indice){
   scoreState.timeout[indice]++;
   vibraScore(20);
   salvaScore(); disegnaScoreboard();
+  mostraTimeoutScore(indice);
+}
+/* time-out: 30 secondi a tutto schermo, si chiude da solo, toccando o al punto dopo */
+let scoreToTimer = null;
+function chiudiTimeoutScore(){
+  clearInterval(scoreToTimer); scoreToTimer = null;
+  document.querySelector('.sp-to-overlay')?.remove();
+}
+function mostraTimeoutScore(i){
+  chiudiTimeoutScore();
+  const c = scoreState.colori[i], d = document.createElement('button');
+  d.type = 'button'; d.className = 'sp-to-overlay';
+  d.style.setProperty('--c',c); d.style.setProperty('--t',coloreTesto(c)); d.style.setProperty('--p','1');
+  d.setAttribute('aria-label', `Time-out di ${squadraScore(i)}: tocca per chiudere`);
+  d.innerHTML = `<small>Time-out ${scoreState.timeout[i]} di 2</small><b>${escapeHtml(nomeEmoji(i))}</b><span class="sp-to-ring"><span class="sp-to-sec" role="timer">30</span></span><em>Tocca per tornare al tabellone</em>`;
+  d.addEventListener('click', chiudiTimeoutScore);
+  document.getElementById('scoreboard-sheet').appendChild(d);
+  const fine = Date.now() + 30000;
+  scoreToTimer = setInterval(() => {
+    const resta = Math.max(0, (fine - Date.now()) / 1000);
+    d.querySelector('.sp-to-sec').textContent = Math.ceil(resta);
+    d.style.setProperty('--p', (resta / 30).toFixed(3));
+    if (resta <= 0){ vibraScore([0,70,90,70]); chiudiTimeoutScore(); }
+  }, 200);
 }
 function annullaScore(){
   if (!scoreUndo.length) return;
+  chiudiTimeoutScore();
   scoreState = scoreUndo.pop();
   scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
@@ -2865,6 +2880,7 @@ function registraSetScore(vincitore){
   scoreState.punti = [0,0];
   scoreState.festeggiato = [false,false];
   scoreState.timeout = [0,0];
+  scoreState.cambio8 = false;
   scoreState.strisciaChi = null; scoreState.strisciaN = 0;
   scoreState.vincitore = null;
   scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}`;
@@ -2894,7 +2910,7 @@ function chiudiSetScore(){
     disegnaScoreboard(); return;
   }
   const chi = a > b ? 0 : 1;
-  apriScoreDialog('Set non concluso', `Il set è ${a}–${b}: per vincere servono ${scoreState.target} punti con 2 di scarto. Vuoi registrarlo comunque a favore di ${squadraScore(chi)}?`, 'Registra set', () => {
+  apriScoreDialog('Set non concluso', `Il set è ${a}–${b}: per vincere servono ${targetScore()} punti con 2 di scarto. Vuoi registrarlo comunque a favore di ${squadraScore(chi)}?`, 'Registra set', () => {
     ricordaScore(); registraSetScore(chi); salvaScore(); disegnaScoreboard();
   });
 }
@@ -2926,7 +2942,7 @@ function finePartitaScore(){
   apriScoreDialog('Fine partita', testo, 'Fine partita', () => finalizzaPartitaScore(vincitore));
 }
 function nuovaPartitaScore(){
-  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:'',timeout:[0,0],strisciaChi:null,strisciaN:0});
+  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:'',timeout:[0,0],cambio8:false,strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2934,7 +2950,7 @@ function avviaPartitaScore(){
   const mio = document.getElementById('score-name-0'), loro = document.getElementById('score-name-1');
   scoreState.squadra = ((mio && mio.value) || '').trim().slice(0,40) || SCORE_NOME_DEFAULT;
   scoreState.avversario = ((loro && loro.value) || '').trim().slice(0,40);
-  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1',timeout:[0,0],strisciaChi:null,strisciaN:0});
+  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1',timeout:[0,0],cambio8:false,strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2990,8 +3006,8 @@ function htmlSetup(){
 }
 function htmlLive(){
   const ordine = scoreState.scambiato ? [1,0] : [0,1];
-  const T = scoreState.target, [pa,pb] = scoreState.punti;
-  let stato = {t:`Set a ${T} · 2 di scarto`, c:'', btn:false};
+  const T = targetScore(), [pa,pb] = scoreState.punti;
+  let stato = {t:tieBreakScore() ? `Tie-break a ${T} · 2 di scarto` : `Set a ${T} · 2 di scarto`, c:'', btn:false};
   if (scoreState.messaggio) stato = {t:scoreState.messaggio, c:'', btn:false};
   else if (setValidoScore()) stato = {t:`Set a ${squadraScore(vincitoreSetScore())} · chiudi il set`, c:'ok', btn:true};
   else {
@@ -3027,7 +3043,7 @@ function htmlLive(){
       ${lati[0]}
       <div class="sp-mid">
         <button type="button" class="sp-round" data-score-act="undo" aria-label="Annulla l’ultima azione"${scoreUndo.length ? '' : ' disabled'}>${SP_ICO.undo}</button>
-        <div class="sp-setpill${scoreSetAnim ? ' bump' : ''}" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>SET ${scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b></div>
+        <div class="sp-setpill${scoreSetAnim ? ' bump' : ''}" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>${tieBreakScore() ? 'TIE-BREAK' : 'SET ' + scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b>${scoreState.storico.length ? `<em class="sp-prev" aria-label="Set giocati">${scoreState.storico.slice(-4).map(x => `${x.punti[ordine[0]]}–${x.punti[ordine[1]]}`).join(' · ')}</em>` : ''}</div>
         <button type="button" class="sp-round" data-score-act="swap" aria-label="Scambia i lati">${SP_ICO.swap}</button>
       </div>
       ${lati[1]}
