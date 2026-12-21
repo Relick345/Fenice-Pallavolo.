@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Fenice — Calendario partite</title>
 <meta name="description" content="Partite, orari, palestre, risultati e classifiche di Fenice Roma Pallavolo, sempre a portata di mano.">
-<meta name="theme-color" content="#111820">
+<meta name="theme-color" content="#0B1020">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1947,6 +1947,212 @@ button.sp-status{cursor:pointer}
 .sp-set-banner span{font-family:var(--font-display);font-size:26px;font-weight:700}
 @keyframes spBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.sp-num.bump,.sp-setpill.bump b,.sp-ripple,.sp-status.ok,.sp-status.point,.sp-act.pulse,.sp-streak{animation:none}}
+
+/* =====================================================================
+   REBRAND "PALAZZETTO DI SERA" — vedi DESIGN.md
+   Strato finale: ridefinisce i token e ridisegna i componenti del
+   telefono. Notte = superfici di marca (testata, dock, segnapunti),
+   Fiamma = azioni e "noi", Oro = prossima partita / servizio.
+   ===================================================================== */
+:root{
+  /* neutri "notte" (freddi, per far risaltare la fiamma del logo) */
+  --notte-950:#0B1020; --notte-900:#131A2E; --notte-800:#1E2740; --notte-700:#2C3652;
+  --grigio-500:#545E72; --grigio-300:#A7B0C2; --grigio-200:#DCE0E8; --grigio-100:#EBEDF2; --grigio-50:#F3F4F7;
+  /* marca */
+  --fiamma:#FF5A1F;        /* azioni, tab attiva, segno di "noi" */
+  --fiamma-ink:#C2400F;    /* fiamma come testo su chiaro (5.2:1) */
+  --oro:#FFC233;           /* solo: prossima partita, servizio, focus */
+  --su-fiamma:#0B1020;     /* testo sopra fiamma/oro (6.1:1 / 11.7:1) */
+  /* stato */
+  --ok:#17784C; --ko:#C8372D; --attenzione:#9A5B00;
+
+  /* ruoli (nomi gia' usati dal sito) */
+  --bg:var(--grigio-50); --card:#FFFFFF; --card-2:var(--grigio-100);
+  --text:var(--notte-950); --text-soft:var(--grigio-500); --border:var(--grigio-200);
+  --ink:var(--notte-950); --ink-soft:var(--notte-800);
+  --ember:var(--fiamma); --ember-dark:var(--fiamma-ink); --ember-ink:var(--fiamma-ink);
+  --primary:var(--fiamma); --accent:var(--fiamma-ink); --on-orange:var(--su-fiamma);
+  --gold:var(--oro); --green:var(--ok); --danger:var(--ko); --warn:#B7791F; --warn-ink:var(--attenzione);
+  --win-bg:var(--ok); --win-text:#FFFFFF; --loss-bg:var(--ko); --loss-text:#FFFFFF;
+  --hero-bg:var(--notte-950); --hero-text:#FFFFFF; --hero-text-soft:rgba(255,255,255,.7); --hero-border:var(--notte-950);
+  --logo-shadow:rgba(0,0,0,.35);
+
+  /* forma e profondita' */
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px; --r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(11,16,32,.06),0 4px 14px rgba(11,16,32,.06);
+  --shadow-md:0 18px 44px rgba(11,16,32,.18);
+  /* spazi (base 4) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px;
+  --nav-h:76px;
+}
+:root[data-theme="dark"]{
+  --bg:var(--notte-950); --card:var(--notte-900); --card-2:var(--notte-800);
+  --text:#F2F4F8; --text-soft:var(--grigio-300); --border:var(--notte-700);
+  --ember:#FF7A45; --ember-dark:#FF7A45; --ember-ink:#FF8C5A; --primary:#FF7A45; --accent:#FF8C5A;
+  --gold:var(--oro); --green:#4ADE9A; --danger:#FF8A80; --warn-ink:var(--oro);
+  --win-bg:#4ADE9A; --win-text:var(--notte-950); --loss-bg:#FF8A80; --loss-text:#2A0906;
+  --hero-bg:#070B17; --hero-border:var(--notte-700);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 18px 44px rgba(0,0,0,.45);
+}
+
+body{background:var(--bg);font-size:16px}
+::selection{background:var(--fiamma);color:var(--su-fiamma)}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+/* ---------- pulsanti ---------- */
+.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-ghost{border-radius:var(--r-md);font-size:14px;font-weight:800;letter-spacing:.01em}
+.btn-primary{background:var(--primary);color:var(--su-fiamma)}
+.btn-ghost{background:var(--card);border-color:var(--border);color:var(--text)}
+.btn-primary:disabled,.btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- fogli (classifiche, menu, segnapunti...) ---------- */
+.sheet-head{min-height:64px;background:var(--card);border-bottom:1px solid var(--border)}
+.sheet-head h2{color:var(--text);font-size:28px;font-weight:800;letter-spacing:.02em}
+.sheet-head h2::before{content:"";display:inline-block;width:10px;height:10px;margin:0 10px 4px 0;border-radius:3px;background:var(--fiamma);vertical-align:middle;transform:rotate(45deg)}
+.score-head-brand h2::before{display:none}
+.sheet-head button{border-radius:var(--r-md);background:var(--card-2);border-color:transparent}
+
+@media (max-width:699px){
+  body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+  /* ---------- testata: fascia notte a tutta larghezza ---------- */
+  .brand-row{
+    --brand-logo-width:128px;
+    margin:calc(-1 * max(12px,env(safe-area-inset-top))) calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));
+    padding:calc(max(12px,env(safe-area-inset-top)) + 8px) 108px 18px max(16px,env(safe-area-inset-left));
+    border-radius:0 0 var(--r-xl) var(--r-xl);
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 14px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 14px),
+      var(--hero-bg);
+    box-shadow:none;
+  }
+  .brand-row::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hero-bg) 30%,transparent 100%);z-index:0;pointer-events:none}
+  .brand-lockup,.brand-lockup img{width:128px}
+  .top-bar{top:calc(max(12px,env(safe-area-inset-top)) + 22px);right:max(16px,env(safe-area-inset-right))}
+  #btn-login,#btn-logout{height:36px;min-height:36px;padding:0 16px;border-radius:var(--r-pill);font-size:13px}
+  #btn-login{background:var(--fiamma);color:var(--su-fiamma)}
+  #btn-logout{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+
+  /* stato sincronizzazione: riga sottile sotto la testata */
+  .sync-line{padding:12px 0 4px;gap:8px}
+  .sync-line .sub-sync{padding:5px 12px;border-color:var(--border);background:var(--card);font-size:12px;font-weight:700}
+  .sync-retry{min-height:30px;padding:0 12px;border-radius:var(--r-pill);font-size:12px;font-weight:800}
+
+  /* ---------- filtri ---------- */
+  .filters{margin:4px 0 6px}
+  .chips{gap:8px;padding:6px 0 6px}
+  .chip{min-height:40px;padding:0 16px;border-color:var(--border);background:var(--card);color:var(--text);font-size:calc(13px*var(--scala));font-weight:700}
+  .chip.chip-all{min-height:40px;border-color:var(--border);background:var(--card);color:var(--text)}
+  .chip.active,.chip.chip-all.active{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:none}
+  :root[data-theme="dark"] .chip.active,:root[data-theme="dark"] .chip.chip-all.active{border-color:#fff;background:#fff;color:var(--notte-950)}
+  .search-row input{min-height:48px;border-radius:var(--r-md);border-color:var(--border);box-shadow:none;background:var(--card)}
+  .search-row input:focus{border-color:var(--text)}
+
+  /* ---------- riepilogo ---------- */
+  .stats{justify-content:flex-start;margin:12px 2px 0}
+  .stat b{font-size:calc(28px*var(--scala))}
+  .stat:first-child b{color:var(--text)}
+  :root[data-theme="dark"] .stat:first-child b{color:var(--text)}
+  .stat span{font-size:calc(13px*var(--scala));color:var(--text-soft)}
+
+  /* ---------- intestazione giorno: resta in cima mentre scorri ---------- */
+  .day-head{position:sticky;top:0;z-index:5;margin:10px -16px 0;padding:10px 18px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);font-size:calc(15px*var(--scala));font-weight:800;letter-spacing:.07em}
+  .day-head::after{background:var(--border)}
+  .day-head::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--fiamma)}
+  .day-head b{min-height:20px;padding:0 8px;border-radius:var(--r-pill);background:var(--oro);color:var(--su-fiamma);font-size:10px}
+  .section-head{color:var(--text);font-size:16px}
+
+  /* ---------- scheda partita: squadre una sopra l'altra ---------- */
+  .matches{gap:12px}
+  .match-card{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:none}
+  .match-card.next{border-color:color-mix(in srgb,var(--oro) 70%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--oro) 22%,transparent)}
+  .match-card.giocata{background:var(--card)}
+  .match-top{align-items:center;gap:8px;padding:14px 16px 0}
+  .camp-tag{min-height:24px;padding:0 10px;border:0;border-radius:var(--r-xs);background:var(--card-2);color:var(--text);font-size:calc(11px*var(--scala));letter-spacing:.06em}
+  .next-tag{min-height:24px;padding:0 10px;border-radius:var(--r-xs);background:var(--oro);color:var(--su-fiamma);font-size:calc(11px*var(--scala))}
+  .when{color:var(--text)}
+  .when .ora{font-family:var(--font-display);font-size:calc(24px*var(--scala));font-weight:800;line-height:1;letter-spacing:.02em}
+  .when .ora svg{display:none}
+  .match-body{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"casa punti" "ospiti punti";align-items:center;gap:6px 14px;min-height:0;padding:12px 16px 14px}
+  .match-body>.team:first-child{grid-area:casa}
+  .match-body>.score{grid-area:punti;justify-items:end}
+  .match-body>.team:last-child{grid-area:ospiti}
+  .team{display:flex;align-items:center;gap:10px;font-size:calc(21px*var(--scala));line-height:1.05;text-align:left;color:var(--text)}
+  .team::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--border)}
+  .team.noi{color:var(--fiamma-ink)}
+  .team.noi::before{background:var(--fiamma);box-shadow:0 0 0 3px color-mix(in srgb,var(--fiamma) 22%,transparent)}
+  :root[data-theme="dark"] .team.noi{color:var(--ember)}
+  .vs{width:auto;height:auto;padding:6px 10px;border:0;border-radius:var(--r-sm);background:var(--card-2);color:var(--text-soft);font-size:15px;letter-spacing:.08em}
+  .score .ris{font-size:calc(34px*var(--scala))}
+  .tag-passata{min-height:22px;margin-top:6px;padding:0 8px;border-radius:var(--r-xs);font-size:calc(10.5px*var(--scala))}
+  .match-bottom{margin:0;padding:12px 16px 14px;border-top:1px solid var(--border);border-radius:0;background:transparent;gap:10px}
+  .pill,.esito,.tag-turno{min-height:24px;padding:0 9px;border-radius:var(--r-xs);font-size:calc(11px*var(--scala));letter-spacing:.05em}
+  .pill.casa{border-color:transparent;background:color-mix(in srgb,var(--fiamma) 14%,var(--card));color:var(--fiamma-ink)}
+  .pill.fuori{border-color:transparent;background:var(--card-2);color:var(--text)}
+  :root[data-theme="dark"] .pill.casa{color:var(--ember-ink)}
+  :root[data-theme="dark"] .pill.fuori{color:var(--text)}
+  .tag-turno{border-color:var(--border)!important;color:var(--text-soft)!important}
+  .mb-info .mb-gara{font-size:calc(12px*var(--scala))}
+  .mini-grp{justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+  .mini{justify-content:center;height:40px;border-radius:var(--r-sm);border-color:var(--border);background:var(--card);color:var(--text);font-size:calc(13px*var(--scala));font-weight:700}
+  .mini svg{width:16px;height:16px;color:var(--text-soft)}
+  a.via{min-height:40px;padding-top:10px;color:var(--text);font-size:calc(13px*var(--scala));font-weight:600}
+  a.via svg{color:var(--fiamma)}
+
+  /* ---------- dock di navigazione ---------- */
+  .mobile-nav{
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding:6px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    border:0;background:linear-gradient(to top,var(--bg) 60%,color-mix(in srgb,var(--bg) 0%,transparent));box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .mobile-nav::before{content:"";position:absolute;inset:6px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:22px;background:var(--notte-950);box-shadow:0 10px 30px rgba(11,16,32,.28);z-index:-1}
+  :root[data-theme="dark"] .mobile-nav::before{background:var(--notte-800);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .mobile-nav{isolation:isolate}
+  .mobile-nav button{gap:4px;min-height:0;color:rgba(255,255,255,.62);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none}
+  .mobile-nav button svg{box-sizing:content-box;width:20px;height:20px;padding:4px 16px;border-radius:var(--r-pill);transition:background .16s ease,color .16s ease}
+  .mobile-nav button.active{color:#fff}
+  :root[data-theme="dark"] .mobile-nav button.active{color:#fff}
+  .mobile-nav button.active::before{display:none}
+  .mobile-nav button.active svg{background:var(--fiamma);color:var(--su-fiamma)}
+  .nav-badge{top:0;left:calc(50% + 12px);border:2px solid var(--notte-950)}
+  body.sheet-open .mobile-nav,body:has(.sheet.with-mobile-nav:not([hidden])) .mobile-nav{background:var(--card)}
+  body:has(#scoreboard-sheet.sp-live:not([hidden])) .mobile-nav{background:var(--notte-950)}
+
+  /* ---------- menu ---------- */
+  .menu-list{gap:0;padding:8px 0 24px}
+  .menu-row{min-height:56px;padding:0 16px;font-size:calc(16px*var(--scala));font-weight:600}
+  .menu-row svg.ico{width:20px;height:20px;padding:8px;box-sizing:content-box;border-radius:var(--r-sm);background:var(--card-2);color:var(--text)}
+  .menu-sep{margin:18px 16px 6px;font-size:12px;letter-spacing:.08em}
+  .scala-chips button,.tema-chips button{border-radius:var(--r-md);background:var(--card);border-color:var(--border);color:var(--text)}
+  .scala-chips button[aria-pressed="true"],.tema-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  :root[data-theme="dark"] .scala-chips button[aria-pressed="true"],:root[data-theme="dark"] .tema-chips button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--notte-950)}
+
+  /* ---------- classifiche ---------- */
+  .cl-wrap{border-radius:var(--r-lg);border-color:var(--border);background:var(--card)}
+  .cl th{background:transparent;color:var(--text-soft);font-size:11px;border-bottom:1px solid var(--border)}
+  .cl td{border-top-color:var(--border)}
+  .cl td:nth-child(3){font-family:var(--font-display);font-size:calc(20px*var(--scala));font-weight:800}
+  .cl-row.fen{background:color-mix(in srgb,var(--fiamma) 9%,var(--card))!important;box-shadow:inset 4px 0 0 var(--fiamma)}
+  .cl-row.fen .cl-team,.cl-row.fen .nm span{color:var(--fiamma-ink)}
+  :root[data-theme="dark"] .cl-row.fen .cl-team,:root[data-theme="dark"] .cl-row.fen .nm span{color:var(--ember)}
+  .cl-sync{font-size:12px}
+  #sheet-classifiche .chip.active,.cl-chips button.active{border-color:var(--ink);background:var(--ink);color:#fff}
+  :root[data-theme="dark"] #sheet-classifiche .chip.active,:root[data-theme="dark"] .cl-chips button.active{border-color:#fff;background:#fff;color:var(--notte-950)}
+}
+
+/* ---------- segnapunti ---------- */
+.sp-title{font-weight:800;letter-spacing:.01em}
+.sp-card{border:1px solid var(--border);border-left:6px solid var(--c);border-radius:var(--r-lg);background:var(--card)}
+.sp-card input[type="text"],.sp-card select,.sp-save input[type="text"]{border-radius:var(--r-md);background:var(--bg)}
+.sp-start{border-radius:var(--r-lg);background:var(--fiamma);color:var(--su-fiamma);box-shadow:0 10px 24px color-mix(in srgb,var(--fiamma) 30%,transparent)}
+#scoreboard-sheet.sp-live .sheet-body,#scoreboard-sheet.sp-live #scoreboard-content{background:var(--notte-950)}
+.sp-top{background:var(--notte-950);color:#fff}
+.sp-mid{background:var(--notte-950)}
+.sp-bar{background:var(--notte-950);border-top-color:rgba(255,255,255,.08)}
+.sp-act{border-radius:var(--r-md);background:var(--notte-800);border-color:transparent}
+.sp-act.primary{background:var(--fiamma);border-color:var(--fiamma);color:var(--su-fiamma)}
 </style>
 </head>
 <body>
