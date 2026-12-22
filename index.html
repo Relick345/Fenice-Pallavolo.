@@ -6055,6 +6055,7 @@ function archivioPerNube(){
     nome: String(p.nome || ''),
     categoria: String(p.categoria || ''),
     avversario: String(p.avversario || ''),
+    ...(p.squadra ? { squadra: String(p.squadra).slice(0,40) } : {}),
     set: [Number(p.set && p.set[0]) || 0, Number(p.set && p.set[1]) || 0],
     storico: (Array.isArray(p.storico) ? p.storico : []).map(s => ({
       set: Number(s && s.set) || 0,
