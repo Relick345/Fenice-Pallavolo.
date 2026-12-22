@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Fenice — Calendario partite</title>
 <meta name="description" content="Partite, orari, palestre, risultati e classifiche di Fenice Roma Pallavolo, sempre a portata di mano.">
-<meta name="theme-color" content="#111820">
+<meta name="theme-color" content="#0B1020">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1947,6 +1947,261 @@ button.sp-status{cursor:pointer}
 .sp-set-banner span{font-family:var(--font-display);font-size:26px;font-weight:700}
 @keyframes spBanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.sp-num.bump,.sp-setpill.bump b,.sp-ripple,.sp-status.ok,.sp-status.point,.sp-act.pulse,.sp-streak{animation:none}}
+
+/* =====================================================================
+   REBRAND "PALAZZETTO DI SERA" — vedi DESIGN.md
+   Strato finale: ridefinisce i token e ridisegna i componenti del
+   telefono. Notte = superfici di marca (testata, dock, segnapunti),
+   Fiamma = azioni e "noi", Oro = prossima partita / servizio.
+   ===================================================================== */
+:root{
+  /* neutri "notte" (freddi, per far risaltare la fiamma del logo) */
+  --notte-950:#0B1020; --notte-900:#131A2E; --notte-800:#1E2740; --notte-700:#2C3652;
+  --grigio-500:#545E72; --grigio-300:#A7B0C2; --grigio-200:#DCE0E8; --grigio-100:#EBEDF2; --grigio-50:#F3F4F7;
+  /* marca */
+  --fiamma:#FF5A1F;        /* azioni, tab attiva, segno di "noi" */
+  --fiamma-ink:#B3380B;    /* fiamma come testo su chiaro (6.0:1, 5.0:1 sulle pillole tinte) */
+  --oro:#FFC233;           /* solo: prossima partita, servizio, focus */
+  --su-fiamma:#0B1020;     /* testo sopra fiamma/oro (6.1:1 / 11.7:1) */
+  /* stato */
+  --ok:#17784C; --ko:#A82E25; --attenzione:#9A5B00;
+
+  /* ruoli (nomi gia' usati dal sito) */
+  --bg:var(--grigio-50); --card:#FFFFFF; --card-2:var(--grigio-100);
+  --text:var(--notte-950); --text-soft:var(--grigio-500); --border:var(--grigio-200);
+  --ink:var(--notte-950); --ink-soft:var(--notte-800);
+  --ember:var(--fiamma); --ember-dark:var(--fiamma-ink); --ember-ink:var(--fiamma-ink);
+  --primary:var(--fiamma); --accent:var(--fiamma-ink); --on-orange:var(--su-fiamma);
+  --gold:var(--oro); --green:var(--ok); --danger:var(--ko); --warn:#B7791F; --warn-ink:var(--attenzione);
+  --win-bg:var(--ok); --win-text:#FFFFFF; --loss-bg:var(--ko); --loss-text:#FFFFFF;
+  --hero-bg:#FFFFFF; --hero-text:var(--notte-950); --hero-text-soft:var(--grigio-500); --hero-border:var(--grigio-200); --rete:rgba(11,16,32,.05);
+  --dock-bg:#FFFFFF; --dock-ink:var(--grigio-500); --dock-ink-on:var(--notte-950); --dock-ring:var(--grigio-200);
+  --logo-shadow:rgba(0,0,0,.35);
+
+  /* forma e profondita' */
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px; --r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(11,16,32,.06),0 4px 14px rgba(11,16,32,.06);
+  --shadow-md:0 18px 44px rgba(11,16,32,.18);
+  /* spazi (base 4) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px;
+  --nav-h:76px;
+}
+:root[data-theme="dark"]{
+  --bg:var(--notte-950); --card:var(--notte-900); --card-2:var(--notte-800);
+  --text:#F2F4F8; --text-soft:var(--grigio-300); --border:var(--notte-700);
+  --ember:#FF7A45; --ember-dark:#FF7A45; --ember-ink:#FF8C5A; --primary:#FF7A45; --accent:#FF8C5A;
+  --gold:var(--oro); --green:#4ADE9A; --danger:#FF8A80; --warn-ink:var(--oro);
+  --win-bg:#4ADE9A; --win-text:var(--notte-950); --loss-bg:#FF8A80; --loss-text:#2A0906;
+  --hero-bg:#070B17; --hero-text:#FFFFFF; --hero-text-soft:rgba(255,255,255,.7); --hero-border:var(--notte-700); --rete:rgba(255,255,255,.045);
+  --dock-bg:var(--notte-800); --dock-ink:rgba(255,255,255,.62); --dock-ink-on:#FFFFFF; --dock-ring:transparent;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 18px 44px rgba(0,0,0,.45);
+}
+
+body{background:var(--bg);font-size:16px}
+::selection{background:var(--fiamma);color:var(--su-fiamma)}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+/* ---------- pulsanti ---------- */
+.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-ghost{border-radius:var(--r-md);font-size:14px;font-weight:800;letter-spacing:.01em}
+.btn-primary{background:var(--primary);color:var(--su-fiamma)}
+.btn-ghost{background:var(--card);border-color:var(--border);color:var(--text)}
+.btn-primary:disabled,.btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- fogli (classifiche, menu, segnapunti...) ---------- */
+.sheet-head{min-height:64px;background:var(--card);border-bottom:1px solid var(--border)}
+.sheet-head h2{color:var(--text);font-size:28px;font-weight:800;letter-spacing:.02em}
+.sheet-head h2::before{content:"";display:inline-block;width:10px;height:10px;margin:0 10px 4px 0;border-radius:3px;background:var(--fiamma);vertical-align:middle;transform:rotate(45deg)}
+.score-head-brand h2::before{display:none}
+.sheet-head button{border-radius:var(--r-md);background:var(--card-2);border-color:transparent}
+
+@media (max-width:699px){
+  body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+  /* ---------- testata: fascia notte a tutta larghezza ---------- */
+  .brand-row{
+    --brand-logo-width:128px;
+    margin:calc(-1 * max(12px,env(safe-area-inset-top))) calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));
+    padding:calc(max(12px,env(safe-area-inset-top)) + 8px) 108px 18px max(16px,env(safe-area-inset-left));
+    border-radius:0 0 var(--r-xl) var(--r-xl);
+    background:
+      repeating-linear-gradient(45deg,var(--rete) 0 1px,transparent 1px 14px),
+      repeating-linear-gradient(-45deg,var(--rete) 0 1px,transparent 1px 14px),
+      var(--hero-bg);
+    box-shadow:0 1px 0 var(--hero-border),var(--shadow-sm);
+  }
+  .brand-row::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hero-bg) 30%,transparent 100%);z-index:0;pointer-events:none}
+  .brand-lockup,.brand-lockup img{width:128px}
+  .top-bar{top:calc(max(12px,env(safe-area-inset-top)) + 22px);right:max(16px,env(safe-area-inset-right))}
+  #btn-login,#btn-logout{height:36px;min-height:36px;padding:0 16px;border-radius:var(--r-pill);font-size:13px}
+  #btn-login{background:var(--fiamma);color:var(--su-fiamma)}
+  #btn-logout{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
+  :root[data-theme="dark"] #btn-logout{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.22)}
+
+  /* stato sincronizzazione: riga sottile sotto la testata */
+  .sync-line{padding:12px 0 4px;gap:8px}
+  .sync-line .sub-sync{padding:5px 12px;border-color:var(--border);background:var(--card);font-size:12px;font-weight:700}
+  .sync-retry{min-height:30px;padding:0 12px;border-radius:var(--r-pill);font-size:12px;font-weight:800}
+
+  /* ---------- filtri ---------- */
+  .filters{margin:4px 0 6px}
+  .chips{gap:8px;padding:6px 0 6px}
+  .chip{min-height:40px;padding:0 16px;border-color:var(--border);background:var(--card);color:var(--text);font-size:calc(13px*var(--scala));font-weight:700}
+  .chip.chip-all{min-height:40px;border-color:var(--border);background:var(--card);color:var(--text)}
+  .chip.active,.chip.chip-all.active{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:none}
+  :root[data-theme="dark"] .chip.active,:root[data-theme="dark"] .chip.chip-all.active{border-color:#fff;background:#fff;color:var(--notte-950)}
+  .search-row input{min-height:48px;border-radius:var(--r-md);border-color:var(--border);box-shadow:none;background:var(--card)}
+  .search-row input:focus{border-color:var(--text)}
+
+  /* ---------- riepilogo ---------- */
+  .stats{justify-content:flex-start;margin:12px 2px 0}
+  .stat b{font-size:calc(28px*var(--scala))}
+  .stat:first-child b{color:var(--text)}
+  :root[data-theme="dark"] .stat:first-child b{color:var(--text)}
+  .stat span{font-size:calc(13px*var(--scala));color:var(--text-soft)}
+
+  /* ---------- intestazione giorno: resta in cima mentre scorri ---------- */
+  .day-head{position:sticky;top:0;z-index:5;margin:10px -16px 0;padding:10px 18px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);font-size:calc(15px*var(--scala));font-weight:800;letter-spacing:.07em}
+  .day-head::after{background:var(--border)}
+  .day-head::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--fiamma)}
+  .day-head b{min-height:20px;padding:0 8px;border-radius:var(--r-pill);background:var(--oro);color:var(--su-fiamma);font-size:10px}
+  .section-head{color:var(--text);font-size:16px}
+
+  /* ---------- scheda partita: disegno e misure di prima, solo i colori nuovi ---------- */
+  .match-card.next{box-shadow:0 0 0 2px color-mix(in srgb,var(--oro) 65%,transparent)}
+  .next-tag{background:var(--oro);color:var(--su-fiamma)}
+  a.via svg{color:var(--fiamma)}
+  /* parte centrale: etichette a sinistra, azioni a icona a destra, palestra sotto. Niente riquadro grigio. */
+  .match-bottom{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;margin:0;padding:10px 12px 10px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent}
+  .mb-info{gap:5px;align-self:center}
+  .mini-grp{grid-column:2;grid-row:1;align-self:center;gap:6px}
+  .mini{width:36px;min-width:36px;height:36px;padding:0;justify-content:center;border-radius:var(--r-sm);background:var(--card-2);border-color:transparent;color:var(--text)}
+  .mini .lab{display:none}
+  .mini svg{width:17px;height:17px}
+  .mini[target="_blank"]{width:auto;padding:0 10px}
+  .mini[target="_blank"] svg{display:none}
+  .mini[target="_blank"] .lab{display:inline;font-size:calc(11px*var(--scala));font-weight:800;letter-spacing:.06em}
+  a.via{grid-column:1/-1;min-height:0;margin:0;padding:8px 0 0;border-top:1px dashed var(--border);font-size:calc(12px*var(--scala));line-height:1.3}
+  a.via>span{gap:6px}
+
+  /* ---------- dock di navigazione ---------- */
+  .mobile-nav{
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding:6px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    border:0;background:linear-gradient(to top,var(--bg) 60%,color-mix(in srgb,var(--bg) 0%,transparent));box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .mobile-nav::before{content:"";position:absolute;inset:6px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:22px;background:var(--dock-bg);box-shadow:0 0 0 1px var(--dock-ring),0 10px 30px rgba(11,16,32,.14);z-index:-1}
+  :root[data-theme="dark"] .mobile-nav::before{box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .mobile-nav{isolation:isolate}
+  .mobile-nav button{gap:4px;min-height:0;color:var(--dock-ink);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none}
+  .mobile-nav button svg{box-sizing:content-box;width:20px;height:20px;padding:4px 16px;border-radius:var(--r-pill);transition:background .16s ease,color .16s ease}
+  .mobile-nav button.active,:root[data-theme="dark"] .mobile-nav button.active{color:var(--dock-ink-on)}
+  .mobile-nav button.active::before{display:none}
+  .mobile-nav button.active svg{background:var(--fiamma);color:var(--su-fiamma)}
+  .nav-badge{top:0;left:calc(50% + 12px);border:2px solid var(--dock-bg)}
+  body.sheet-open .mobile-nav,body:has(.sheet.with-mobile-nav:not([hidden])) .mobile-nav{background:var(--card)}
+  body:has(#scoreboard-sheet.sp-live:not([hidden])) .mobile-nav{background:var(--notte-950);--dock-bg:var(--notte-800);--dock-ink:rgba(255,255,255,.62);--dock-ink-on:#fff;--dock-ring:transparent}
+
+  /* ---------- menu ---------- */
+  .menu-list{gap:0;padding:8px 0 24px}
+  .menu-row{min-height:56px;padding:0 16px;font-size:calc(16px*var(--scala));font-weight:600}
+  .menu-row svg.ico{width:20px;height:20px;padding:8px;box-sizing:content-box;border-radius:var(--r-sm);background:var(--card-2);color:var(--text)}
+  .menu-sep{margin:18px 16px 6px;font-size:12px;letter-spacing:.08em}
+  .scala-chips button,.tema-chips button{border-radius:var(--r-md);background:var(--card);border-color:var(--border);color:var(--text)}
+  .scala-chips button[aria-pressed="true"],.tema-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  :root[data-theme="dark"] .scala-chips button[aria-pressed="true"],:root[data-theme="dark"] .tema-chips button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--notte-950)}
+
+  /* ---------- classifiche ---------- */
+  .cl-wrap{border-radius:var(--r-lg);border-color:var(--border);background:var(--card)}
+  .cl th{background:transparent;color:var(--text-soft);font-size:11px;border-bottom:1px solid var(--border)}
+  .cl td{border-top-color:var(--border)}
+  .cl td:nth-child(3){font-family:var(--font-display);font-size:calc(20px*var(--scala));font-weight:800}
+  .cl-row.fen{background:color-mix(in srgb,var(--fiamma) 9%,var(--card))!important;box-shadow:inset 4px 0 0 var(--fiamma)}
+  .cl-row.fen .cl-team,.cl-row.fen .nm span{color:var(--fiamma-ink)}
+  :root[data-theme="dark"] .cl-row.fen .cl-team,:root[data-theme="dark"] .cl-row.fen .nm span{color:var(--ember)}
+  .cl-sync{font-size:12px}
+  #sheet-classifiche .chip.active,.cl-chips button.active{border-color:var(--ink);background:var(--ink);color:#fff}
+  :root[data-theme="dark"] #sheet-classifiche .chip.active,:root[data-theme="dark"] .cl-chips button.active{border-color:#fff;background:#fff;color:var(--notte-950)}
+}
+
+/* ---------- segnapunti ---------- */
+.sp-title{font-weight:800;letter-spacing:.01em}
+.sp-card{border:1px solid var(--border);border-left:6px solid var(--c);border-radius:var(--r-lg);background:var(--card)}
+.sp-card input[type="text"],.sp-card select,.sp-save input[type="text"]{border-radius:var(--r-md);background:var(--bg)}
+.sp-start{border-radius:var(--r-lg);background:var(--fiamma);color:var(--su-fiamma);box-shadow:0 10px 24px color-mix(in srgb,var(--fiamma) 30%,transparent)}
+#scoreboard-sheet.sp-live .sheet-body,#scoreboard-sheet.sp-live #scoreboard-content{background:var(--notte-950)}
+.sp-top{background:var(--notte-950);color:#fff}
+.sp-mid{background:var(--notte-950)}
+.sp-bar{background:var(--notte-950);border-top-color:rgba(255,255,255,.08)}
+.sp-act{border-radius:var(--r-md);background:var(--notte-800);border-color:transparent}
+.sp-act.primary{background:var(--fiamma);border-color:var(--fiamma);color:var(--su-fiamma)}
+
+/* ---------- segnapunti: novita' ---------- */
+.sp-mid{height:auto;min-height:62px;padding-top:6px;padding-bottom:6px}
+.sp-prev{margin-top:4px;color:var(--grigio-300);font-size:11px;font-style:normal;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-to-overlay{position:fixed;inset:0;z-index:270;display:grid;place-content:center;justify-items:center;gap:10px;width:100%;border:0;padding:24px;background:color-mix(in srgb,var(--notte-950) 94%,transparent);color:#fff;font:inherit;text-align:center;-webkit-tap-highlight-color:transparent;animation:fadeIn .16s ease}
+.sp-to-overlay small{color:var(--grigio-300);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sp-to-overlay b{max-width:86vw;font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-to-ring{display:grid;place-items:center;width:min(58vw,240px);aspect-ratio:1;margin:10px 0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 360deg),rgba(255,255,255,.1) 0)}
+.sp-to-ring::before{content:"";grid-area:1/1;width:84%;height:84%;border-radius:50%;background:var(--notte-950)}
+.sp-to-sec{grid-area:1/1;position:relative;font-family:var(--font-display);font-size:clamp(72px,24vw,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sp-to-overlay em{color:var(--grigio-300);font-size:13px;font-style:normal;font-weight:700}
+
+/* ---------- segnapunti: sequenza dei punti ---------- */
+.sp-scia{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:30px;padding:0 max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px));overflow:hidden;background:var(--notte-950)}
+.sp-scia small{margin-right:auto;color:var(--grigio-300);font-size:11px;font-weight:700}
+.sp-scia i,.sp-serie i{display:inline-grid;place-items:center;flex:none;min-width:24px;height:22px;padding:0 6px;border-radius:6px;background:var(--c);color:var(--t);font-family:var(--font-display);font-size:14px;font-style:normal;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sp-scia i:last-child{box-shadow:0 0 0 2px var(--notte-950),0 0 0 4px rgba(255,255,255,.5)}
+.sp-share{display:flex;align-items:center;justify-content:center;gap:8px}
+.sp-share svg{width:18px;height:18px}
+.sp-ppp{display:grid;gap:12px;margin:4px 0 6px;padding:14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);color:var(--text)}
+.sp-ppp h4{margin:0;font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.sp-stat{width:100%;border-collapse:collapse;font-size:13px}
+.sp-stat th,.sp-stat td{padding:7px 4px;border-top:1px solid var(--border);text-align:center;font-variant-numeric:tabular-nums}
+.sp-stat thead th{border-top:0;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.04em;line-height:1.25;text-transform:uppercase;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.sp-stat th[scope="row"]{color:var(--text-soft);font-weight:600;text-align:left}
+.sp-stat td{font-family:var(--font-display);font-size:18px;font-weight:800}
+.sp-stat i,.sp-anda-lab i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:var(--c);vertical-align:baseline}
+.sp-sorpassi{margin:0;color:var(--text-soft);font-size:13px}
+.sp-sorpassi b{color:var(--text)}
+.sp-ppp-set{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+.sp-ppp-head{display:flex;align-items:baseline;justify-content:space-between}
+.sp-ppp-head b{font-size:14px}
+.sp-ppp-head span{font-family:var(--font-display);font-size:20px;font-weight:800}
+.sp-anda{margin:0;display:grid;gap:4px}
+.sp-anda svg{display:block;width:100%;height:96px;touch-action:pan-y;cursor:crosshair}
+.sp-anda .zero{stroke:var(--border);stroke-width:1}
+.sp-anda .worm{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sp-anda .guida{stroke:var(--text-soft);stroke-width:1;stroke-dasharray:3 3}
+.sp-anda-lab{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text-soft);font-size:11px;font-weight:700}
+.sp-anda-tip{color:var(--text);font-style:normal;font-variant-numeric:tabular-nums}
+.sp-serie{display:flex;flex-wrap:wrap;gap:4px}
+.archivio-set .sp-ppp{margin-top:8px;padding:10px;font-size:12px}
+
+/* ---------- punto per punto: vista a pallini / a serie ---------- */
+.sp-ppp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-ppp-vista{display:inline-flex;flex:none;padding:3px;border-radius:var(--r-pill);background:var(--card-2)}
+.sp-ppp-vista button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-soft);font:inherit;font-size:12px;font-weight:800}
+.sp-ppp-vista button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:var(--shadow-sm)}
+.ico-pallini{width:12px;height:12px;background:radial-gradient(circle at 3px 3px,currentColor 2.2px,transparent 2.6px),radial-gradient(circle at 9px 9px,currentColor 2.2px,transparent 2.6px)}
+.ico-serie{width:12px;height:10px;border-radius:2px;background:linear-gradient(90deg,currentColor 0 4px,transparent 4px 5px,currentColor 5px 12px)}
+.sp-ppp[data-vista="pallini"] .sp-serie{display:none}
+.sp-ppp[data-vista="serie"] .sp-pallini{display:none}
+.sp-pallini{display:flex;flex-wrap:wrap;row-gap:10px;padding:8px 6px;border-radius:var(--r-md);background:var(--card-2)}
+.sp-pallini span{display:grid;grid-template-rows:12px 12px;gap:4px;width:13px;justify-items:center}
+.sp-pallini span.q{margin-right:6px}
+.sp-pallini b{width:10px;height:10px;align-self:center;border-radius:50%}
+.sp-pallini b[style]{background:var(--c);box-shadow:0 0 0 2px var(--card-2)}
+.sp-pallini b:not([style]){width:3px;height:3px;background:color-mix(in srgb,var(--text-soft) 35%,transparent)}
+
+/* ---------- controllo finale: contrasto delle etichette piccole (tema chiaro) ---------- */
+@media (max-width:699px){
+  .tag-turno.andata{color:var(--ember-ink)}
+  .pill.casa{background:color-mix(in srgb,var(--ember) 10%,var(--card))}
+}
+.sp-chips-wrap small em{opacity:1;color:var(--text-soft)}
+:root[data-theme="dark"] .sp-sw button,:root[data-theme="dark"] .sp-sw-own{box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+:root[data-theme="dark"] .sp-sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--text)}
 </style>
 </head>
 <body>
@@ -2458,7 +2713,8 @@ const SP_ICO = {
   exit: spIco('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
   flag: spIco('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
   check: spIco('<path d="M20 6 9 17l-5-5"/>'),
-  minus: spIco('<path d="M5 12h14"/>', 26)
+  minus: spIco('<path d="M5 12h14"/>', 26),
+  share: spIco('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')
 };
 
 /* ---------- utilita' ---------- */
@@ -2526,14 +2782,16 @@ function caricaScore(){
       timeout:[intero(s.timeout?.[0],2),intero(s.timeout?.[1],2)],
       strisciaChi:s.strisciaChi === 1 ? 1 : s.strisciaChi === 0 ? 0 : null,
       strisciaN:intero(s.strisciaN,99),
-      storico:Array.isArray(s.storico) ? s.storico.slice(-99).filter(x => x && Array.isArray(x.punti)).map(x => ({set:intero(x.set,999),punti:[intero(x.punti[0],9999),intero(x.punti[1],9999)],vincitore:x.vincitore === 1 ? 1 : 0})) : [],
+      storico:Array.isArray(s.storico) ? s.storico.slice(-99).filter(x => x && Array.isArray(x.punti)).map(x => ({set:intero(x.set,999),punti:[intero(x.punti[0],9999),intero(x.punti[1],9999)],vincitore:x.vincitore === 1 ? 1 : 0,seq:seqPulita(x.seq)})) : [],
+      seq:seqPulita(s.seq),
       setCorrente:Math.max(1,intero(s.setCorrente,999)),
       servizio:s.servizio === 1 ? 1 : 0,
       scambiato:!!s.scambiato,
       festeggiato:[!!s.festeggiato?.[0],!!s.festeggiato?.[1]],
       messaggio:String(s.messaggio || '').slice(0,300),
       vincitore:s.vincitore === 1 ? 1 : s.vincitore === 0 ? 0 : null,
-      salvata:!!s.salvata
+      salvata:!!s.salvata,
+      cambio8:!!s.cambio8
     };
   }catch(e){}
 }
@@ -2586,12 +2844,133 @@ function aggiornaChipAvversari(){
 function aggiornaAvversariScore(){ if (scoreState.fase === 'setup') aggiornaChipAvversari(); }
 function nomeEmoji(i){ return (scoreState.emoji[i] ? scoreState.emoji[i] + ' ' : '') + squadraScore(i); }
 function vibraScore(p){ if (scoreState.vibra) try{ navigator.vibrate?.(p); }catch(e){} }
+
+/* ---------- sequenza dei punti ----------
+   Ogni punto e' una cifra: chi l'ha fatto (0/1) + 2 x chi batteva in quel momento.
+   Da qui escono la scia delle serie, l'andamento del set e le statistiche. */
+function seqPulita(v){ return typeof v === 'string' && /^[0-3]*$/.test(v) ? v.slice(0,400) : ''; }
+function serieDaSeq(seq){
+  const out = [];
+  for (const ch of seqPulita(seq)){ const w = +ch & 1, u = out[out.length-1]; if (u && u.w === w) u.n++; else out.push({w,n:1}); }
+  return out;
+}
+function statSeq(seqs){
+  const st = {punti:[0,0], serie:[0,0], battuta:[0,0], cambio:[0,0], vantaggio:[0,0], sorpassi:0};
+  for (const raw of seqs){
+    const seq = seqPulita(raw); let a = [0,0], testa = null, run = 0, ultimo = null;
+    for (const ch of seq){
+      const c = +ch, w = c & 1, srv = (c >> 1) & 1;
+      st.punti[w]++; a[w]++;
+      if (srv === w) st.battuta[w]++; else st.cambio[w]++;
+      run = ultimo === w ? run + 1 : 1; ultimo = w; if (run > st.serie[w]) st.serie[w] = run;
+      const d = a[0] - a[1];
+      if (d > st.vantaggio[0]) st.vantaggio[0] = d;
+      if (-d > st.vantaggio[1]) st.vantaggio[1] = -d;
+      if (d !== 0){ const ora = d > 0 ? 0 : 1; if (testa !== null && ora !== testa) st.sorpassi++; testa = ora; }
+    }
+  }
+  return st;
+}
+function htmlSerie(seq, colori, limite){
+  const tutte = serieDaSeq(seq), parte = limite ? tutte.slice(-limite) : tutte;
+  return parte.map(r => `<i style="--c:${colori[r.w]};--t:${coloreTesto(colori[r.w])}">${r.n}</i>`).join('');
+}
+let andamentoN = 0;
+const AND_W = 300, AND_H = 96, AND_PAD = 6;
+function svgAndamento(raw, colori, nomi){
+  const seq = seqPulita(raw), n = seq.length;
+  if (n < 2) return '';
+  let d = 0, max = 1; const pts = [[0,0]];
+  for (let i = 0; i < n; i++){ d += (+seq[i] & 1) === 0 ? 1 : -1; pts.push([i+1,d]); max = Math.max(max, Math.abs(d)); }
+  const mid = AND_H / 2, sx = x => AND_PAD + x * (AND_W - 2*AND_PAD) / n, sy = y => mid - y * (mid - AND_PAD) / max;
+  const linea = pts.map(([x,y],i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('');
+  const area = `${linea}L${sx(n).toFixed(1)} ${mid}L${sx(0)} ${mid}Z`;
+  const k = ++andamentoN, fine = d > 0 ? nomi[0] + ' +' + d : d < 0 ? nomi[1] + ' +' + (-d) : 'pari';
+  return `<figure class="sp-anda" data-seq="${seq}">
+    <div class="sp-anda-lab"><span><i style="--c:${colori[0]}"></i>${escapeHtml(nomi[0])} avanti</span><em class="sp-anda-tip" aria-live="polite">Tocca il grafico</em></div>
+    <svg viewBox="0 0 ${AND_W} ${AND_H}" preserveAspectRatio="none" role="img" aria-label="Andamento del set punto per punto: ${n} punti, massimo vantaggio ${max}, finale ${escapeHtml(fine)}">
+      <defs><clipPath id="and-su-${k}"><rect width="${AND_W}" height="${mid}"/></clipPath><clipPath id="and-giu-${k}"><rect y="${mid}" width="${AND_W}" height="${mid}"/></clipPath></defs>
+      <path d="${area}" fill="${colori[0]}" fill-opacity=".28" clip-path="url(#and-su-${k})"/>
+      <path d="${area}" fill="${colori[1]}" fill-opacity=".28" clip-path="url(#and-giu-${k})"/>
+      <line class="zero" x1="${AND_PAD}" x2="${AND_W-AND_PAD}" y1="${mid}" y2="${mid}" vector-effect="non-scaling-stroke"/>
+      <line class="guida" y1="0" y2="${AND_H}" x1="-9" x2="-9" vector-effect="non-scaling-stroke"/>
+      <path class="worm" d="${linea}" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="sp-anda-lab"><span><i style="--c:${colori[1]}"></i>${escapeHtml(nomi[1])} avanti</span></div>
+  </figure>`;
+}
+function tipAndamento(e){
+  const svg = e.target.closest?.('.sp-anda svg'); if (!svg) return;
+  const fig = svg.closest('.sp-anda'), seq = seqPulita(fig.dataset.seq), n = seq.length; if (!n) return;
+  const r = svg.getBoundingClientRect();
+  const i = Math.max(1, Math.min(n, Math.round((e.clientX - r.left) / r.width * n)));
+  let a = 0, b = 0; for (let k = 0; k < i; k++){ (+seq[k] & 1) ? b++ : a++; }
+  fig.querySelector('.sp-anda-tip').textContent = `Punto ${i} · ${a}–${b}`;
+  const g = svg.querySelector('.guida'), x = AND_PAD + i * (AND_W - 2*AND_PAD) / n;
+  g.setAttribute('x1', x); g.setAttribute('x2', x);
+}
+document.addEventListener('pointermove', tipAndamento);
+document.addEventListener('pointerdown', tipAndamento);
+/* pallini: una colonna per punto, in alto se l'ha fatto la prima squadra, in basso la seconda */
+function htmlPallini(raw, colori){
+  const seq = seqPulita(raw);
+  return [...seq].map((ch, i) => {
+    const w = +ch & 1, dot = `<b style="--c:${colori[w]}"></b>`;
+    return `<span class="${(i + 1) % 5 === 0 ? 'q' : ''}">${w === 0 ? dot + '<b></b>' : '<b></b>' + dot}</span>`;
+  }).join('');
+}
+let vistaPpp = 'pallini';
+try{ if (localStorage.getItem('fenice-ppp-vista') === 'serie') vistaPpp = 'serie'; }catch(e){}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-ppp-vista]'); if (!b) return;
+  vistaPpp = b.dataset.pppVista === 'serie' ? 'serie' : 'pallini';
+  try{ localStorage.setItem('fenice-ppp-vista', vistaPpp); }catch(e){}
+  document.querySelectorAll('.sp-ppp').forEach(x => {
+    x.dataset.vista = vistaPpp;
+    x.querySelectorAll('[data-ppp-vista]').forEach(y => y.setAttribute('aria-pressed', String(y.dataset.pppVista === vistaPpp)));
+  });
+});
+/* riepilogo punto per punto: lo usano la schermata finale e la lista delle partite */
+function htmlPuntoPerPunto(storico, nomi, colori){
+  const conSeq = (storico || []).filter(x => seqPulita(x.seq).length);
+  if (!conSeq.length) return '';
+  const st = statSeq(conSeq.map(x => x.seq));
+  const riga = (lab, v) => `<tr><th scope="row">${lab}</th><td>${v[0]}</td><td>${v[1]}</td></tr>`;
+  return `<section class="sp-ppp" aria-label="Punto per punto" data-vista="${vistaPpp}">
+    <div class="sp-ppp-top"><h4>Punto per punto</h4>
+      <div class="sp-ppp-vista" role="group" aria-label="Come mostrare la sequenza">
+        <button type="button" data-ppp-vista="pallini" aria-pressed="${vistaPpp === 'pallini'}"><i class="ico-pallini" aria-hidden="true"></i>Punti</button>
+        <button type="button" data-ppp-vista="serie" aria-pressed="${vistaPpp === 'serie'}"><i class="ico-serie" aria-hidden="true"></i>Serie</button>
+      </div>
+    </div>
+    <table class="sp-stat">
+      <thead><tr><th></th><th scope="col"><i style="--c:${colori[0]}"></i>${escapeHtml(nomi[0])}</th><th scope="col"><i style="--c:${colori[1]}"></i>${escapeHtml(nomi[1])}</th></tr></thead>
+      <tbody>
+        ${riga('Punti fatti', st.punti)}
+        ${riga('Punti col proprio servizio', st.battuta)}
+        ${riga('Cambi palla vinti', st.cambio)}
+        ${riga('Serie più lunga', st.serie)}
+        ${riga('Massimo vantaggio', st.vantaggio)}
+      </tbody>
+    </table>
+    <p class="sp-sorpassi">Sorpassi in testa: <b>${st.sorpassi}</b></p>
+    ${conSeq.map(x => `<div class="sp-ppp-set">
+      <div class="sp-ppp-head"><b>Set ${+x.set || 0}</b><span>${+x.punti?.[0] || 0}–${+x.punti?.[1] || 0}</span></div>
+      ${svgAndamento(x.seq, colori, nomi)}
+      <div class="sp-pallini" role="img" aria-label="Sequenza dei punti, uno per pallino, in alto ${escapeHtml(nomi[0])}, in basso ${escapeHtml(nomi[1])}">${htmlPallini(x.seq, colori)}</div>
+      <div class="sp-serie" aria-label="Serie di punti consecutivi, in ordine">${htmlSerie(x.seq, colori)}</div>
+    </div>`).join('')}
+  </section>`;
+}
 function squadraScore(indice){ return indice === 0 ? (scoreState.squadra || SCORE_NOME_DEFAULT) : (scoreState.avversario || 'Avversario'); }
 
 /* ---------- regole del set ---------- */
+// 5° set sul 2-2 di una partita a 25: per regolamento si gioca a 15 (tie-break)
+function tieBreakScore(){ return scoreState.target === 25 && scoreState.setCorrente === 5 && scoreState.set[0] === 2 && scoreState.set[1] === 2; }
+function targetScore(){ return tieBreakScore() ? 15 : scoreState.target; }
 function setValidoScore(){
   const [a,b] = scoreState.punti;
-  return Math.max(a,b) >= scoreState.target && Math.abs(a-b) >= 2;
+  return Math.max(a,b) >= targetScore() && Math.abs(a-b) >= 2;
 }
 function vincitoreSetScore(){
   if (!setValidoScore()) return null;
@@ -2616,15 +2995,28 @@ function festeggiaScore(){
 }
 function cambiaPuntoScore(indice,delta){
   if (scoreState.fase !== 'live') return;
+  chiudiTimeoutScore();
   if (delta < 0 && scoreState.punti[indice] === 0) return;
   ricordaScore();
   scoreState.punti[indice] = Math.max(0,scoreState.punti[indice]+delta);
+  if (delta > 0) scoreState.seq = seqPulita(scoreState.seq) + String(indice + 2*(scoreState.servizio === 1 ? 1 : 0));
+  else {
+    // il meno toglie l'ultimo punto di quella squadra dalla sequenza (di solito e' l'errore da correggere)
+    const q = seqPulita(scoreState.seq);
+    for (let k = q.length - 1; k >= 0; k--) if ((+q[k] & 1) === indice){ scoreState.seq = q.slice(0,k) + q.slice(k+1); break; }
+  }
   if (delta > 0) scoreState.servizio = indice;
   if (delta > 0){
     if (scoreState.strisciaChi === indice) scoreState.strisciaN++;
     else { scoreState.strisciaChi = indice; scoreState.strisciaN = 1; }
   } else { scoreState.strisciaChi = null; scoreState.strisciaN = 0; }
   scoreState.messaggio = '';
+  if (delta > 0 && tieBreakScore() && !scoreState.cambio8 && scoreState.punti[indice] === 8){
+    scoreState.cambio8 = true;
+    if (scoreState.autoScambio) scoreState.scambiato = !scoreState.scambiato;
+    scoreState.messaggio = scoreState.autoScambio ? 'Cambio campo fatto' : 'Cambio campo!';
+    vibraScore([0,40,60,40]);
+  }
   scoreUltimo = delta > 0 ? indice : -1;
   vibraScore(delta > 0 ? 9 : 16);
   if (setValidoScore()){
@@ -2642,9 +3034,34 @@ function cambiaTimeoutScore(indice){
   scoreState.timeout[indice]++;
   vibraScore(20);
   salvaScore(); disegnaScoreboard();
+  mostraTimeoutScore(indice);
+}
+/* time-out: 30 secondi a tutto schermo, si chiude da solo, toccando o al punto dopo */
+let scoreToTimer = null;
+function chiudiTimeoutScore(){
+  clearInterval(scoreToTimer); scoreToTimer = null;
+  document.querySelector('.sp-to-overlay')?.remove();
+}
+function mostraTimeoutScore(i){
+  chiudiTimeoutScore();
+  const c = scoreState.colori[i], d = document.createElement('button');
+  d.type = 'button'; d.className = 'sp-to-overlay';
+  d.style.setProperty('--c',c); d.style.setProperty('--t',coloreTesto(c)); d.style.setProperty('--p','1');
+  d.setAttribute('aria-label', `Time-out di ${squadraScore(i)}: tocca per chiudere`);
+  d.innerHTML = `<small>Time-out ${scoreState.timeout[i]} di 2</small><b>${escapeHtml(nomeEmoji(i))}</b><span class="sp-to-ring"><span class="sp-to-sec" role="timer">30</span></span><em>Tocca per tornare al tabellone</em>`;
+  d.addEventListener('click', chiudiTimeoutScore);
+  document.getElementById('scoreboard-sheet').appendChild(d);
+  const fine = Date.now() + 30000;
+  scoreToTimer = setInterval(() => {
+    const resta = Math.max(0, (fine - Date.now()) / 1000);
+    d.querySelector('.sp-to-sec').textContent = Math.ceil(resta);
+    d.style.setProperty('--p', (resta / 30).toFixed(3));
+    if (resta <= 0){ vibraScore([0,70,90,70]); chiudiTimeoutScore(); }
+  }, 200);
 }
 function annullaScore(){
   if (!scoreUndo.length) return;
+  chiudiTimeoutScore();
   scoreState = scoreUndo.pop();
   scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
@@ -2653,12 +3070,14 @@ function registraSetScore(vincitore){
   const punti = [...scoreState.punti];
   const numeroSet = scoreState.setCorrente;
   scoreState.set[vincitore]++;
-  scoreState.storico.push({set:scoreState.setCorrente,punti,vincitore});
+  scoreState.storico.push({set:scoreState.setCorrente,punti,vincitore,seq:seqPulita(scoreState.seq)});
+  scoreState.seq = '';
   scoreState.servizio = vincitore;
   scoreState.setCorrente++;
   scoreState.punti = [0,0];
   scoreState.festeggiato = [false,false];
   scoreState.timeout = [0,0];
+  scoreState.cambio8 = false;
   scoreState.strisciaChi = null; scoreState.strisciaN = 0;
   scoreState.vincitore = null;
   scoreState.messaggio = `${squadraScore(vincitore)} vince il set ${punti[0]}–${punti[1]}`;
@@ -2688,7 +3107,7 @@ function chiudiSetScore(){
     disegnaScoreboard(); return;
   }
   const chi = a > b ? 0 : 1;
-  apriScoreDialog('Set non concluso', `Il set è ${a}–${b}: per vincere servono ${scoreState.target} punti con 2 di scarto. Vuoi registrarlo comunque a favore di ${squadraScore(chi)}?`, 'Registra set', () => {
+  apriScoreDialog('Set non concluso', `Il set è ${a}–${b}: per vincere servono ${targetScore()} punti con 2 di scarto. Vuoi registrarlo comunque a favore di ${squadraScore(chi)}?`, 'Registra set', () => {
     ricordaScore(); registraSetScore(chi); salvaScore(); disegnaScoreboard();
   });
 }
@@ -2719,8 +3138,18 @@ function finePartitaScore(){
     : `Confermi la vittoria di ${squadraScore(vincitoreFinale)}? Verrà registrato anche il set ${scoreState.punti[0]}–${scoreState.punti[1]}.`;
   apriScoreDialog('Fine partita', testo, 'Fine partita', () => finalizzaPartitaScore(vincitore));
 }
+async function condividiScore(){
+  const n = [nomeEmoji(0), nomeEmoji(1)];
+  const parziali = scoreState.storico.map(x => `${x.punti[0]}–${x.punti[1]}`).join(', ');
+  const st = statSeq(scoreState.storico.map(x => x.seq));
+  const serie = st.serie[0] || st.serie[1] ? `\nSerie più lunga: ${n[0]} ${st.serie[0]}, ${n[1]} ${st.serie[1]}` : '';
+  const testo = `${scoreState.categoria ? scoreState.categoria + ' · ' : ''}${n[0]} ${scoreState.set[0]}–${scoreState.set[1]} ${n[1]}${parziali ? `\nSet: ${parziali}` : ''}${serie}`;
+  if (navigator.share){ try{ await navigator.share({ title:'Risultato partita', text:testo }); }catch(e){} return; }
+  try{ await navigator.clipboard.writeText(testo); toast('Risultato copiato: incollalo dove vuoi', { tipo:'ok' }); }
+  catch(e){ toast('Non riesco a condividere da questo browser', { tipo:'error' }); }
+}
 function nuovaPartitaScore(){
-  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:'',timeout:[0,0],strisciaChi:null,strisciaN:0});
+  Object.assign(scoreState, {fase:'setup',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],messaggio:'',vincitore:null,salvata:false,avversario:'',timeout:[0,0],cambio8:false,seq:'',strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2728,7 +3157,7 @@ function avviaPartitaScore(){
   const mio = document.getElementById('score-name-0'), loro = document.getElementById('score-name-1');
   scoreState.squadra = ((mio && mio.value) || '').trim().slice(0,40) || SCORE_NOME_DEFAULT;
   scoreState.avversario = ((loro && loro.value) || '').trim().slice(0,40);
-  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1',timeout:[0,0],strisciaChi:null,strisciaN:0});
+  Object.assign(scoreState, {fase:'live',punti:[0,0],set:[0,0],storico:[],setCorrente:1,servizio:0,scambiato:false,festeggiato:[false,false],vincitore:null,salvata:false,messaggio:'Tocca per +1 · scorri verso il basso per −1',timeout:[0,0],cambio8:false,seq:'',strisciaChi:null,strisciaN:0});
   scoreUndo = []; scoreUltimo = -1;
   salvaScore(); disegnaScoreboard();
 }
@@ -2784,8 +3213,8 @@ function htmlSetup(){
 }
 function htmlLive(){
   const ordine = scoreState.scambiato ? [1,0] : [0,1];
-  const T = scoreState.target, [pa,pb] = scoreState.punti;
-  let stato = {t:`Set a ${T} · 2 di scarto`, c:'', btn:false};
+  const T = targetScore(), [pa,pb] = scoreState.punti;
+  let stato = {t:tieBreakScore() ? `Tie-break a ${T} · 2 di scarto` : `Set a ${T} · 2 di scarto`, c:'', btn:false};
   if (scoreState.messaggio) stato = {t:scoreState.messaggio, c:'', btn:false};
   else if (setValidoScore()) stato = {t:`Set a ${squadraScore(vincitoreSetScore())} · chiudi il set`, c:'ok', btn:true};
   else {
@@ -2817,11 +3246,12 @@ function htmlLive(){
       <span class="sp-cat"><b>${escapeHtml(scoreState.categoria || 'Partita')}</b> · Set ${scoreState.setCorrente}</span>
       ${stato.btn ? `<button type="button" class="sp-status ${stato.c}" data-score-act="endset">${escapeHtml(stato.t)}</button>` : `<span class="sp-status ${stato.c}" role="status">${escapeHtml(stato.t)}</span>`}
     </div>
+    <div class="sp-scia" aria-label="Serie di punti del set, l'ultima a destra">${scoreState.seq ? htmlSerie(scoreState.seq, scoreState.colori, 16) : '<small>Qui compare la sequenza dei punti</small>'}</div>
     <div class="sp-board">
       ${lati[0]}
       <div class="sp-mid">
         <button type="button" class="sp-round" data-score-act="undo" aria-label="Annulla l’ultima azione"${scoreUndo.length ? '' : ' disabled'}>${SP_ICO.undo}</button>
-        <div class="sp-setpill${scoreSetAnim ? ' bump' : ''}" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>SET ${scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b></div>
+        <div class="sp-setpill${scoreSetAnim ? ' bump' : ''}" aria-label="Set vinti ${scoreState.set[ordine[0]]} a ${scoreState.set[ordine[1]]}"><small>${tieBreakScore() ? 'TIE-BREAK' : 'SET ' + scoreState.setCorrente}</small><b>${scoreState.set[ordine[0]]}<span>–</span>${scoreState.set[ordine[1]]}</b>${scoreState.storico.length ? `<em class="sp-prev" aria-label="Set giocati">${scoreState.storico.slice(-4).map(x => `${x.punti[ordine[0]]}–${x.punti[ordine[1]]}`).join(' · ')}</em>` : ''}</div>
         <button type="button" class="sp-round" data-score-act="swap" aria-label="Scambia i lati">${SP_ICO.swap}</button>
       </div>
       ${lati[1]}
@@ -2849,6 +3279,8 @@ function htmlFinale(){
       <h3>${escapeHtml(titolo)}</h3>
     </div>
     ${righe ? `<ol class="sp-history" aria-label="Riepilogo set">${righe}</ol>` : ''}
+    <button type="button" id="score-condividi" class="sp-ghost sp-share">${SP_ICO.share}<span>Condividi il risultato</span></button>
+    ${htmlPuntoPerPunto(scoreState.storico, nome, c)}
     ${scoreState.salvata ? `<div class="sp-save done">
         <p class="sp-saved">${SP_ICO.check}<span>${escapeHtml(nomePartita)} · nella lista</span></p>
         <button type="button" id="score-continua" class="sp-start">Nuova partita</button>
@@ -2999,6 +3431,7 @@ scoreContenuto.addEventListener('click', e => {
   }
   if (e.target.closest('#score-new')) nuovaPartitaScore();
   else if (e.target.closest('#score-continua')) nuovaPartitaScore();
+  else if (e.target.closest('#score-condividi')) condividiScore();
   else if (e.target.closest('#score-salva')) aggiungiArchivioDaScore();
   else if (e.target.closest('#score-archivio-tutte')) $('menu-row-archivio').click();
 });
@@ -3065,6 +3498,7 @@ function temaEffettivo(){ return temaScelto === 'auto' ? (MEDIA_TEMA.matches ? '
 function applicaTema(){
   const scuro = temaEffettivo() === 'dark';
   document.documentElement.setAttribute('data-theme', scuro ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', scuro ? '#0B1020' : '#FFFFFF');
   btnTheme.innerHTML = scuro ? ICON_SUN : ICON_MOON;
   btnTheme.setAttribute('aria-pressed', String(scuro));
   const etichetta = temaScelto === 'auto' ? 'Tema automatico · adesso ' + (scuro ? 'scuro' : 'chiaro') : (scuro ? 'Disattiva tema scuro' : 'Attiva tema scuro');
@@ -5630,11 +6064,13 @@ function archivioPerNube(){
     nome: String(p.nome || ''),
     categoria: String(p.categoria || ''),
     avversario: String(p.avversario || ''),
+    ...(p.squadra ? { squadra: String(p.squadra).slice(0,40) } : {}),
     set: [Number(p.set && p.set[0]) || 0, Number(p.set && p.set[1]) || 0],
     storico: (Array.isArray(p.storico) ? p.storico : []).map(s => ({
       set: Number(s && s.set) || 0,
       punti: [Number(s && s.punti && s.punti[0]) || 0, Number(s && s.punti && s.punti[1]) || 0],
-      vincitore: Number(s && s.vincitore) || 0
+      vincitore: Number(s && s.vincitore) || 0,
+      ...(seqPulita(s && s.seq) ? { seq: seqPulita(s.seq) } : {})
     })),
     quando: String(p.quando || ''),
     mod: Number(p.mod) || 0
@@ -5752,7 +6188,7 @@ function aggiungiArchivioDaScore(){
     avversario: scoreState.avversario,
     squadra: scoreState.squadra,
     set: [scoreState.set[0], scoreState.set[1]],
-    storico: scoreState.storico.map(s => ({ set:s.set, punti:[s.punti[0], s.punti[1]], vincitore:s.vincitore })),
+    storico: scoreState.storico.map(s => ({ set:s.set, punti:[s.punti[0], s.punti[1]], vincitore:s.vincitore, ...(seqPulita(s.seq) ? { seq:seqPulita(s.seq) } : {}) })),
     quando: new Date().toISOString(),
     mod: Date.now()
   });
@@ -5797,7 +6233,7 @@ function rigaArchivio(p){
     <button type="button" class="archivio-altro" data-archivio-menu="${p.id}" aria-haspopup="true" aria-expanded="${archivioMenuAperta === p.id}" aria-label="Azioni sulla partita ${escapeHtml(p.nome)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
     <button type="button" class="archivio-ris ${esito}" data-archivio-apri="${p.id}" aria-expanded="false">Set ${p.set[0]}–${p.set[1]}</button>
     ${archivioMenuAperta === p.id ? `<div class="archivio-pop" role="menu"><button type="button" role="menuitem" data-archivio-rinomina="${p.id}">Rinomina</button><button type="button" role="menuitem" data-archivio-set="${p.id}">Modifica set</button><button type="button" role="menuitem" class="pericolo" data-archivio-canc="${p.id}">Elimina</button></div>` : ''}
-    ${inModifica ? editorSet(p) : `<div class="archivio-set" hidden>${storico}</div>`}
+    ${inModifica ? editorSet(p) : `<div class="archivio-set" hidden>${storico}${htmlPuntoPerPunto(p.storico, [p.squadra || 'Fenice Roma', p.avversario || 'Avversario'], [SCORE_COLORI[0], SCORE_COLORI[2]])}</div>`}
   </div>`;
 }
 function bloccoArchivioScore(){
@@ -5930,7 +6366,9 @@ document.getElementById('archivio-lista').addEventListener('click', e => {
     document.querySelectorAll(`.archivio-row[data-id="${id}"] input[data-set-i]`).forEach(i => { valori[i.dataset.setI + '|' + i.dataset.setSide] = Math.max(0, Math.min(40, Math.round(+i.value || 0))); });
     p.storico = p.storico.map((s, i) => {
       const a = valori[i + '|0'] ?? (+s.punti[0] || 0), b = valori[i + '|1'] ?? (+s.punti[1] || 0);
-      return { set: i + 1, punti: [a, b], vincitore: a === b ? null : (a > b ? 0 : 1) };
+      // la sequenza resta solo se il punteggio del set non e' stato cambiato a mano
+      const tieni = seqPulita(s.seq) && a === (+s.punti[0] || 0) && b === (+s.punti[1] || 0);
+      return { set: i + 1, punti: [a, b], vincitore: a === b ? null : (a > b ? 0 : 1), ...(tieni ? { seq: s.seq } : {}) };
     });
     p.set = [p.storico.filter(s => s.vincitore === 0).length, p.storico.filter(s => s.vincitore === 1).length];
     p.mod = Date.now();
