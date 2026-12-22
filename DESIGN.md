@@ -113,7 +113,13 @@ ciò che galleggia: barra in basso e menu a comparsa (`--shadow-md`).
     massimo vantaggio, sorpassi) e, per ogni set, il grafico dell'andamento
     (linea del vantaggio, sopra lo zero avanti la prima squadra, sotto la
     seconda, nomi scritti accanto; toccando si legge il punteggio a quel punto)
-    e le serie in ordine. Pulsante "Condividi il risultato".
+    e la sequenza del set in due viste, scelte con un bottoncino a due voci
+    (Punti / Serie) che il telefono ricorda:
+    - **Punti** (predefinita): un pallino per punto, da sinistra a destra, nella
+      riga in alto se l'ha fatto la prima squadra, in basso la seconda; un
+      piccolo spazio ogni 5 punti per contarli a colpo d'occhio;
+    - **Serie**: un quadratino per serie con quanti punti di fila.
+    Pulsante "Condividi il risultato".
 - **Fogli**: titolo in Barlow con un rombo fiamma davanti.
 
 ## Icone e immagini

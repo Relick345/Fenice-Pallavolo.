@@ -2177,6 +2177,22 @@ body{background:var(--bg);font-size:16px}
 .sp-anda-tip{color:var(--text);font-style:normal;font-variant-numeric:tabular-nums}
 .sp-serie{display:flex;flex-wrap:wrap;gap:4px}
 .archivio-set .sp-ppp{margin-top:8px;padding:10px;font-size:12px}
+
+/* ---------- punto per punto: vista a pallini / a serie ---------- */
+.sp-ppp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-ppp-vista{display:inline-flex;flex:none;padding:3px;border-radius:var(--r-pill);background:var(--card-2)}
+.sp-ppp-vista button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-soft);font:inherit;font-size:12px;font-weight:800}
+.sp-ppp-vista button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:var(--shadow-sm)}
+.ico-pallini{width:12px;height:12px;background:radial-gradient(circle at 3px 3px,currentColor 2.2px,transparent 2.6px),radial-gradient(circle at 9px 9px,currentColor 2.2px,transparent 2.6px)}
+.ico-serie{width:12px;height:10px;border-radius:2px;background:linear-gradient(90deg,currentColor 0 4px,transparent 4px 5px,currentColor 5px 12px)}
+.sp-ppp[data-vista="pallini"] .sp-serie{display:none}
+.sp-ppp[data-vista="serie"] .sp-pallini{display:none}
+.sp-pallini{display:flex;flex-wrap:wrap;row-gap:10px;padding:8px 6px;border-radius:var(--r-md);background:var(--card-2)}
+.sp-pallini span{display:grid;grid-template-rows:12px 12px;gap:4px;width:13px;justify-items:center}
+.sp-pallini span.q{margin-right:6px}
+.sp-pallini b{width:10px;height:10px;align-self:center;border-radius:50%}
+.sp-pallini b[style]{background:var(--c);box-shadow:0 0 0 2px var(--card-2)}
+.sp-pallini b:not([style]){width:3px;height:3px;background:color-mix(in srgb,var(--text-soft) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -2886,14 +2902,38 @@ function tipAndamento(e){
 }
 document.addEventListener('pointermove', tipAndamento);
 document.addEventListener('pointerdown', tipAndamento);
+/* pallini: una colonna per punto, in alto se l'ha fatto la prima squadra, in basso la seconda */
+function htmlPallini(raw, colori){
+  const seq = seqPulita(raw);
+  return [...seq].map((ch, i) => {
+    const w = +ch & 1, dot = `<b style="--c:${colori[w]}"></b>`;
+    return `<span class="${(i + 1) % 5 === 0 ? 'q' : ''}">${w === 0 ? dot + '<b></b>' : '<b></b>' + dot}</span>`;
+  }).join('');
+}
+let vistaPpp = 'pallini';
+try{ if (localStorage.getItem('fenice-ppp-vista') === 'serie') vistaPpp = 'serie'; }catch(e){}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-ppp-vista]'); if (!b) return;
+  vistaPpp = b.dataset.pppVista === 'serie' ? 'serie' : 'pallini';
+  try{ localStorage.setItem('fenice-ppp-vista', vistaPpp); }catch(e){}
+  document.querySelectorAll('.sp-ppp').forEach(x => {
+    x.dataset.vista = vistaPpp;
+    x.querySelectorAll('[data-ppp-vista]').forEach(y => y.setAttribute('aria-pressed', String(y.dataset.pppVista === vistaPpp)));
+  });
+});
 /* riepilogo punto per punto: lo usano la schermata finale e la lista delle partite */
 function htmlPuntoPerPunto(storico, nomi, colori){
   const conSeq = (storico || []).filter(x => seqPulita(x.seq).length);
   if (!conSeq.length) return '';
   const st = statSeq(conSeq.map(x => x.seq));
   const riga = (lab, v) => `<tr><th scope="row">${lab}</th><td>${v[0]}</td><td>${v[1]}</td></tr>`;
-  return `<section class="sp-ppp" aria-label="Punto per punto">
-    <h4>Punto per punto</h4>
+  return `<section class="sp-ppp" aria-label="Punto per punto" data-vista="${vistaPpp}">
+    <div class="sp-ppp-top"><h4>Punto per punto</h4>
+      <div class="sp-ppp-vista" role="group" aria-label="Come mostrare la sequenza">
+        <button type="button" data-ppp-vista="pallini" aria-pressed="${vistaPpp === 'pallini'}"><i class="ico-pallini" aria-hidden="true"></i>Punti</button>
+        <button type="button" data-ppp-vista="serie" aria-pressed="${vistaPpp === 'serie'}"><i class="ico-serie" aria-hidden="true"></i>Serie</button>
+      </div>
+    </div>
     <table class="sp-stat">
       <thead><tr><th></th><th scope="col"><i style="--c:${colori[0]}"></i>${escapeHtml(nomi[0])}</th><th scope="col"><i style="--c:${colori[1]}"></i>${escapeHtml(nomi[1])}</th></tr></thead>
       <tbody>
@@ -2908,6 +2948,7 @@ function htmlPuntoPerPunto(storico, nomi, colori){
     ${conSeq.map(x => `<div class="sp-ppp-set">
       <div class="sp-ppp-head"><b>Set ${+x.set || 0}</b><span>${+x.punti?.[0] || 0}–${+x.punti?.[1] || 0}</span></div>
       ${svgAndamento(x.seq, colori, nomi)}
+      <div class="sp-pallini" role="img" aria-label="Sequenza dei punti, uno per pallino, in alto ${escapeHtml(nomi[0])}, in basso ${escapeHtml(nomi[1])}">${htmlPallini(x.seq, colori)}</div>
       <div class="sp-serie" aria-label="Serie di punti consecutivi, in ordine">${htmlSerie(x.seq, colori)}</div>
     </div>`).join('')}
   </section>`;
