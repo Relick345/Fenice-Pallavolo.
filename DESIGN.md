@@ -80,30 +80,40 @@ ciò che galleggia: barra in basso e menu a comparsa (`--shadow-md`).
 
 ## Componenti
 
-- **Testata**: fascia notte a tutta larghezza con trama a rete da
-  pallavolo appena visibile, angoli bassi arrotondati, logo a sinistra,
-  "Accedi" a pillola fiamma a destra.
-- **Barra in basso (dock)**: blocco notte sospeso a 8 px dal bordo, raggio 22.
-  La scheda attiva ha l'icona dentro una pillola fiamma e l'etichetta bianca.
+- **Testata e barra in basso seguono il tema**: in chiaro sono bianche (bordo
+  sottile, ombra leggera, icone grigie); in scuro sono notte. La testata ha la
+  trama a rete appena visibile, angoli bassi arrotondati, logo a sinistra e
+  "Accedi" a pillola fiamma a destra. Nella barra la scheda attiva ha l'icona
+  dentro una pillola fiamma. Durante una partita nel segnapunti la barra è
+  sempre notte, come il tabellone.
 - **Filtri**: pillole da 40 px, scelto = notte pieno.
 - **Data del giorno**: resta in cima mentre si scorre, con trattino fiamma.
-- **Scheda partita**: resta il disegno di prima, voluto così: categoria a
-  pillola e orario con orologio in alto; squadre **affiancate** con "VS" (o il
-  risultato) al centro; sotto, il riquadro grigio con etichette, FIPAV /
-  Calendario / Condividi e la palestra. Misure compatte, come prima: due
-  partite nel primo schermo. Cambiano solo i colori (token sopra); la
-  prossima partita ha un bordo oro.
+- **Scheda partita**: in alto resta il disegno di prima (categoria a pillola,
+  orario con orologio, squadre affiancate con "VS" o risultato al centro).
+  La parte centrale è compatta: un filo, poi su una riga sola le etichette a
+  sinistra e le azioni a destra (FIPAV come parola, calendario e condividi come
+  icone da 36 px su fondo grigio chiaro); sotto, dopo un filo tratteggiato, la
+  palestra. Niente riquadro grigio. La prossima partita ha un bordo oro.
 - **Pulsanti**: primario fiamma con testo notte; secondario bianco con bordo;
   sul notte, secondario trasparente con bordo chiaro. Premuto: scala .97.
   Focus: anello oro 3 px. Disattivato: opacità 45%.
 - **Classifica**: tabella in scheda bianca, punti in Barlow; riga Fenice con
   barra fiamma a sinistra e fondo fiamma al 9%.
 - **Segnapunti**: setup su schede bianche col bordo sinistro del colore
-  squadra; in partita tutto ciò che non è una squadra è notte. Sotto il conto
-  dei set ci sono i parziali già giocati (25–21 · 23–25…). Nel 5° set sul 2–2
-  di una partita a 25 il set va a 15 da solo ("TIE-BREAK") e a 8 punti avvisa
-  del cambio campo. Il time-out apre un cerchio di 30″ col colore della
-  squadra, che si chiude da solo, toccando o al punto successivo.
+  squadra; in partita tutto ciò che non è una squadra è notte.
+  - Ogni punto viene salvato in ordine: chi l'ha fatto e chi batteva.
+  - In partita, sotto la riga in alto, c'è la **scia delle serie**: un
+    quadratino per serie col colore della squadra e quanti punti di fila
+    (es. 1 · 3 · 3); l'ultima a destra, cerchiata.
+  - Sotto il conto dei set, i parziali già giocati. Nel 5° set sul 2–2 di una
+    partita a 25 si va a 15 ("TIE-BREAK") e a 8 punti avvisa del cambio campo.
+  - Il time-out apre un cerchio di 30″ col colore della squadra.
+  - A fine partita e nella lista delle partite: **Punto per punto**, con
+    tabella (punti, punti col proprio servizio, cambi palla, serie più lunga,
+    massimo vantaggio, sorpassi) e, per ogni set, il grafico dell'andamento
+    (linea del vantaggio, sopra lo zero avanti la prima squadra, sotto la
+    seconda, nomi scritti accanto; toccando si legge il punteggio a quel punto)
+    e le serie in ordine. Pulsante "Condividi il risultato".
 - **Fogli**: titolo in Barlow con un rombo fiamma davanti.
 
 ## Icone e immagini
