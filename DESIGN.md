@@ -27,11 +27,11 @@ I valori stanno in `index.html`, nell'ultimo blocco di stile
 | `--grigio-100` | `#EBEDF2` | — | superfici secondarie, etichette |
 | `--grigio-50` | `#F3F4F7` | — | sfondo della pagina |
 | `--fiamma` | `#FF5A1F` | `#FF7A45` | **primario**: pulsanti, scheda attiva nella barra, segno di "noi" |
-| `--fiamma-ink` | `#C2400F` | `#FF8C5A` | fiamma usata come testo (nome Fenice, link) — 5.2:1 sul bianco |
+| `--fiamma-ink` | `#B3380B` | `#FF8C5A` | fiamma usata come testo (nome Fenice, link) — 6.0:1 sul bianco |
 | `--oro` | `#FFC233` | `#FFC233` | **unico accento**: prossima partita, "oggi", servizio, focus |
 | `--su-fiamma` | `#0B1020` | — | testo sopra fiamma (6.1:1) e oro (11.7:1) |
 | `--ok` | `#17784C` | `#4ADE9A` | vittoria |
-| `--ko` | `#C8372D` | `#FF8A80` | sconfitta, errori |
+| `--ko` | `#A82E25` | `#FF8A80` | sconfitta, errori |
 | `--attenzione` | `#9A5B00` | `#FFC233` | "da segnare", avvisi |
 
 Regole:

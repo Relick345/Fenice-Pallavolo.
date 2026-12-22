@@ -1960,11 +1960,11 @@ button.sp-status{cursor:pointer}
   --grigio-500:#545E72; --grigio-300:#A7B0C2; --grigio-200:#DCE0E8; --grigio-100:#EBEDF2; --grigio-50:#F3F4F7;
   /* marca */
   --fiamma:#FF5A1F;        /* azioni, tab attiva, segno di "noi" */
-  --fiamma-ink:#C2400F;    /* fiamma come testo su chiaro (5.2:1) */
+  --fiamma-ink:#B3380B;    /* fiamma come testo su chiaro (6.0:1, 5.0:1 sulle pillole tinte) */
   --oro:#FFC233;           /* solo: prossima partita, servizio, focus */
   --su-fiamma:#0B1020;     /* testo sopra fiamma/oro (6.1:1 / 11.7:1) */
   /* stato */
-  --ok:#17784C; --ko:#C8372D; --attenzione:#9A5B00;
+  --ok:#17784C; --ko:#A82E25; --attenzione:#9A5B00;
 
   /* ruoli (nomi gia' usati dal sito) */
   --bg:var(--grigio-50); --card:#FFFFFF; --card-2:var(--grigio-100);
@@ -2193,6 +2193,15 @@ body{background:var(--bg);font-size:16px}
 .sp-pallini b{width:10px;height:10px;align-self:center;border-radius:50%}
 .sp-pallini b[style]{background:var(--c);box-shadow:0 0 0 2px var(--card-2)}
 .sp-pallini b:not([style]){width:3px;height:3px;background:color-mix(in srgb,var(--text-soft) 35%,transparent)}
+
+/* ---------- controllo finale: contrasto delle etichette piccole (tema chiaro) ---------- */
+@media (max-width:699px){
+  .tag-turno.andata{color:var(--ember-ink)}
+  .pill.casa{background:color-mix(in srgb,var(--ember) 10%,var(--card))}
+}
+.sp-chips-wrap small em{opacity:1;color:var(--text-soft)}
+:root[data-theme="dark"] .sp-sw button,:root[data-theme="dark"] .sp-sw-own{box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+:root[data-theme="dark"] .sp-sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--text)}
 </style>
 </head>
 <body>
